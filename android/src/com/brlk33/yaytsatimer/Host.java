@@ -30,7 +30,7 @@ import java.nio.charset.StandardCharsets;
 final class Host {
     static final String CH_TIMER = "timer";
     static final String CH_ALERT = "alert";
-    static final String CH_ALERT_QUIET = "alert_quiet2";
+    static final String CH_ALERT_QUIET = "alert_quiet3";
     static final int ID_TIMER = 1;
     static final int ID_ALERT = 2;
 
@@ -120,6 +120,7 @@ final class Host {
         if (s.optLong("total") <= 0) return s;
         long now = System.currentTimeMillis();
         JSONObject sr = s.optJSONObject("series");
+        if (sr != null && sr.optInt("count") > 0 && s.optBoolean("running")) return s; // a counted series has no pause
         if (sr != null) {
             try {
                 if (s.optBoolean("running")) {
@@ -369,14 +370,16 @@ final class Host {
         NotificationManager nm = nm(c);
         // v2: channels no longer vibrate on their own (one long buzz is made by hand in postAlert).
         // A channel cannot change after it exists, so the old ones are replaced once.
-        if (prefs(c).getInt("chVer", 1) < 2) {
-            String old = prefs(c).getString("alertChannel", CH_ALERT);
-            nm.deleteNotificationChannel(old);
+        // v3: the alarm sound plays without its built-in haptics (some ringtones carry a vibration track
+        // as long as the sound itself: that was the odd 3–4 second buzz). New ids, since a deleted channel
+        // that comes back under the same id brings its old settings with it.
+        if (prefs(c).getInt("chVer", 1) < 3) {
+            nm.deleteNotificationChannel(prefs(c).getString("alertChannel", CH_ALERT + "2"));
             nm.deleteNotificationChannel(CH_ALERT);
+            nm.deleteNotificationChannel(CH_ALERT + "2");
             nm.deleteNotificationChannel("alert_quiet");
-            android.content.SharedPreferences.Editor e = prefs(c).edit().putInt("chVer", 2);
-            if (prefs(c).contains("alertChannel")) e.putString("alertChannel", "alert_" + System.currentTimeMillis());
-            e.commit();
+            nm.deleteNotificationChannel("alert_quiet2");
+            prefs(c).edit().putInt("chVer", 3).putString("alertChannel", "alert_" + System.currentTimeMillis()).commit();
         }
         NotificationChannel timer = new NotificationChannel(CH_TIMER, "Таймер", NotificationManager.IMPORTANCE_LOW);
         timer.setDescription("Обратный отсчёт текущего захода");
@@ -386,9 +389,10 @@ final class Host {
         NotificationChannel alert = new NotificationChannel(alertChannel(c), "Конец захода", NotificationManager.IMPORTANCE_HIGH);
         alert.setDescription("Сигнал, когда работа или перерыв закончились");
         alert.enableVibration(false);
-        alert.setSound(soundUri(c),
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        AudioAttributes.Builder ab = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION);
+        if (Build.VERSION.SDK_INT >= 29) ab.setHapticChannelsMuted(true);
+        alert.setSound(soundUri(c), ab.build());
         nm.createNotificationChannel(alert);
 
         NotificationChannel quiet = new NotificationChannel(CH_ALERT_QUIET, "Конец захода без звука", NotificationManager.IMPORTANCE_HIGH);
@@ -454,8 +458,9 @@ final class Host {
                     .setWhen(s.optLong("endAt"))
                     .setUsesChronometer(true)
                     .setChronometerCountDown(true);
-            // every timer pauses from the notification, a series too (2.19)
-            b.addAction(new Notification.Action.Builder(null, t.optString("pause", "Пауза"), broadcast(c, ACTION_TOGGLE, 11)).build());
+            // a plain timer and an endless run pause from here; a series with a set number of sessions does not
+            JSONObject sr0 = s.optJSONObject("series");
+            if (sr0 == null || sr0.optInt("count") <= 0) b.addAction(new Notification.Action.Builder(null, t.optString("pause", "Пауза"), broadcast(c, ACTION_TOGGLE, 11)).build());
         } else {
             b.setContentTitle(phase + " — " + t.optString("paused", "пауза") + " · " + clock(remaining))
                     .setUsesChronometer(false)
@@ -488,8 +493,13 @@ final class Host {
         buzz(c);
     }
 
-    /** One long, soft buzz at the end of a phase — "bzzzzt", not a rattle. */
+    /** One short, even buzz at the end of a phase; a second alert within a few seconds (the page and
+     *  the alarm both noticing the same moment) does not add another. */
+    private static long lastBuzz = 0;
     static void buzz(Context c) {
+        long now = System.currentTimeMillis();
+        if (now - lastBuzz < 5000) return;
+        lastBuzz = now;
         try {
             android.os.Vibrator v;
             if (Build.VERSION.SDK_INT >= 31) {
@@ -501,7 +511,7 @@ final class Host {
             if (v == null || !v.hasVibrator()) return;
             android.media.AudioAttributes aa = new android.media.AudioAttributes.Builder()
                     .setUsage(android.media.AudioAttributes.USAGE_ALARM).build();
-            v.vibrate(android.os.VibrationEffect.createOneShot(700, android.os.VibrationEffect.DEFAULT_AMPLITUDE), aa);
+            v.vibrate(android.os.VibrationEffect.createOneShot(450, android.os.VibrationEffect.DEFAULT_AMPLITUDE), aa);
         } catch (Exception ignored) {}
     }
 

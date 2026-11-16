@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	Version     = "2.19.5"
+	Version     = "2.19.6"
 	AppName     = "Яйцетаймер"
 	mainClass   = "YaytsaTimerMain"
 	alertClass  = "YaytsaTimerAlert"
@@ -390,6 +390,8 @@ func onMainMessage(s string) {
 		result = autostartEnabled()
 	case "setAutostart":
 		result = setAutostart(arg[bool](r, 0))
+	case "appsNow":
+		result = appsNow()
 	case "appsStats":
 		result = appsStats()
 	case "appsCandidates":

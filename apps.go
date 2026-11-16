@@ -83,6 +83,11 @@ var (
 	appsDirty bool
 	appsLast  string // exe names running at the last sample, for the UI
 
+	// a run of work in one tracked program: active seconds, gaps under two minutes do not break it
+	streakExe  string
+	streakSec  float64
+	streakLast time.Time
+
 	pGetForegroundWindow = user32.NewProc("GetForegroundWindow")
 	pGetLastInputInfo    = user32.NewProc("GetLastInputInfo")
 	pGetWindow           = user32.NewProc("GetWindow")
@@ -224,7 +229,39 @@ func sampleApps(dt float64) {
 		t.addSlot(slot, dt, act)
 		appsDirty = true
 	}
+	if fg != "" && !away && running[fg] && isTracked(fg) {
+		if fg != streakExe || nowT.Sub(streakLast) > 2*time.Minute {
+			streakExe, streakSec = fg, 0
+		}
+		streakSec += dt
+		streakLast = nowT
+	}
 	appsLast = strings.Join(names, "|")
+}
+
+// The program you are working in right now and for how long (for "start the timer?"); nothing if idle
+func appsNow() map[string]any {
+	appsMu.Lock()
+	defer appsMu.Unlock()
+	if streakExe == "" || time.Since(streakLast) > 30*time.Second {
+		return map[string]any{"streak": 0}
+	}
+	name := streakExe
+	for _, a := range apps.Tracked {
+		if a.Exe == streakExe && a.Name != "" {
+			name = a.Name
+		}
+	}
+	return map[string]any{"exe": streakExe, "name": name, "streak": int(streakSec), "since": streakLast.Add(-time.Duration(streakSec) * time.Second).UnixMilli()}
+}
+
+func isTracked(exe string) bool {
+	for _, a := range apps.Tracked {
+		if a.Exe == exe {
+			return true
+		}
+	}
+	return false
 }
 
 func appTrackLoop() {

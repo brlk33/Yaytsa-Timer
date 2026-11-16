@@ -105,6 +105,7 @@ const mainBootJS = `
     autostart: () => call('autostart'),
     setAutostart: v => call('setAutostart', !!v),
     appsStats: () => call('appsStats'),
+    appsNow: () => call('appsNow'),
     appsCandidates: () => call('appsCandidates'),
     appsTrack: a => call('appsTrack', a),
     appsUntrack: exe => call('appsUntrack', exe),
