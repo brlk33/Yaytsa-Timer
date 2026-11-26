@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 let d = {};
 let shownAt = 0;
 let nagTimer = null;
-let sinceTimer = null;
+let sinceTimer = null, offerExpiry = null;
 let ctx = null;
 const isBreak = () => d.next === 'break';
 
@@ -52,6 +52,8 @@ window.showAlert = (data) => {
   $('body').textContent = d.body || '';
   $('go').textContent = d.goLabel || 'OK';
   $('ok').textContent = d.okLabel || '×';
+  $('mute').hidden = !d.offerId;
+  $('mute').textContent = d.muteLabel || '';
   $('dot').classList.toggle('break', isBreak());
   $('go').classList.toggle('break', isBreak());
   $('go').style.display = d.hideGo ? 'none' : '';
@@ -65,19 +67,24 @@ window.showAlert = (data) => {
   shownAt = Date.now();
   clearInterval(nagTimer);
   clearInterval(sinceTimer);
+  clearTimeout(offerExpiry);
   chime();
   // Nag: repeat the sound and shake until the user reacts
   const every = Math.max(5, Number(d.repeatSec) || 15) * 1000;
-  nagTimer = setInterval(() => { chime(); nudge(); }, every);
+  if (d.repeatSec !== 0) nagTimer = setInterval(() => { chime(); nudge(); }, every);
+  if (d.offerId) offerExpiry = setTimeout(() => act('expire'), 120000);
   sinceTimer = setInterval(since, 5000);
 };
 
 window.hideAlert = () => {
   clearInterval(nagTimer);
   clearInterval(sinceTimer);
+  clearTimeout(offerExpiry);
   $('card').hidden = true;
 };
 
-$('go').addEventListener('click', () => window.alertApi.act('start'));
-$('ok').addEventListener('click', () => window.alertApi.act('dismiss'));
+const act = choice => window.alertApi.act(d.offerId ? `offer:${d.offerId}:${choice}` : choice);
+$('go').addEventListener('click', () => act('start'));
+$('ok').addEventListener('click', () => act('dismiss'));
+$('mute').addEventListener('click', () => act('mute'));
 window.alertApi.ready();

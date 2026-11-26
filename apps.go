@@ -41,6 +41,23 @@ type appTimes struct {
 	// and by 10 minutes (144 slots), for a closer look at today
 	MRun []float64 `json:"mr,omitempty"`
 	MAct []float64 `json:"ma,omitempty"`
+	// Intervals of active use in local seconds since midnight (end excluded).
+	Activity      [][2]int `json:"activity,omitempty"`
+	ActivitySince *int     `json:"activitySince,omitempty"`
+}
+
+func (t *appTimes) addActivity(start, end int) {
+	if end <= start {
+		return
+	}
+	if n := len(t.Activity); n > 0 {
+		last := &t.Activity[n-1]
+		if start >= last[0] && start <= last[1] {
+			last[1] = max(last[1], end)
+			return
+		}
+	}
+	t.Activity = append(t.Activity, [2]int{start, end})
 }
 
 // addHour puts dt seconds into slot h, growing the slices on first use.
@@ -85,6 +102,7 @@ var (
 
 	// a run of work in one tracked program: active seconds, gaps under two minutes do not break it
 	streakExe  string
+	streakPID  uint32
 	streakSec  float64
 	streakLast time.Time
 
@@ -182,13 +200,16 @@ func sampleApps(dt float64) {
 	for _, exe := range procs {
 		running[exe] = true
 	}
-	fg := procs[foregroundPid()]
+	pid := foregroundPid()
+	fg := procs[pid]
 	away := idleSeconds() >= appIdleSecs
 
 	appsMu.Lock()
 	defer appsMu.Unlock()
 	nowT := time.Now()
 	hour := nowT.Hour()
+	endSecond := hour*3600 + nowT.Minute()*60 + nowT.Second()
+	startSecond := max(0, endSecond-int(dt+0.5))
 	slot := hour*6 + nowT.Minute()/10
 	day := dayKeyOf(nowT)
 	d := apps.Days[day]
@@ -219,11 +240,20 @@ func sampleApps(dt float64) {
 			t = &appTimes{}
 			d[a.Exe] = t
 		}
+		if t.ActivitySince == nil {
+			// Empty days have no legacy activity to reconstruct.
+			since := 0
+			if t.Active > 0 {
+				since = startSecond
+			}
+			t.ActivitySince = &since
+		}
 		t.Run += dt
 		act := 0.0
 		if fg == a.Exe && !away {
 			t.Active += dt
 			act = dt
+			t.addActivity(startSecond, endSecond)
 		}
 		t.addHour(hour, dt, act)
 		t.addSlot(slot, dt, act)
@@ -235,15 +265,18 @@ func sampleApps(dt float64) {
 		}
 		streakSec += dt
 		streakLast = nowT
+		streakPID = pid
 	}
 	appsLast = strings.Join(names, "|")
 }
 
 // The program you are working in right now and for how long (for "start the timer?"); nothing if idle
 func appsNow() map[string]any {
+	pid := foregroundPid()
 	appsMu.Lock()
 	defer appsMu.Unlock()
-	if streakExe == "" || time.Since(streakLast) > 30*time.Second {
+	if pid == 0 || pid != streakPID || streakExe == "" || !isTracked(streakExe) ||
+		time.Since(streakLast) > 2*appTick || idleSeconds() >= appIdleSecs {
 		return map[string]any{"streak": 0}
 	}
 	name := streakExe
@@ -302,8 +335,11 @@ type appStat struct {
 	HoursRun    []int `json:"hoursRun"`
 	HoursActive []int `json:"hoursActive"`
 	// today by 10 minutes, seconds (144 slots each)
-	SlotsRun    []int `json:"slotsRun"`
-	SlotsActive []int `json:"slotsActive"`
+	SlotsRun      []int    `json:"slotsRun"`
+	SlotsActive   []int    `json:"slotsActive"`
+	Activity      [][2]int `json:"activity,omitempty"`
+	ActivitySince *int     `json:"activitySince,omitempty"`
+	ActivityDay   string   `json:"activityDay"`
 }
 
 type dayTimes struct {
@@ -326,9 +362,14 @@ func appsStats() []appStat {
 	}
 	out := make([]appStat, 0, len(apps.Tracked))
 	for _, a := range apps.Tracked {
-		s := appStat{appInfo: a, Running: running[a.Exe]}
+		s := appStat{appInfo: a, Running: running[a.Exe], ActivityDay: today}
 		s.HoursRun, s.HoursActive = make([]int, 24), make([]int, 24)
 		if t := apps.Days[today][a.Exe]; t != nil {
+			s.Activity = append([][2]int(nil), t.Activity...)
+			if t.ActivitySince != nil {
+				since := *t.ActivitySince
+				s.ActivitySince = &since
+			}
 			for h := 0; h < 24; h++ {
 				if h < len(t.HRun) {
 					s.HoursRun[h] = int(t.HRun[h] + 0.5)

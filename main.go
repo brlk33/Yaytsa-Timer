@@ -664,17 +664,17 @@ func onAlertMessage(s string) {
 	}
 }
 
-func alertRect() (int32, int32, int32, int32) {
+func alertRect(height int) (int32, int32, int32, int32) {
 	// Bottom-right corner of the monitor with the mouse.
 	wa := workAreaAt(cursorPos())
 	s := dpiForPoint()
-	w, h := int32(alertW*s), int32(alertH*s)
+	w, h := int32(alertW*s), int32(float64(height)*s)
 	margin := int32(12 * s)
 	return wa.Right - w - margin, wa.Bottom - h - margin, w, h
 }
 
 func createAlertWindow() {
-	x, y, w, h := alertRect()
+	x, y, w, h := alertRect(alertH)
 	alertHwnd, _, _ = pCreateWindowExW.Call(
 		wsExTopmost|wsExToolWindow,
 		uintptr(unsafe.Pointer(u16(alertClass))),
@@ -708,7 +708,15 @@ func showAlert(dataJSON string) {
 		return
 	}
 	applyTheme()
-	x, y, w, h := alertRect()
+	var data struct {
+		OfferID string `json:"offerId"`
+	}
+	_ = json.Unmarshal([]byte(dataJSON), &data)
+	height := alertH
+	if data.OfferID != "" {
+		height = 188
+	}
+	x, y, w, h := alertRect(height)
 	setWindowPos(alertHwnd, hwndTopmost, x, y, w, h, swpNoActivate)
 	alertWeb.Eval("window.showAlert(" + dataJSON + ")")
 	showWindow(alertHwnd, swShowNoActivate)
