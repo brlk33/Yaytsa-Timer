@@ -335,17 +335,40 @@ type appStat struct {
 	HoursRun    []int `json:"hoursRun"`
 	HoursActive []int `json:"hoursActive"`
 	// today by 10 minutes, seconds (144 slots each)
-	SlotsRun      []int    `json:"slotsRun"`
-	SlotsActive   []int    `json:"slotsActive"`
-	Activity      [][2]int `json:"activity,omitempty"`
-	ActivitySince *int     `json:"activitySince,omitempty"`
-	ActivityDay   string   `json:"activityDay"`
+	SlotsRun        []int         `json:"slotsRun"`
+	SlotsActive     []int         `json:"slotsActive"`
+	Activity        [][2]int      `json:"activity,omitempty"`
+	ActivitySince   *int          `json:"activitySince,omitempty"`
+	ActivityDay     string        `json:"activityDay"`
+	ActivityHistory []activityDay `json:"activityHistory,omitempty"`
 }
 
 type dayTimes struct {
 	Day    string  `json:"day"`
 	Run    float64 `json:"run"`
 	Active float64 `json:"active"`
+}
+
+type activityDay struct {
+	Day           string    `json:"day"`
+	Active        float64   `json:"active"`
+	Activity      [][2]int  `json:"activity,omitempty"`
+	ActivitySince *int      `json:"activitySince,omitempty"`
+	HoursActive   []float64 `json:"hoursActive,omitempty"`
+	SlotsActive   []float64 `json:"slotsActive,omitempty"`
+}
+
+func activitySnapshot(day string, t *appTimes) activityDay {
+	d := activityDay{Day: day, Active: t.Active, Activity: append([][2]int(nil), t.Activity...), ActivitySince: t.ActivitySince}
+	if t.Active > 0 && (t.ActivitySince == nil || *t.ActivitySince > 0) {
+		// Keep the finer legacy bins when present. They predate exact intervals.
+		if len(t.MAct) == 144 {
+			d.SlotsActive = append([]float64(nil), t.MAct...)
+		} else {
+			d.HoursActive = append([]float64(nil), t.HAct...)
+		}
+	}
+	return d
 }
 
 func appsStats() []appStat {
@@ -408,8 +431,11 @@ func appsStats() []appStat {
 			}
 			if day == today {
 				add(&s.Today)
+			} else {
+				s.ActivityHistory = append(s.ActivityHistory, activitySnapshot(day, t))
 			}
 		}
+		sort.Slice(s.ActivityHistory, func(i, j int) bool { return s.ActivityHistory[i].Day < s.ActivityHistory[j].Day })
 		for i := 89; i >= 0; i-- {
 			day := dayKeyOf(now.AddDate(0, 0, -i))
 			d := dayTimes{Day: day}
