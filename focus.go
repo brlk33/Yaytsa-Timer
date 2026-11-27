@@ -185,6 +185,7 @@ func setFocus(r focusReq) map[string]any {
 		want = append(want, focusDomains...)
 	}
 	res := writeHosts(want)
+	writePolicies(want)
 	startWatch := focusOn && !focusWatchOn
 	if startWatch {
 		focusWatchOn = true
@@ -250,6 +251,7 @@ func grantHostsMain(sid string) {
 // Uninstall (or a manual "--unblock"): take our lines out of hosts.
 func unblockMain() {
 	writeHosts(nil)
+	writePolicies(nil)
 	os.Exit(0)
 }
 
@@ -325,5 +327,6 @@ func focusQuit() {
 	defer focusMu.Unlock()
 	if focusOn && !focusKeep {
 		writeHosts(nil)
+		writePolicies(nil)
 	}
 }
