@@ -70,5 +70,7 @@
     pickSound: kind => call('pickSound', kind),
     onBgHelp: on('bg-help'),
     fixBackground: () => post('fixBackground'),
+    focusStatus: () => call('focusStatus'),
+    focusSetup: () => post('focusSetup'),
   };
 })();

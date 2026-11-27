@@ -51,6 +51,14 @@
         </receiver>
         <receiver android:name=".UpdateReceiver" android:exported="false" />
         <!-- Looks at the cloud timer now and then while the app is closed (CloudJob.java) -->
+        <!-- Focus: closes the blocked apps and sites while a block runs (FocusService.java) -->
+        <service android:name=".FocusService" android:exported="true" android:label="@string/focus_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/focus_service" />
+        </service>
         <service android:name=".CloudJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

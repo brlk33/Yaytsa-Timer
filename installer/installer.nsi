@@ -106,6 +106,8 @@ FunctionEnd
 
 Section "Uninstall"
   !insertmacro CloseApp
+  ; Focus: sites the timer closed in the hosts file open again
+  ExecWait '"$INSTDIR\${EXE}" --unblock'
   Delete "$INSTDIR\${EXE}"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

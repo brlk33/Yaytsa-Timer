@@ -52,8 +52,12 @@ window.showAlert = (data) => {
   $('body').textContent = d.body || '';
   $('go').textContent = d.goLabel || 'OK';
   $('ok').textContent = d.okLabel || '×';
-  $('mute').hidden = !d.offerId;
-  $('mute').textContent = d.muteLabel || '';
+  const offer = !!d.offerId;
+  $('card').classList.toggle('offer', offer);
+  $('icons').hidden = !offer;
+  $('ok').hidden = offer;
+  $('set').title = d.setLabel || '';
+  $('x').title = d.okLabel || '';
   $('dot').classList.toggle('break', isBreak());
   $('go').classList.toggle('break', isBreak());
   $('go').style.display = d.hideGo ? 'none' : '';
@@ -72,7 +76,7 @@ window.showAlert = (data) => {
   // Nag: repeat the sound and shake until the user reacts
   const every = Math.max(5, Number(d.repeatSec) || 15) * 1000;
   if (d.repeatSec !== 0) nagTimer = setInterval(() => { chime(); nudge(); }, every);
-  if (d.offerId) offerExpiry = setTimeout(() => act('expire'), 120000);
+  if (d.offerId) offerExpiry = setTimeout(() => act('expire'), Number(d.autoHide) || 120000);
   sinceTimer = setInterval(since, 5000);
 };
 
@@ -86,5 +90,6 @@ window.hideAlert = () => {
 const act = choice => window.alertApi.act(d.offerId ? `offer:${d.offerId}:${choice}` : choice);
 $('go').addEventListener('click', () => act('start'));
 $('ok').addEventListener('click', () => act('dismiss'));
-$('mute').addEventListener('click', () => act('mute'));
+$('x').addEventListener('click', () => act('dismiss'));
+$('set').addEventListener('click', () => act('settings'));
 window.alertApi.ready();

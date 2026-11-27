@@ -110,7 +110,13 @@ public class CloudJob extends JobService {
             if (id.isEmpty()) return true;
             pr.edit().putString("idTok", id).putString("idRt", acc.optString("rt")).putLong("idExp", System.currentTimeMillis() + 50 * 60 * 1000L).apply();
         }
-        String raw = http(DB + "/timer/" + acc.optString("uid") + "/t.json?auth=" + URLEncoder.encode(id, "UTF-8"), null);
+        String auth = URLEncoder.encode(id, "UTF-8"), base = DB + "/timer/" + acc.optString("uid");
+        // Focus settings changed on another device reach FocusService without opening the app
+        try {
+            String f = http(base + "/set/focus.json?auth=" + auth, null);
+            if (f != null && f.trim().startsWith("{")) pr.edit().putString("cloudFocus", f).apply();
+        } catch (Exception ignored) {}
+        String raw = http(base + "/t.json?auth=" + auth, null);
         if (raw == null) { pr.edit().remove("idExp").apply(); return true; } // a stale token: a fresh one next time
         if (raw.trim().equals("null")) return true;
         JSONObject v = new JSONObject(raw);

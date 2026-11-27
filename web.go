@@ -112,6 +112,10 @@ const mainBootJS = `
     authBrowser: (state, site) => post('authBrowser', state, site),
     onAuthResult: on('auth-result'),
     openUrl: u => post('openUrl', u),
+    focusBlock: s => call('focus', s),
+    focusGrant: () => post('focusGrant'),
+    onFocusPerm: on('focus-perm'),
+    onFocusHit: on('focus-hit'),
   };
 })();
 `

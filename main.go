@@ -19,8 +19,14 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
+// The version comes from version.txt, the same file the self-update compares against: a release can
+// no longer ship with a stale number (2.20.x said 2.19.6 and kept offering itself as an update).
+//
+//go:embed version.txt
+var versionTxt string
+var Version = strings.TrimSpace(versionTxt)
+
 const (
-	Version     = "2.19.6"
 	AppName     = "Яйцетаймер"
 	mainClass   = "YaytsaTimerMain"
 	alertClass  = "YaytsaTimerAlert"
@@ -390,6 +396,10 @@ func onMainMessage(s string) {
 		result = autostartEnabled()
 	case "setAutostart":
 		result = setAutostart(arg[bool](r, 0))
+	case "focus":
+		result = setFocus(arg[focusReq](r, 0))
+	case "focusGrant":
+		focusGrant()
 	case "appsNow":
 		result = appsNow()
 	case "appsStats":
@@ -517,6 +527,7 @@ func finalQuit() {
 		return
 	}
 	finalized = true
+	focusQuit()
 	saveBounds()
 	saveApps()
 	clearMarker() // a clean exit: no "it crashed" note next time
@@ -710,11 +721,15 @@ func showAlert(dataJSON string) {
 	applyTheme()
 	var data struct {
 		OfferID string `json:"offerId"`
+		HideGo  bool   `json:"hideGo"`
 	}
 	_ = json.Unmarshal([]byte(dataJSON), &data)
 	height := alertH
 	if data.OfferID != "" {
-		height = 188
+		height = 132
+		if data.HideGo {
+			height = 84 // a note with no button ("YouTube is closed")
+		}
 	}
 	x, y, w, h := alertRect(height)
 	setWindowPos(alertHwnd, hwndTopmost, x, y, w, h, swpNoActivate)
@@ -816,6 +831,13 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--version" {
 		fmt.Println(Version)
 		return
+	}
+	// the elevated copy started by focusGrant, and the uninstaller's clean-up of the hosts file
+	if len(os.Args) > 2 && os.Args[1] == "--grant-hosts" {
+		grantHostsMain(os.Args[2])
+	}
+	if len(os.Args) > 1 && os.Args[1] == "--unblock" {
+		unblockMain()
 	}
 
 	// started inside a launcher's job that would close us with it: go on as a free process

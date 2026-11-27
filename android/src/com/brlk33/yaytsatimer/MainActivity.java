@@ -444,6 +444,16 @@ public class MainActivity extends Activity {
             case "installUpdate":
                 Updater.install(this);
                 break;
+            case "focusStatus":
+                try { reply(id, new JSONObject().put("a11y", FocusService.enabled(this))); } catch (Exception e) { reply(id, null); }
+                break;
+            case "focusSetup":
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+                }
+                break;
             case "background":
                 moveTaskToBack(true);
                 break;

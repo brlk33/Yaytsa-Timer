@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.log
 build/
+*.jks
+*.jks.pass

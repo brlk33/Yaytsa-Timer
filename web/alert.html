@@ -46,18 +46,30 @@
     .primary.break:hover { filter: brightness(0.92); }
     .ghost { background: var(--hover); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); flex: 0 0 auto; padding: 0 14px; }
     .ghost:hover { filter: brightness(1.2); }
-    #mute { flex: none; width: 100%; margin-top: 8px; height: 28px; font-size: 13px; }
+    /* the "start the timer?" offer: one button, and two quiet icons in the corner */
+    .icons { margin-left: auto; display: flex; gap: 2px; margin-right: -6px; }
+    .icons[hidden] { display: none; }
+    .ib { flex: none; width: 26px; height: 26px; padding: 0; border-radius: 6px; background: transparent; color: var(--text-2); display: grid; place-items: center; }
+    .ib:hover { background: var(--hover); color: var(--text); }
+    .ib svg { width: 15px; height: 15px; }
+    .card.offer .since { display: none; }
+    .card.offer .body { margin-left: 20px; }
+    .card.offer .btns { padding-top: 12px; }
   </style>
 </head>
 <body>
   <div class="card" id="card" hidden>
-    <div class="top"><span class="dot" id="dot"></span><span class="title" id="title"></span><span class="since" id="since"></span></div>
+    <div class="top"><span class="dot" id="dot"></span><span class="title" id="title"></span><span class="since" id="since"></span>
+      <span class="icons" id="icons" hidden>
+        <button class="ib" id="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="ib" id="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+      </span>
+    </div>
     <div class="body" id="body"></div>
     <div class="btns">
       <button class="primary" id="go"></button>
       <button class="ghost" id="ok"></button>
     </div>
-    <button class="ghost" id="mute" hidden></button>
   </div>
   <script src="alert.js"></script>
 </body>
