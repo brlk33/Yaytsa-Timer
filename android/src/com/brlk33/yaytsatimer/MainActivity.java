@@ -378,6 +378,45 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Focus on the phone needs the accessibility service on (and, on Xiaomi, autostart, or MIUI
+     *  turns the service off again when it clears memory). Each step opens the exact screen. */
+    private void focusSetup(String step) {
+        String pkg = getPackageName();
+        if ("autostart".equals(step)) {
+            Host.prefs(this).edit().putBoolean("focusAutostart", true).putBoolean("miuiAutostartShown", true).apply();
+            Intent auto = new Intent().setComponent(new android.content.ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+            if (!tryStart(auto)) tryStart(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)));
+            return;
+        }
+        if ("phoneOff".equals(step)) { // the page lifted the block: the widget's switch goes off too
+            Focus.setPhone(this, 0);
+            return;
+        }
+        if ("notify".equals(step)) {
+            String cn = new android.content.ComponentName(this, FocusNotify.class).flattenToString();
+            if (Build.VERSION.SDK_INT >= 30 && tryStart(new Intent("android.settings.NOTIFICATION_LISTENER_DETAIL_SETTINGS")
+                    .putExtra("android.provider.extra.NOTIFICATION_LISTENER_COMPONENT_NAME", cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) return;
+            if (!tryStart(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
+                tryStart(new Intent(android.provider.Settings.ACTION_SETTINGS));
+            return;
+        }
+        if ("appinfo".equals(step)) {
+            tryStart(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)));
+            return;
+        }
+        String me = new android.content.ComponentName(this, FocusService.class).flattenToString();
+        // the service's own page with its switch (Android 11+; refused on some phones, then the list)
+        if (Build.VERSION.SDK_INT >= 30 && tryStart(new Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, me).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) return;
+        // the list, with our row highlighted where the phone supports it
+        Bundle hl = new Bundle();
+        hl.putString(":settings:fragment_args_key", me);
+        Intent list = new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                .putExtra(":settings:fragment_args_key", me).putExtra(":settings:show_fragment_args", hl)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (!tryStart(list)) tryStart(new Intent(android.provider.Settings.ACTION_SETTINGS));
+    }
+
     /** Commands from bridge.js; run on the UI thread in the order the page sent them. */
     private void handle(int id, String cmd, JSONArray args) {
         switch (cmd) {
@@ -386,7 +425,7 @@ public class MainActivity extends Activity {
                 break;
             case "timerState": {
                 JSONObject s = args.optJSONObject(0);
-                if (s != null) Host.setTimer(this, s);
+                if (s != null) { Host.setTimer(this, s); Focus.changed(this); }
                 break;
             }
             case "showAlert": {
@@ -445,14 +484,16 @@ public class MainActivity extends Activity {
                 Updater.install(this);
                 break;
             case "focusStatus":
-                try { reply(id, new JSONObject().put("a11y", FocusService.enabled(this))); } catch (Exception e) { reply(id, null); }
+                try {
+                    reply(id, new JSONObject().put("a11y", FocusService.enabled(this)).put("running", FocusService.running)
+                            .put("miui", isMiui()).put("sdk", Build.VERSION.SDK_INT)
+                            .put("autostart", Host.prefs(this).getBoolean("focusAutostart", false))
+                            .put("notify", FocusNotify.enabled(this))
+                            .put("phoneUntil", Focus.phoneUntil(this, System.currentTimeMillis())));
+                } catch (Exception e) { reply(id, null); }
                 break;
             case "focusSetup":
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                } catch (Exception e) {
-                    startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
-                }
+                focusSetup(args.optString(0, "a11y"));
                 break;
             case "background":
                 moveTaskToBack(true);
@@ -503,7 +544,9 @@ public class MainActivity extends Activity {
                     }
                     case "save":
                         Object p = args != null ? args.opt(0) : null;
-                        return String.valueOf(p != null && Host.writeData(MainActivity.this, p.toString()));
+                        boolean ok = p != null && Host.writeData(MainActivity.this, p.toString());
+                        if (ok) Focus.changed(MainActivity.this); // the widget, the tile and the shade follow the page
+                        return String.valueOf(ok);
                     case "systemDark":
                         return String.valueOf(systemDark());
                 }

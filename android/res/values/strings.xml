@@ -2,4 +2,7 @@
 <resources>
     <string name="focus_label">Яйцетаймер · Фокус</string>
     <string name="focus_desc">Закрывает выбранные приложения и сайты на время работы (вкладка «Фокус» в Яйцетаймере). Служба видит только, какое приложение открыто и адрес сайта в браузере, ничего не сохраняет и никуда не отправляет.</string>
+    <string name="widget_label">Фокус</string>
+    <string name="widget_desc">Включить фокус одним нажатием, без таймера</string>
+    <string name="notify_label">Яйцетаймер · Фокус: тишина</string>
 </resources>

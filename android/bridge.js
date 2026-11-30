@@ -71,6 +71,6 @@
     onBgHelp: on('bg-help'),
     fixBackground: () => post('fixBackground'),
     focusStatus: () => call('focusStatus'),
-    focusSetup: () => post('focusSetup'),
+    focusSetup: step => post('focusSetup', step || 'a11y'),
   };
 })();

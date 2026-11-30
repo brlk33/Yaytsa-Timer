@@ -30,8 +30,53 @@ final class Focus {
         return local;
     }
 
-    /** End of the block running now (Long.MAX_VALUE = open-ended), or 0 when nothing is closed. */
+    /** End of the block running now (Long.MAX_VALUE = open-ended), or 0 when nothing is closed:
+     *  the synced block (timer, schedule, by hand) or the phone's own switch (widget, tile). */
     static long until(Context c, JSONObject f, long now) {
+        if (f == null) return 0;
+        long ph = phoneUntil(c, now);
+        return Math.max(ph, syncedUntil(c, f, now));
+    }
+
+    /* ---------- the phone's own switch: on from the widget or the quick tile, apart from the timer ---------- */
+
+    /** End of the phone's own focus (Long.MAX_VALUE = until switched off), or 0. */
+    static long phoneUntil(Context c, long now) {
+        long u = Host.prefs(c).getLong("phoneFocusUntil", 0);
+        return u > now ? u : 0;
+    }
+
+    /** Turns the phone's own focus on until the given time (Long.MAX_VALUE: until off) or off (0). */
+    static void setPhone(Context c, long until) {
+        Host.prefs(c).edit().putLong("phoneFocusUntil", until).putLong("phoneFocusAt", System.currentTimeMillis()).apply();
+        changed(c);
+    }
+
+    /** Something about focus changed: the widget, the tile and hidden notifications follow. */
+    static void changed(Context c) {
+        try { FocusWidget.update(c); } catch (Exception ignored) {}
+        try { android.service.quicksettings.TileService.requestListeningState(c, new android.content.ComponentName(c, FocusTile.class)); } catch (Exception ignored) {}
+        try { FocusNotify.sweepNow(); } catch (Exception ignored) {}
+    }
+
+    /** Something to close is chosen (otherwise the switch has nothing to do). */
+    static boolean hasList(JSONObject f) {
+        if (f == null) return false;
+        org.json.JSONArray a = f.optJSONArray("a"), d = f.optJSONArray("d");
+        return (a != null && a.length() > 0) || (d != null && d.length() > 0);
+    }
+
+    static boolean ru(Context c) {
+        try {
+            JSONObject st = new JSONObject(Host.readData(c)).optJSONObject("settings");
+            return st == null || !"en".equals(st.optString("lang"));
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /** The synced block alone (the timer, the schedule, the page's "close now"). */
+    static long syncedUntil(Context c, JSONObject f, long now) {
         if (f == null) return 0;
         long end = 0;
         if (f.optLong("until") > now) end = f.optLong("until");

@@ -20,8 +20,8 @@ import (
    1. the hosts file points the sites at 0.0.0.0, so no browser opens them (Windows asks once for
       the right to change that file: our elevated copy grants it to this user only);
    2. a watcher looks at the window in front: a browser tab whose title names a blocked site gets
-      Ctrl+W (that covers tabs that were open before, and connections a browser keeps alive),
-      a blocked program is minimised. */
+      Ctrl+W (that covers tabs that were open before, and connections a browser keeps alive).
+   Blocked programs are not let open at all: see focus_apps.go. */
 
 const (
 	focusBegin = "# >>> Yaytsa Timer focus (added by the timer, removed when the block ends)"
@@ -190,7 +190,12 @@ func setFocus(r focusReq) map[string]any {
 	if startWatch {
 		focusWatchOn = true
 	}
+	var block map[string]bool
+	if focusOn {
+		block = focusExes
+	}
 	focusMu.Unlock()
+	setBlockedApps(block)
 	if startWatch {
 		go focusWatch()
 	}
@@ -273,14 +278,14 @@ func pressCtrlW() {
 	pKeybdEvent.Call(vkControl, 0, up, 0)
 }
 
-// Looks at the window in front once a second while the block lasts.
+// Looks at the browser window in front twice a second while the block lasts.
 func focusWatch() {
 	defer guard("focusWatch")
 	names := map[uint32]string{}
 	for {
-		time.Sleep(time.Second)
+		time.Sleep(500 * time.Millisecond)
 		focusMu.Lock()
-		on, titles, exes := focusOn, focusTitles, focusExes
+		on, titles := focusOn, focusTitles
 		if !on {
 			focusWatchOn = false
 			focusMu.Unlock()
@@ -297,13 +302,6 @@ func focusWatch() {
 		if !ok {
 			exe = strings.ToLower(filepath.Base(processPath(pid)))
 			names[pid] = exe
-		}
-		if exes[exe] {
-			showWindow(h, 6) // SW_MINIMIZE
-			hit := exe
-			dispatch(func() { emit("focus-hit", hit) })
-			time.Sleep(1500 * time.Millisecond)
-			continue
 		}
 		if !focusBrowsers[exe] {
 			continue
@@ -329,4 +327,5 @@ func focusQuit() {
 		writeHosts(nil)
 		writePolicies(nil)
 	}
+	go setBlockedApps(nil)
 }
