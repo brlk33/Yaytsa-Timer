@@ -13,7 +13,7 @@ function log(s){console.log(String(s));try{write(dir+'/last.log',new Date()+' '+
 const app=$.NSApplication.sharedApplication
 let main,popup,receiver,statusItem,menu,clock,data,deadline=0,visible=true,dark,alertData,alertReady=false,quitting=false,crash,heartbeat=0
 function js(w,s){w.contentView.evaluateJavaScriptCompletionHandler(s+";void 0",function(value,error){if(error && !error.isNil())log(unwrap(error.description))})}
-function emit(k,v){js(main,'window.__emit('+json(k)+','+json(v)+')')}
+function emit(k,v){js(main,'typeof window.__emit === "function" && window.__emit('+json(k)+','+json(v)+')')}
 function reveal(){main.deminiaturize($());main.makeKeyAndOrderFront($());app.activateIgnoringOtherApps(true)}
 function closeWindow(){if((data.settings||{}).closeToTray===false) exitApp();else main.orderOut($())}
 function exitApp(){quitting=true;js(main,'window.__flush()')}

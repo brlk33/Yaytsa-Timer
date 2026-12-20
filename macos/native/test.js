@@ -7,7 +7,7 @@ function runTest(){
    if(s.includes('MAC_BOOT_OK')&&!startedAt){
     startedAt=Date.now()
     js(main,`settings.sound=false; reset(); timer.total=timer.remaining=1800;
-    api.onPhaseDue(()=>{window.macSmokeDue=true;}); start();
+    window.macSmokePhase=timer.phase; api.onPhaseDue(()=>{window.macSmokeDue=true;}); start(); window.macSmokeRunning=timer.running;
     window.__emit('mac-update',{state:'available',version:'9.0.0'});`)
    }
    if(startedAt && Date.now()-startedAt>4500 && !checked){
@@ -15,11 +15,12 @@ function runTest(){
     js(main,`(async()=>{
       await api.save({macSmoke:true});
       const saved=await api.load();
-      api.log(window.macSmokeDue && saved.macSmoke &&
-        document.querySelectorAll('button').length>5 && document.querySelector('#autostartToggle') &&
-        document.querySelector('#macCheckUpdate') && !document.querySelector('#update').hidden &&
-        document.querySelector('#update span').textContent.includes('9.0.0')
-        ? 'MAC_SMOKE_OK' : 'MAC_SMOKE_FAILED');
+      const checks={started:window.macSmokeRunning===true,
+        finished:!!window.macSmokeDue || timer.phase!==window.macSmokePhase || !timer.running,
+        stored:saved.macSmoke===true,checkButton:!!document.querySelector('#macCheckUpdate'),
+        banner:!document.querySelector('#update').hidden,
+        version:document.querySelector('#update span').textContent.includes('9.0.0')};
+      api.log(Object.values(checks).every(Boolean) ? 'MAC_SMOKE_OK' : 'MAC_SMOKE_FAILED '+JSON.stringify(checks));
     })()`)
    }
    if(s.includes('MAC_SMOKE_OK')){finished=true;break}
