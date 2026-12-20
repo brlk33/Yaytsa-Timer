@@ -22,10 +22,32 @@ jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 12
+    outputs:
+      publish: ${{ steps.request.outputs.publish }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Read explicit release request
+        id: request
+        env:
+          BEFORE: ${{ github.event.before }}
+          MANUAL_PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          publish=false
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$MANUAL_PUBLISH" == true ]]; then
+              publish=true
+            elif [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" =~ ^[0-9a-f]{40}$ && ! "$BEFORE" =~ ^0+$ ]]; then
+              git fetch --no-tags --depth=1 origin "$BEFORE"
+              if ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- macos/release-request.txt; then
+                cmp macos/release-request.txt macos/version.txt
+                publish=true
+              fi
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
       - name: Build and verify macOS bundle
         run: |
           ./macos/build.sh "$RUNNER_TEMP/yaytsa"
@@ -44,7 +66,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
+    if: needs.build.outputs.publish == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:

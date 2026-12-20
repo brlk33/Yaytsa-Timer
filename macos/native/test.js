@@ -1,23 +1,27 @@
 function runTest(){
- let started=false,finished=false
+ let startedAt=0,checked=false,finished=false
  try{
-  for(let i=0;i<18;i++){
+  for(let i=0;i<32;i++){
    $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(1))
    let s=read(dir+'/last.log')
-   if(s.includes('MAC_BOOT_OK')&&!started){
-    started=true
+   if(s.includes('MAC_BOOT_OK')&&!startedAt){
+    startedAt=Date.now()
     js(main,`settings.sound=false; reset(); timer.total=timer.remaining=1800;
-    api.onPhaseDue(()=>{window.macSmokeDue=true;}); start();
-    setTimeout(async()=>{
+    api.onPhaseDue(()=>{window.macSmokeDue=true;}); start();`)
+   }
+   if(startedAt && Date.now()-startedAt>4500 && !checked){
+    checked=true
+    js(main,`(async()=>{
       await api.save({macSmoke:true});
       const saved=await api.load();
       api.log(window.macSmokeDue && saved.macSmoke &&
         document.querySelectorAll('button').length>5 && document.querySelector('#autostartToggle')
         ? 'MAC_SMOKE_OK' : 'MAC_SMOKE_FAILED');
-    },3300)`)
+    })()`)
    }
    if(s.includes('MAC_SMOKE_OK')){finished=true;break}
-   if(i===2&&!started)js(main,`if (typeof render === 'function' && typeof timer === 'object' && typeof settings === 'object') api.log('MAC_BOOT_OK')`)
+   if(s.includes('MAC_SMOKE_FAILED'))break
+   if(i>=2&&!startedAt)js(main,`if (typeof render === 'function' && typeof timer === 'object' && typeof settings === 'object') api.log('MAC_BOOT_OK')`)
   }
   if(!finished)throw Error(read(dir+'/last.log') || 'No WebView response')
  }finally{cleanup()}

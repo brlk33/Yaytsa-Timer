@@ -14,6 +14,11 @@ head=$(gh api "repos/$repo/branches/main" --jq .commit.sha)
   shasum -a 256 -c SHA256SUMS.txt
   unzip -tq YaytsaTimer-macOS.zip
 )
+# An identical version is immutable. A repeat request can verify it, never replace it.
+if [[ "$(gh release view "$tag" --repo "$repo" --json isDraft,assets --jq   '.isDraft == false and ([.assets[].name]|index("YaytsaTimer-macOS.zip")!=null)' 2>/dev/null || true)" == true ]]; then
+  echo "Already published: $tag. Bump macos/version.txt for a new build."
+  exit 0
+fi
 export YAYTSA_VERSION="$version"
 gh api --paginate --slurp "repos/$repo/releases?per_page=100" | python3 -c '
 import json,os,re,sys
