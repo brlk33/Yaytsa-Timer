@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Яйцетаймер</title>
+<style>body{font:16px system-ui,sans-serif;background:#191919;color:#eee;display:grid;place-items:center;height:100vh;margin:0}p{max-width:360px;text-align:center;line-height:1.5}</style>
+<p id="m">…</p>
+<script>
+const h = location.hash.slice(1);
+history.replaceState(null, '', '/cb');
+fetch('/done', { method: 'POST', body: h }).then(r => r.ok, () => false).then(ok => {
+  document.getElementById('m').textContent = ok
+    ? 'Готово. Яйцетаймер подключён, эту вкладку можно закрыть.'
+    : 'Ссылка устарела. Нажмите «Войти через Google» в Яйцетаймере ещё раз.';
+});
+</script>
