@@ -204,6 +204,14 @@ func scanInstalled() []appInfo {
 	return out
 }
 
+// refreshInstalled looks again: a program may have been installed while the timer was running.
+// Like installedApps it is called from the page's messages only, so on one thread.
+func refreshInstalled() []appInfo {
+	installedOnce.Do(func() {})
+	installed = scanInstalled()
+	return installed
+}
+
 func installedApps() []appInfo {
 	installedOnce.Do(func() { installed = scanInstalled() })
 	return installed

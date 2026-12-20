@@ -29,6 +29,7 @@ const ST = {
     logout: 'Выйти', forgot: 'Забыли пароль?',
     googleWait: 'Войдите в браузере и нажмите «Открыть Яйцетаймер»',
     stOk: at => `Синхронизировано${at ? ' в ' + at : ''}`, stConn: 'Подключение…', stOffline: 'Нет связи, изменения отправятся позже',
+    appsGot: n => `Программы из аккаунта: ${n}`,
     stDenied: 'Сервер не принял доступ. Попробуйте выйти и войти снова', stNoDb: 'Синхронизация на сервере ещё не включена',
     loggedOut: 'Вход истёк, войдите снова', merged: n => `Получено с других устройств: ${n}`,
     eCreds: 'Неверная почта или пароль', eExists: 'Эта почта уже зарегистрирована. Нажмите «Войти»',
@@ -45,6 +46,7 @@ const ST = {
     logout: 'Sign out', forgot: 'Forgot password?',
     googleWait: 'Sign in in the browser, then press “Open Яйцетаймер”',
     stOk: at => `Synced${at ? ' at ' + at : ''}`, stConn: 'Connecting…', stOffline: 'Offline, changes will be sent later',
+    appsGot: n => `Programs from your account: ${n}`,
     stDenied: 'The server refused access. Try signing out and in again', stNoDb: 'Sync is not enabled on the server yet',
     loggedOut: 'Sign-in expired, please sign in again', merged: n => `Received from other devices: ${n}`,
     eCreds: 'Wrong email or password', eExists: 'This email is already registered. Press “Sign in”',
@@ -229,6 +231,7 @@ function syncReset() {
   settingsRetryAt = 0;
   clearTimeout(settingsPollT);
   tSent = ''; tU = 0;
+  appsReady = false; appsSent = ''; appsSentAt = 0; appsSentU = 0;
 }
 
 function syncLogout() {
@@ -310,7 +313,7 @@ function applyAt(seg, v, full) {
   }
   const [kind, key, ...rest] = seg;
   if (kind === 't') { if (!key) applyRemoteTimer(v); else syncConnect(); return; }
-  if (kind === 'apps') { applyRemoteApps(seg.length === 1 ? v : null); return; }
+  if (kind === 'apps') { if (seg.length > 1 && PC_APPS()) return; applyRemoteApps(seg.length === 1 ? v : null); return; }
   if (!['s', 'p', 'set'].includes(kind)) return;
   if (kind === 'set') {
     if (!key) applySettings(v);
@@ -329,7 +332,7 @@ function mergeAll(d) {
   Object.entries(p).forEach(([k, v]) => applyItem('p', k, v));
   if (d.set) applySettings(d.set);
   if (d.t) applyRemoteTimer(d.t);
-  if (d.apps) applyRemoteApps(d.apps);
+  if (d.apps || PC_APPS()) applyRemoteApps(d.apps || null);
   for (const x of sessions) if (!s[dbKey(x.id)]) delete syncSent.s[x.id];
   for (const k of Object.keys(projects)) if (!p[dbKey(k)]) delete syncSent.p[k];
   if (!d.set) syncSent.set = '';
@@ -683,16 +686,47 @@ function applyRemoteTimer(v) {
   render();
 }
 
-/* ---------- program stats: tracked on the PC, shown on the phone too ---------- */
+/* ---------- programs: tracked on every PC, one list for the account, shown on the phone too ----------
+   A PC first takes in what the cloud holds (the host merges it into its own file: programs, history,
+   removals) and only then sends the merged list. So a PC with an empty list, like a freshly installed
+   Windows, receives the programs instead of wiping them for everybody. */
 let appsRemote = null, appsSent = '', appsSentAt = 0;
-function syncApps(list) {
-  if (ANDROID || api.web || !account || !syncLoaded || !Array.isArray(list)) return;
+let appsReady = false, appsSentU = 0; // the cloud's copy is merged; the time stamp of our last one
+const PC_APPS = () => !ANDROID && !api.web && !!api.appsImport;
+const cloudIcons = {}; // a program not installed on this PC has no icon here: the one from the cloud stays
+const withCloudIcons = list => (list || []).map(a => (a.icon || !cloudIcons[a.exe] ? a : { ...a, icon: cloudIcons[a.exe] }));
+
+async function importRemoteApps(v) {
+  if (!PC_APPS()) return;
+  if (v && v.u && v.u === appsSentU) return; // our own copy coming back
+  const user = account, list = (Array.isArray(v?.list) ? v.list : Object.values(v?.list || {})).filter(a => a && a.exe);
+  const removed = {};
+  for (const r of Object.values(v?.removed || {})) if (r && r.exe && Number(r.at)) removed[r.exe] = Number(r.at);
+  for (const a of list) if (a.icon) cloudIcons[a.exe] = a.icon;
+  let added = 0;
+  if (list.length || Object.keys(removed).length) {
+    try { added = await api.appsImport(list.map(({ icon, ...a }) => a), removed); }
+    catch (e) { syncLog('apps', `import failed: ${e && e.message || e}`); return; }
+  }
+  if (account !== user) return;
+  appsReady = true;
+  syncLog('apps', `cloud holds ${list.length} programs, ${added} new here`);
+  appStats = withCloudIcons(await api.appsStats());
+  renderApps();
+  if (added) toast(st('appsGot')(added));
+  syncApps(appStats);
+}
+
+async function syncApps(list) {
+  if (!PC_APPS() || !account || !syncLoaded || !appsReady || !Array.isArray(list)) return;
+  const removed = Object.entries((await api.appsRemoved()) || {}).map(([exe, at]) => ({ exe, at }));
+  if (!list.length && !removed.length) return; // nothing to say
   const today = dayKey(Date.now());
-  const g = sig(list.map(a => [a.exe, a.name, Math.round(a.total.run / 60), Math.round(a.total.active / 60), (a.icon || '').length, a.activity, a.activityHistory?.length, today]));
+  const g = sig([removed, ...list.map(a => [a.exe, a.name, Math.round(a.total.run / 60), Math.round(a.total.active / 60), (a.icon || '').length, a.activity, a.activityHistory?.length, today])]);
   if (g === appsSent || Date.now() - appsSentAt < 60000) return; // at most once a minute, only when it changed
   appsSent = g;
-  appsSentAt = Date.now();
-  const body = { u: Date.now(), list: list.map(a => ({
+  appsSentAt = appsSentU = Date.now();
+  const body = { u: appsSentU, list: list.map(a => ({
     exe: a.exe, name: a.name, icon: a.icon || '', today: a.today, week: a.week, month: a.month,
     quarter: a.quarter, total: a.total, recent: a.recent || [], activityHistory: a.activityHistory || [],
     hoursRun: a.hoursRun || [], hoursActive: a.hoursActive || [],
@@ -700,12 +734,19 @@ function syncApps(list) {
     ...(a.activitySince != null ? { activitySince: a.activitySince } : {}),
     activityDay: a.activityDay || today, hoursDay: a.activityDay || today,
   })) };
-  idToken().then(tok => fetch(`${SYNC.db}/timer/${account.uid}/apps.json?auth=${encodeURIComponent(tok)}`, {
-    method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
-  })).then(r => { if (!r.ok && appsSent === g) appsSent = ''; }).catch(() => { if (appsSent === g) appsSent = ''; });
+  // when it was added or removed: new in 2.24, so if the server turns it down the list goes without it
+  const full = { ...body, list: body.list.map((x, i) => ({ ...x, ...(list[i].added ? { added: list[i].added } : {}) })), ...(removed.length ? { removed } : {}) };
+  try {
+    const url = `${SYNC.db}/timer/${account.uid}/apps.json?auth=${encodeURIComponent(await idToken())}`;
+    const put = x => fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) });
+    let r = await put(full);
+    if (r.status >= 400 && r.status < 500 && sig(full) !== sig(body)) r = await put(body);
+    syncLog('apps push', r.ok ? 'ok' : `HTTP ${r.status}`);
+    if (!r.ok && appsSent === g) appsSent = '';
+  } catch { if (appsSent === g) appsSent = ''; }
 }
 function applyRemoteApps(v) {
-  if (!ANDROID && !api.web) return; // the phone and the web app show what the PC tracks
+  if (!ANDROID && !api.web) { importRemoteApps(v); return; } // the phone and the web app only show the list
   appsRemote = v && Array.isArray(v.list) ? v.list : [];
   // "today" and "7 days" were counted on the PC when it sent them; recount from the days if that was another day
   const today = dayKey(Date.now());
@@ -849,7 +890,7 @@ function syncInit(data) {
   else setTimeout(maybeNag, ANDROID ? 2600 : 1500); // after the launch animation
   // the PC sends its program stats every few minutes, so the phone sees them without opening Apps here
   if (!ANDROID && !api.web && api.appsStats) {
-    const push = async () => { if (account && syncLoaded) syncApps((await api.appsStats()) || []); };
+    const push = async () => { if (account && syncLoaded) syncApps(withCloudIcons(await api.appsStats())); };
     setTimeout(push, 20000);
     setInterval(push, 5 * 60000);
   }

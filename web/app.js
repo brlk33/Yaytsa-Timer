@@ -87,9 +87,9 @@ scale: 'Масштаб', appsPickTitle: 'Добавить программу', a
     activityAlreadyLogged: 'В этом отрезке нет незаписанной работы',
     activitySelection: d => `К записи · ${d}`,
     offerMute: 'Не предлагать для этой программы', offerSetHere: 'Настроить для этой программы', offerPrograms: 'Подсказки по программам',
-    offerNoPrograms: 'Сначала добавьте программу на вкладке «Программы».',
+    offerNoPrograms: 'Сначала добавьте программу: «Статистика» → «Программы».',
     offerTodayOff: 'Закрыть',
-    planSkipNext: 'Пропустить ближайший', untilShort: 'до', taQ: 'Над чем вы сейчас работаете?', taSub: tm => `Таймер идёт по плану с ${tm}. Выберите задачу — она запишется ко всем заходам этой серии.`, taNewPh: 'Или новая задача', taLater: 'Позже', quickOff: 'Убрать', schedL: 'Весь план…', taSet: n => `Задача: ${n}`, scTaskL: 'Задача', scNameQ: 'Как назвать эту серию?', scNameSub: 'Название запишется ко всем её заходам.', skipToday: 'пропустить сегодня', planRemove: 'удалить', offerTitle: n => `Работаете в ${n}?`, offerBody: 'Уже 5 минут, а таймер не идёт. Запустить его?', offerGo: 'Запустить таймер', offerLater: 'Не сейчас', offerSet: 'Предлагать запустить таймер', offerSetDesc: 'После 5 минут работы, не чаще раза в день для каждой программы', peLater: 'Выберу в тот день', pePh: 'Или впишите задачу', startAtGo: tm => `Запустить в ${tm}`, clashQ: 'Время занято', clashCur: w => `В это время уже идёт серия (${w}). Два таймера сразу не запустить — выберите другое время.`, clashPlan: (w, d) => `Пересекается с планом ${w} (${d.toLowerCase()}). Два таймера сразу не запустить — выберите другое время или измените тот план.`, autoTellQ: w => `Таймер запустится сам ${w}`, autoTellText: 'Даже если вас не будет рядом: в это время он нажмёт «Старт» на любом включённом устройстве. Если вас не было, потом спросит, работали ли вы.', autoQ: tm => `Таймер запустился сам в ${tm}`, autoText: 'Вы работали всё это время?', autoTextDone: 'Вы работали в это время? Если нет, эти заходы не попадут в историю.', autoYes: 'Да, работал', autoNo: 'Нет', autoAgain: tm => `Не считаем время до ${tm}: таймер начат заново`, autoStop: 'Остановить', undone: 'Отменено', redone: 'Возвращено', undoNone: 'Нечего отменять', redoNone: 'Нечего возвращать', hintLong: 'Можно включить длинный перерыв: каждый 4-й перерыв будет длиннее, как в помодоро', hintLongAct: 'Настроить', hintRange: 'Забыли включить таймер? Выделите участок на графике — его можно записать как работу', hintTrack: 'Выберите программы, в которых вы работаете, — таймер покажет, сколько времени вы в них проводите', hintTrackAct: 'Выбрать', skipTomorrow: 'пропустить завтра', skipDay: d => `пропустить в ${d.toLowerCase()}`, skippedToday: 'сегодня пропущено · вернуть', adPerHourH: 'активных минут в каждом часе', adPickHint: 'Проведите по графику с зажатой кнопкой мыши — выделенный участок можно записать в историю как работу (удобно, если забыли включить таймер). Нажатие на участок берёт весь блок работы вокруг. Колесо мыши приближает и отдаляет, Shift + колесо листает.', adNothing: 'В этом промежутке нет активной работы',
+    planSkipNext: 'Пропустить ближайший', untilShort: 'до', taQ: 'Над чем вы сейчас работаете?', taSub: tm => `Таймер идёт по плану с ${tm}. Выберите задачу — она запишется ко всем заходам этой серии.`, taNewPh: 'Или новая задача', taLater: 'Позже', quickOff: 'Убрать', schedL: 'Весь план…', taSet: n => `Задача: ${n}`, scTaskL: 'Задача', scNameQ: 'Как назвать эту серию?', scNameSub: 'Название запишется ко всем её заходам.', skipToday: 'пропустить сегодня', planRemove: 'удалить', offerTitle: n => `Работаете в ${n}?`, offerBody: 'Уже 5 минут, а таймер не идёт. Запустить его?', offerGo: 'Запустить таймер', offerLater: 'Не сейчас', offerSet: 'Предлагать запустить таймер', offerSetDesc: 'После 5 минут работы, не чаще раза в день для каждой программы', peLater: 'Выберу в тот день', pePh: 'Или впишите задачу', startAtGo: tm => `Запустить в ${tm}`, clashQ: 'Время занято', clashCur: w => `В это время уже идёт серия (${w}). Два таймера сразу не запустить — выберите другое время.`, clashPlan: (w, d) => `Пересекается с планом ${w} (${d.toLowerCase()}). Два таймера сразу не запустить — выберите другое время или измените тот план.`, autoTellQ: w => `Таймер запустится сам ${w}`, autoTellText: 'Даже если вас не будет рядом: в это время он нажмёт «Старт» на любом включённом устройстве. Если вас не было, потом спросит, работали ли вы.', autoQ: tm => `Таймер запустился сам в ${tm}`, autoText: 'Вы работаете с тех пор? Если нет, ничего не засчитается, а план на сегодня отменится.', autoTextDone: 'Вы работали в это время? Если нет, эти заходы не попадут в историю, а план на сегодня отменится.', autoYes: 'Да, работаю', autoNo: 'Нет, отменить', autoCancelled: 'Заход по плану отменён: ничего не засчитано, на сегодня план снят', autoConfirmed: 'Хорошо, заход засчитывается', undone: 'Отменено', redone: 'Возвращено', undoNone: 'Нечего отменять', redoNone: 'Нечего возвращать', hintLong: 'Можно включить длинный перерыв: каждый 4-й перерыв будет длиннее, как в помодоро', hintLongAct: 'Настроить', hintRange: 'Забыли включить таймер? Выделите участок на графике — его можно записать как работу', hintTrack: 'Выберите программы, в которых вы работаете, — таймер покажет, сколько времени вы в них проводите', hintTrackAct: 'Выбрать', skipTomorrow: 'пропустить завтра', skipDay: d => `пропустить в ${d.toLowerCase()}`, skippedToday: 'сегодня пропущено · вернуть', adPerHourH: 'активных минут в каждом часе', adPickHint: 'Проведите по графику с зажатой кнопкой мыши — выделенный участок можно записать в историю как работу (удобно, если забыли включить таймер). Нажатие на участок берёт весь блок работы вокруг. Колесо мыши приближает и отдаляет, Shift + колесо листает.', adNothing: 'В этом промежутке нет активной работы',
     tabPlan: 'План', planLead: 'Таймер сам запустится в нужное время — на компьютере и на телефоне. Откроете позже — время уже будет идти с начала.',
     planAdd: '+ Добавить время', planNextL: 'Следующий старт:', planNone: 'Ничего не запланировано', planEmpty: 'Например: по будням в 7:30 — два захода',
     planOnOff: 'Включить или выключить', planNew: 'Новое время', planEditT: 'Время старта', peTimeL: 'Во сколько', peRepeatL: 'Повтор',
@@ -110,6 +110,10 @@ scale: 'Масштаб', appsPickTitle: 'Добавить программу', a
     archive: 'Архив', archiveN: n => `Архив · ${n}`, archived: 'Проект выполнен и в архиве', markDone: 'Выполнено', restore: 'Вернуть из архива',
     archEmpty: 'Здесь будут выполненные проекты', doneOn: d => `выполнен ${d}`, newProj: n => `Новый проект «${n}»`, pickProj: 'Выбрать проект',
     startAt: 'Начать позже', clearStart: 'Начать сейчас',
+    dayEnd: 'Закончить день', dayReopen: 'Вернуть день', dayStartL: 'Новый день начинается в', dayNow: d => `Рабочий день: ${d}`, dayNight: (d, till) => `Идёт рабочий день: ${d}. Ночная работа до ${till} засчитывается в него`,
+    dayDone: (d, at) => `${d}: день закончен в ${at}`, dayEndQ: 'Закончить рабочий день?', dayEndText: (d, dur) => `${d} — ${dur} работы. Всё, что начнёте после этого, даже ночью, пойдёт в следующий день.`,
+    dayEndRun: 'Таймер остановится.', dayEnded: (d, dur) => `${d}: ${dur}. Хорошего отдыха!`, dayReopened: 'День продолжается',
+    modeTime: 'По времени суток', pvOff: 'Без таймера', pvNone: 'Без проекта', pvOther: 'Другие проекты', pvBarHint: 'Столбик — сколько минут из каждых 30 вы работали. Полоса ниже — точное время.',
   },
   en: {
     appName: 'Яйцетаймер', updReady: v => `Version ${v} downloaded`, updNow: 'Restart',
@@ -196,8 +200,8 @@ scale: 'Zoom', appsPickTitle: 'Add a program', appsSearchPh: 'Search programs on
     activityAlreadyLogged: 'No unlogged work in this range',
     activitySelection: d => `To add · ${d}`,
     offerMute: 'Never suggest for this program', offerSetHere: 'Settings for this program', offerPrograms: 'Suggestions by program',
-    offerNoPrograms: 'Add a tracked program under Programs first.', offerTodayOff: 'Close',
-    planSkipNext: 'Skip the next one', untilShort: 'to', taQ: 'What are you working on?', taSub: tm => `The timer has been running as planned since ${tm}. Pick a task: it goes to every session of this run.`, taNewPh: 'Or a new task', taLater: 'Later', quickOff: 'Remove', schedL: 'Full plan…', taSet: n => `Task: ${n}`, scTaskL: 'Task', scNameQ: 'Name this series', scNameSub: 'The name goes to all its sessions.', skipToday: 'skip today', planRemove: 'remove', offerTitle: n => `Working in ${n}?`, offerBody: 'Five minutes in, and the timer isn’t running. Start it?', offerGo: 'Start the timer', offerLater: 'Not now', offerSet: 'Offer to start the timer', offerSetDesc: 'After five minutes of work, once a day per program', peLater: 'Pick on the day', pePh: 'Or type a task', startAtGo: tm => `Start at ${tm}`, clashQ: 'That time is taken', clashCur: w => `A run is already going then (${w}). Two timers can’t run at once: pick another time.`, clashPlan: (w, d) => `It overlaps the plan ${w} (${d}). Two timers can’t run at once: pick another time or change that plan.`, autoTellQ: w => `The timer will start by itself ${w}`, autoTellText: 'Even if you are away: at that time it presses Start on any device that is on. If you weren’t there, it will ask later whether you worked.', autoQ: tm => `The timer started by itself at ${tm}`, autoText: 'Have you been working all this time?', autoTextDone: 'Were you working then? If not, those sessions stay out of your history.', autoYes: 'Yes, I was', autoNo: 'No', autoAgain: tm => `Time before ${tm} doesn’t count: the timer started over`, autoStop: 'Stop', undone: 'Undone', redone: 'Redone', undoNone: 'Nothing to undo', redoNone: 'Nothing to redo', hintLong: 'You can turn on a long break: every 4th break gets longer, pomodoro style', hintLongAct: 'Set up', hintRange: 'Forgot the timer? Mark a stretch on the chart and log it as work', hintTrack: 'Pick the programs you work in, and the timer will show how much time you spend in them', hintTrackAct: 'Pick', skipTomorrow: 'skip tomorrow', skipDay: d => `skip ${d}`, skippedToday: 'skipped today · undo', adPerHourH: 'active minutes in each hour', adPickHint: 'Drag across the chart to mark a stretch and add it to your history as work (handy if you forgot the timer). A click takes the whole block of work around it. The mouse wheel zooms, Shift + wheel moves along.', adNothing: 'No active work in this stretch',
+    offerNoPrograms: 'Add a program first: Stats → Apps.', offerTodayOff: 'Close',
+    planSkipNext: 'Skip the next one', untilShort: 'to', taQ: 'What are you working on?', taSub: tm => `The timer has been running as planned since ${tm}. Pick a task: it goes to every session of this run.`, taNewPh: 'Or a new task', taLater: 'Later', quickOff: 'Remove', schedL: 'Full plan…', taSet: n => `Task: ${n}`, scTaskL: 'Task', scNameQ: 'Name this series', scNameSub: 'The name goes to all its sessions.', skipToday: 'skip today', planRemove: 'remove', offerTitle: n => `Working in ${n}?`, offerBody: 'Five minutes in, and the timer isn’t running. Start it?', offerGo: 'Start the timer', offerLater: 'Not now', offerSet: 'Offer to start the timer', offerSetDesc: 'After five minutes of work, once a day per program', peLater: 'Pick on the day', pePh: 'Or type a task', startAtGo: tm => `Start at ${tm}`, clashQ: 'That time is taken', clashCur: w => `A run is already going then (${w}). Two timers can’t run at once: pick another time.`, clashPlan: (w, d) => `It overlaps the plan ${w} (${d}). Two timers can’t run at once: pick another time or change that plan.`, autoTellQ: w => `The timer will start by itself ${w}`, autoTellText: 'Even if you are away: at that time it presses Start on any device that is on. If you weren’t there, it will ask later whether you worked.', autoQ: tm => `The timer started by itself at ${tm}`, autoText: 'Have you been working since then? If not, nothing counts and today’s plan is called off.', autoTextDone: 'Were you working then? If not, those sessions stay out of your history and today’s plan is called off.', autoYes: 'Yes, I am', autoNo: 'No, cancel', autoCancelled: 'Planned run cancelled: nothing counted, today’s plan is off', autoConfirmed: 'Fine, the run counts', undone: 'Undone', redone: 'Redone', undoNone: 'Nothing to undo', redoNone: 'Nothing to redo', hintLong: 'You can turn on a long break: every 4th break gets longer, pomodoro style', hintLongAct: 'Set up', hintRange: 'Forgot the timer? Mark a stretch on the chart and log it as work', hintTrack: 'Pick the programs you work in, and the timer will show how much time you spend in them', hintTrackAct: 'Pick', skipTomorrow: 'skip tomorrow', skipDay: d => `skip ${d}`, skippedToday: 'skipped today · undo', adPerHourH: 'active minutes in each hour', adPickHint: 'Drag across the chart to mark a stretch and add it to your history as work (handy if you forgot the timer). A click takes the whole block of work around it. The mouse wheel zooms, Shift + wheel moves along.', adNothing: 'No active work in this stretch',
     tabPlan: 'Plan', planLead: 'The timer starts by itself at the time you set, on the PC and on the phone. Open it later and the time is already running from the start.',
     planAdd: '+ Add a time', planNextL: 'Next start:', planNone: 'Nothing planned', planEmpty: 'For example: weekdays at 7:30, two sessions',
     planOnOff: 'Turn on or off', planNew: 'New time', planEditT: 'Start time', peTimeL: 'At', peRepeatL: 'Repeat',
@@ -218,6 +222,10 @@ scale: 'Zoom', appsPickTitle: 'Add a program', appsSearchPh: 'Search programs on
     archive: 'Archive', archiveN: n => `Archive · ${n}`, archived: 'Project done and archived', markDone: 'Done', restore: 'Restore',
     archEmpty: 'Finished projects will show up here', doneOn: d => `done ${d}`, newProj: n => `New project “${n}”`, pickProj: 'Pick a project',
     startAt: 'Start later', clearStart: 'Start now',
+    dayEnd: 'Finish the day', dayReopen: 'Reopen the day', dayStartL: 'A new day starts at', dayNow: d => `Workday: ${d}`, dayNight: (d, till) => `The workday still running: ${d}. Night work until ${till} counts toward it`,
+    dayDone: (d, at) => `${d}: day finished at ${at}`, dayEndQ: 'Finish the workday?', dayEndText: (d, dur) => `${d}: ${dur} of work. Anything you start after this, even at night, goes to the next day.`,
+    dayEndRun: 'The timer will stop.', dayEnded: (d, dur) => `${d}: ${dur}. Enjoy your rest!`, dayReopened: 'The day goes on',
+    modeTime: 'By time of day', pvOff: 'No timer', pvNone: 'No project', pvOther: 'Other projects', pvBarHint: 'A bar shows how many minutes of each 30 you worked. The strip below shows the exact times.',
   },
 };
 
@@ -235,7 +243,7 @@ const ANDROID = !!api.android;
 const DEFAULTS = {
   work: 25, brk: 5, autoStart: false, sound: true, notify: true,
   lang: 'ru', theme: 'dark', goal: 4, alwaysOnTop: false, popup: true, closeToTray: true,
-  zoom: 1, chartMode: 'bars', heatRange: 13, seriesCount: 0, appsRange: 1, goalWeek: 0, simple: false, modeAsked: 0, appOffer: true, longOn: false, longBrk: 15, longEvery: 4,
+  dayStart: 5, zoom: 1, chartMode: 'bars', heatRange: 13, seriesCount: 0, appsRange: 1, goalWeek: 0, simple: false, modeAsked: 0, appOffer: true, longOn: false, longBrk: 15, longEvery: 4,
 };
 const MIN_SAVE_SEC = 10 * 60; // a session stopped by hand is kept only from 10 minutes on
 const ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
@@ -246,6 +254,7 @@ const LIMITS = {
   goalWeek: { min: 0, max: 80, step: 1 },
   longBrk: { min: 5, max: 60, step: 5 },
   longEvery: { min: 2, max: 8, step: 1 },
+  dayStart: { min: 0, max: 10, step: 1 }, // the hour a new workday begins
   seriesCount: { min: 0, max: 12, step: 1 }, // 0 = endless
 };
 
@@ -317,8 +326,28 @@ function fmtHours(h) {
 const hm = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const startOfDay = (ts = Date.now()) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
-function dayTitle(ts) {
-  const today = startOfDay();
+/* ---------- The workday ----------
+   A workday is named after the date it began on and may run past midnight: it lasts until
+   settings.dayStart (05:00) of the next date, or until "Finish the day" was pressed
+   (settings.dayEnds: day key -> time), earlier or later than that. Sessions keep their real times;
+   only the day they are counted in follows from this. A workday is written as the midnight of its date. */
+const DAY_END_MAX = 12 * 3600000; // a finish pressed after noon no longer belongs to the day before
+function dayBegin(day0) {
+  const end = Number((settings.dayEnds || {})[dayKey(addDays(day0, -1))]) || 0;
+  if (end) return Math.min(Math.max(end, day0), day0 + DAY_END_MAX);
+  return new Date(day0).setHours(settings.dayStart, 0, 0, 0);
+}
+function workDay(ts = Date.now()) {
+  const d0 = startOfDay(ts);
+  return ts < dayBegin(d0) ? addDays(d0, -1) : d0;
+}
+const workKey = ts => dayKey(workDay(ts));
+const workTitle = ts => dayTitle(workDay(ts), workDay());
+const dayLong = day0 => {
+  const s = new Intl.DateTimeFormat(settings.lang, { weekday: 'long', day: 'numeric', month: 'long' }).format(day0);
+  return s[0].toUpperCase() + s.slice(1);
+};
+function dayTitle(ts, today = startOfDay()) {
   const day = startOfDay(ts);
   if (day === today) return t('today');
   if (day === today - 86400000 || Math.round((today - day) / 86400000) === 1) return t('yesterday');
@@ -337,9 +366,90 @@ function liveWorkSec() {
   if (timer.phase !== 'work' || !timer.startedAt) return 0;
   return Math.max(0, Math.floor((timer.total - currentRemaining()) / 1000));
 }
-const todaySec = () => secondsSince(startOfDay()) + liveWorkSec();
+// like a logged session, the running one counts in the day it was started
+const liveSince = from => (timer.startedAt && timer.startedAt < from ? 0 : liveWorkSec());
+function todaySec() {
+  const from = dayBegin(workDay());
+  return secondsSince(from) + liveSince(from);
+}
+
+/* ---------- "Finish the day" ---------- */
+// The day the button closes: the current one, or yesterday's when the work has gone on without a
+// long pause since before the new day's hour (you stayed up past 05:00)
+function dayToClose(now = Date.now()) {
+  const d0 = workDay(now), from = dayBegin(d0), prev = addDays(d0, -1);
+  if (now - d0 >= DAY_END_MAX || (settings.dayEnds || {})[dayKey(prev)]) return d0;
+  let at = liveWorkSec() && timer.startedAt ? timer.startedAt : now;
+  for (const s of [...sessions].sort((a, b) => b.end - a.end)) {
+    if (s.start > now) continue;
+    if (at < from || s.end < at - 90 * 60000) break;
+    at = Math.min(at, s.start);
+  }
+  return at < from ? prev : d0;
+}
+// What the day line shows: the day going on, and the one just finished while nothing new was started
+function dayStatus(now = Date.now()) {
+  const d0 = workDay(now), ends = settings.dayEnds || {};
+  for (const d of [d0, addDays(d0, -1)]) {
+    const at = Number(ends[dayKey(d)]) || 0;
+    if (at && now - at < DAY_END_MAX && !liveWorkSec() && !sessions.some(s => s.start >= at)) return { d0, closed: d, at };
+  }
+  return { d0, closed: 0, at: 0 };
+}
+function renderDayLine() {
+  const st = dayStatus(), night = startOfDay() !== st.d0;
+  const show = !!st.closed || liveWorkSec() > 0 || todaySec() >= 60;
+  const set = (el, txt) => { if (el.textContent !== txt) el.textContent = txt; };
+  $$('.day-end').forEach(b => {
+    b.hidden = !show;
+    b.classList.toggle('done', !!st.closed);
+    set(b.querySelector('span'), st.closed ? t('dayReopen') : t('dayEnd'));
+  });
+  set($('#dayNow'), st.closed ? t('dayDone')(dayLong(st.closed), hm(st.at))
+    : night ? t('dayNight')(dayLong(st.d0), `${pad(settings.dayStart)}:00`) : t('dayNow')(dayLong(st.d0)));
+}
+function afterDayChange() {
+  persistNow();
+  render();
+  renderApps();
+  if (view === 'projects') renderProjects();
+}
+async function finishDay() {
+  const st = dayStatus();
+  if (st.closed) { reopenDay(st.closed); return; }
+  const running = () => (timer.phase === 'work' && timer.startedAt) || (series && !seriesPos.startsWith('wait')) || timer.running;
+  const day = dayToClose(), from = dayBegin(day);
+  const live = liveWorkSec() >= MIN_SAVE_SEC ? liveWorkSec() : 0; // shorter work is not kept, as with Stop
+  const text = [t('dayEndText')(dayLong(day), fmtDur(secondsSince(from) + live))];
+  if (running()) text.push(t('dayEndRun'));
+  if (!(await confirmModal(t('dayEndQ'), text.join('\n'), t('dayEnd'), { safe: true }))) return;
+  if (running()) {
+    if (series) stopSeries();
+    else {
+      api.closeAlert();
+      if (liveWorkSec() >= MIN_SAVE_SEC) logWork(false);
+      setPhase('work');
+    }
+  }
+  settings.dayEnds = { ...settings.dayEnds, [dayKey(day)]: Date.now() };
+  afterDayChange();
+  const total = sessions.reduce((n, s) => n + (workDay(s.start) === day ? s.dur : 0), 0);
+  toast(t('dayEnded')(dayLong(day), fmtDur(total)), t('undo'), () => reopenDay(day));
+}
+function reopenDay(day, quiet) {
+  const ends = { ...settings.dayEnds };
+  delete ends[dayKey(day)];
+  settings.dayEnds = ends;
+  if (quiet) return;
+  afterDayChange();
+  toast(t('dayReopened'));
+}
+// Work started again on the date of a day already finished (finished at 20:00, back at 22:00): it goes on
+function resumeDay() {
+  if ((settings.dayEnds || {})[workKey(Date.now())]) reopenDay(workDay(), true);
+}
 function completedToday() {
-  const from = startOfDay();
+  const from = dayBegin(workDay());
   return sessions.filter(s => s.start >= from && s.full).length;
 }
 
@@ -385,6 +495,7 @@ function setPhase(phase) {
 
 function start() {
   if (timer.running) return;
+  resumeDay();
   if (series) {
     const now = Date.now();
     if (series.pausedAt) { series.start += now - series.pausedAt; series.pausedAt = 0; }
@@ -693,6 +804,7 @@ function applySeries(quiet) {
 
 function startSeries(count, at) {
   const now = Date.now();
+  resumeDay();
   series = {
     id: newId(), start: at && at > now ? at : now, count,
     work: settings.work * 60000, brk: settings.brk * 60000, ...longOf(), logged: 0, pausedAt: 0,
@@ -953,7 +1065,7 @@ function renderSteppers() {
     const v = settings[key];
     const cnt = key === 'seriesCount', endless = cnt && !(v > 0);
     const label = key === 'goal' || key === 'goalWeek' ? fmtHours(v) : cnt ? (endless ? t('endless') : t('seriesN')(v))
-      : key === 'longEvery' ? t('everyN')(v) : fmtMinutes(v);
+      : key === 'longEvery' ? t('everyN')(v) : key === 'dayStart' ? `${pad(v)}:00` : fmtMinutes(v);
     if (!el.firstChild) {
       // the number of sessions: − 2 + and a separate ∞ switch next to it (on = endless)
       el.innerHTML = '<button class="dec" aria-label="−">−</button><span class="val"></span><button class="inc" aria-label="+">+</button>'
@@ -1026,7 +1138,7 @@ function initInfo() {
    Three tabs (timer, stats, settings); on the timer page the time, the key and the day at a glance
    (today towards the goal, the streak). Nothing is lost: everything comes back with the switch.
    One class on <html> hides the rest, so it costs nothing in memory. */
-const SIMPLE_HIDDEN = ['projects', 'apps', 'plan', 'focus'];
+const SIMPLE_HIDDEN = ['projects', 'plan', 'focus'];
 function applyMode() {
   document.documentElement.classList.toggle('simple', !!settings.simple);
   if (settings.simple && SIMPLE_HIDDEN.includes(view)) $('.tab[data-view="timer"]').click();
@@ -1057,10 +1169,10 @@ function nudgeFull() {
 }
 let streakKey = '', streakVal = 0;
 function dayStreak() {
-  const key = `${sessions.length}|${dayKey(Date.now())}|${liveWorkSec() >= 60}`;
+  const key = `${sessions.length}|${workKey(Date.now())}|${liveWorkSec() >= 60}`;
   if (key === streakKey) return streakVal;
   streakKey = key;
-  const byDay = workByDay(), today0 = startOfDay();
+  const byDay = workByDay(), today0 = workDay();
   let n = 0;
   for (let ts = (byDay.get(dayKey(today0)) || 0) >= 60 ? today0 : addDays(today0, -1); (byDay.get(dayKey(ts)) || 0) >= 60; ts = addDays(ts, -1)) n++;
   streakVal = n;
@@ -1074,8 +1186,9 @@ function renderSimpleDay() {
   if ($('#sdStreak').textContent !== st) $('#sdStreak').textContent = st;
   $('#simpleDay').classList.toggle('no-goal', !(goal > 0));
   $('#sdFill').style.width = `${goal > 0 ? Math.min(100, (done / goal) * 100).toFixed(1) : 0}%`;
+  renderDayLine();
   // the goal reached: once a day, a flash and a word (in either mode)
-  const today = dayKey(Date.now());
+  const today = workKey(Date.now());
   if (goal > 0 && done >= goal && settings.goalHit !== today) {
     settings.goalHit = today;
     persist();
@@ -1119,11 +1232,13 @@ function esc(s) {
 }
 
 function renderStats() {
-  const today0 = startOfDay();
+  const today0 = workDay();
   const live = liveWorkSec();
-  swapText($('#stToday'), fmtDur(todaySec()));
-  swapText($('#stWeek'), fmtDur(secondsSince(today0 - 6 * 86400000) + live));
-  swapText($('#stMonth'), fmtDur(secondsSince(today0 - 29 * 86400000) + live));
+  const since = n => { const from = dayBegin(addDays(today0, -n)); return secondsSince(from) + liveSince(from); };
+  renderDayLine();
+  swapText($('#stToday'), fmtDur(since(0)));
+  swapText($('#stWeek'), fmtDur(since(6)));
+  swapText($('#stMonth'), fmtDur(since(29)));
 
   // goal
   const goalSec = settings.goal * 3600;
@@ -1138,18 +1253,20 @@ function renderStats() {
   const wkSec = (settings.goalWeek || 0) * 3600;
   $('#goalWeekBlock').style.display = wkSec > 0 ? '' : 'none';
   if (wkSec > 0) {
-    const mon = addDays(today0, -((new Date(today0).getDay() + 6) % 7));
-    const done = secondsSince(mon) + liveWorkSec();
+    const done = since((new Date(today0).getDay() + 6) % 7);
     $('#goalWeekFill').style.width = `${Math.min(100, (done / wkSec) * 100)}%`;
     swapText($('#goalWeekText'), `${fmtDur(done)} / ${fmtHours(settings.goalWeek)} · ${Math.round((done / wkSec) * 100)}%`);
   }
 
-  const squares = settings.chartMode === 'squares';
-  $('#chart').hidden = squares;
+  const squares = settings.chartMode === 'squares', byTime = settings.chartMode === 'time';
+  $('#chart').hidden = squares || byTime;
+  $('#timeline').hidden = !byTime;
   $('#heat').hidden = !squares;
   $('#chartRange').hidden = squares;
   $('#heatRange').hidden = !squares;
-  if (squares) renderHeat(); else renderBars(today0, goalSec, live);
+  if (squares) renderHeat();
+  else if (byTime) renderSessionsTimeline(today0);
+  else renderBars(today0, goalSec, live);
   renderHistory();
 }
 
@@ -1158,9 +1275,9 @@ function addDays(ts, n) { const d = new Date(ts); d.setDate(d.getDate() + n); re
 
 function workByDay() {
   const m = new Map();
-  sessions.forEach(s => { const k = dayKey(s.start); m.set(k, (m.get(k) || 0) + s.dur); });
+  sessions.forEach(s => { const k = workKey(s.start); m.set(k, (m.get(k) || 0) + s.dur); });
   const live = liveWorkSec();
-  if (live) { const k = dayKey(Date.now()); m.set(k, (m.get(k) || 0) + live); }
+  if (live) { const k = workKey(timer.startedAt || Date.now()); m.set(k, (m.get(k) || 0) + live); }
   return m;
 }
 
@@ -1176,7 +1293,7 @@ function dayLevel(sec, maxSec) {
 function renderHeat() {
   const el = $('#heat');
   const weeks = settings.heatRange;
-  const today0 = startOfDay();
+  const today0 = workDay();
   const dow = (new Date(today0).getDay() + 6) % 7; // Monday = 0
   const monday0 = addDays(today0, -dow);
   const byDay = workByDay();
@@ -1217,7 +1334,7 @@ function renderHeat() {
       const sec = byDay.get(dayKey(ts)) || 0;
       if (sec >= 60) activeDays++;
       const lv = dayLevel(sec, maxSec);
-      const tip = `${dayTitle(ts)} · ${sec >= 60 ? fmtDur(sec) : t('noWork')}`;
+      const tip = `${dayTitle(ts, today0)} · ${sec >= 60 ? fmtDur(sec) : t('noWork')}`;
       cells += `<i class="hc l${lv}${ts === today0 ? ' today' : ''}" data-tip="${esc(tip)}" style="${pos};--r:${r};--c:${c}"></i>`;
     }
   }
@@ -1281,8 +1398,8 @@ function renderBars(today0, goalSec, live) {
     days.push({ ts: d0.getTime(), key: dayKey(d0.getTime()), sec: 0 });
   }
   const byKey = Object.fromEntries(days.map(d => [d.key, d]));
-  sessions.forEach(s => { const d = byKey[dayKey(s.start)]; if (d) d.sec += s.dur; });
-  days[days.length - 1].sec += live;
+  sessions.forEach(s => { const d = byKey[workKey(s.start)]; if (d) d.sec += s.dur; });
+  if (live) { const d = byKey[workKey(timer.startedAt || Date.now())]; if (d) d.sec += live; }
   const maxSec = Math.max(goalSec, ...days.map(d => d.sec), 3600);
   const chart = $('#chart');
   const labelEvery = chartRange <= 7 ? 1 : chartRange <= 14 ? 2 : 5;
@@ -1293,7 +1410,7 @@ function renderBars(today0, goalSec, live) {
     const lbl = chartRange <= 7 ? t('days')[dt.getDay()] : String(dt.getDate());
     const showLbl = (days.length - 1 - i) % labelEvery === 0;
     return `<div class="col${isToday ? ' today' : ''}">
-      <div class="tip">${esc(dayTitle(d.ts))} · ${fmtDur(d.sec)}</div>
+      <div class="tip">${esc(dayTitle(d.ts, today0))} · ${fmtDur(d.sec)}</div>
       <div class="b${d.sec < 30 ? ' zero' : ''}" style="height:${h.toFixed(1)}%"></div>
       ${showLbl ? `<div class="lbl">${lbl}</div>` : ''}
     </div>`;
@@ -1317,7 +1434,7 @@ function renderHistory() {
   }
   const groups = new Map();
   [...sessions].sort((a, b) => b.start - a.start).forEach(s => {
-    const k = dayKey(s.start);
+    const k = workKey(s.start);
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(s);
   });
@@ -1326,7 +1443,7 @@ function renderHistory() {
   hist.innerHTML = shown.map(k => {
     const list = groups.get(k);
     const total = list.reduce((a, s) => a + s.dur, 0);
-    return `<div class="day-head"><span>${esc(dayTitle(list[0].start))}</span><span>${fmtDur(total)}</span></div>` +
+    return `<div class="day-head"><span>${esc(workTitle(list[0].start))}</span><span>${fmtDur(total)}</span></div>` +
       list.map(s => `<div class="row" data-id="${s.id}" title="${esc(t('editEntry'))}">
         <span class="r-time">${s.manual ? t('atManual') : `${hm(s.start)}–${hm(s.end)}`}</span>
         <span class="r-label${s.label ? '' : ' empty'}">${esc(s.label || t('noLabel'))}</span>
@@ -1360,8 +1477,8 @@ function projectList() {
     const p = get(m.name);
     p.name = m.name; p.deadline = m.deadline || ''; p.hidden = !!m.hidden; p.created = m.created || 0;
   }
-  const today0 = startOfDay();
-  const week0 = today0 - 6 * 86400000;
+  const today0 = dayBegin(workDay());
+  const week0 = dayBegin(addDays(workDay(), -6));
   const add = (p, start, dur) => {
     p.total += dur;
     if (start >= week0) p.week += dur;
@@ -1381,7 +1498,7 @@ function projectList() {
     if (p) {
       p.current = true;
       const live = liveWorkSec();
-      if (live) { add(p, Date.now(), live); p.last = Date.now(); }
+      if (live) { add(p, timer.startedAt || Date.now(), live); p.last = Date.now(); }
     }
   }
   return [...map.values()].sort((a, b) => (b.current - a.current) || (Math.max(b.last, b.created) - Math.max(a.last, a.created)));
@@ -2289,13 +2406,12 @@ function bindTimeSheet() {
 }
 
 /* ---------- Program activity by day ---------- */
-let adExe = null, adRange = 1, adDay = null, adPage = 0;
+let adExe = null, adRange = 1, adDay = null;
 function openAppDetail(exe) {
   if (!appStats.some(a => a.exe === exe)) return;
   adExe = exe;
   adRange = 1;
   adDay = null;
-  adPage = 0;
   $('#adDayChart')._activityKey = null;
   renderAppDetail();
   $('#appDetail').hidden = false;
@@ -2309,132 +2425,288 @@ function renderAppDetail() {
   $('#adIco').innerHTML = avatar(app.name, app.exe, app.icon);
   $('#adName').textContent = app.name;
   $$('#adRange button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === adRange));
-  swapText($('#adActive'), fmtLong(appTimes(app, adRange).active || 0));
 
-  const today = dayKey(Date.now()), days = new Map((app.recent || []).map(d => [d.day, d]));
-  for (const d of app.activityHistory || []) days.set(d.day, d);
-  const snapshot = app.activityDay || app.hoursDay || today;
-  days.set(snapshot, {
-    active: days.get(snapshot)?.active ?? app.today?.active,
-    activity: app.activity, activitySince: app.activitySince,
-    slotsActive: app.slotsActive, hoursActive: app.hoursActive,
-  });
+
+  const today0 = workDay(), days = appDays(app), index = spanIndex(workSpans());
+  const editing = adRange === 1 || !!adDay, shown = adDay || dayKey(today0);
+  swapText($('#adActive'), fmtLong(editing ? days.get(shown)?.sec || 0 : appActive(app, adRange)));
+  for (const [key, d] of days) d.segs = paintRanges(d.ranges, parseDay(key), index);
 
   const overview = $('#adChart');
-  const editing = adRange === 1 || !!adDay;
   overview.hidden = editing;
   editor.hidden = !editing;
   $('#adDayHeader').hidden = !adDay;
   if (editing) {
-    const day = adDay || today;
-    $('#adDayLabel').textContent = fmtDate(day);
-    renderActivityDay(editor, app, day, dayActivity(days.get(day)));
+    $('#adDayLabel').textContent = fmtDate(shown);
+    renderActivityDay(editor, app, shown, days.get(shown) || { ranges: [], segs: [], sec: 0 });
   } else {
-    const first = app.activityHistory?.[0]?.day || app.recent?.find(d => d.run > 0 || d.active > 0)?.day;
-    renderActivityPeriod(overview, today, first, days);
+    const first = [...days].reduce((m, [key, d]) => (d.sec > 0 && (!m || key < m) ? key : m), '');
+    const span = adRange || Math.max(1, Math.round((today0 - parseDay(first || dayKey(today0))) / 86400000) + 1);
+    renderTimeline(overview, { id: adExe, span, today0, days, onOpen: key => { adDay = key; renderAppDetail(); $('#adDayBack').focus(); } });
   }
 }
 
+/* ---------- When and on what: the one picture of working time ----------
+   Pieces of time ("segs") are [from, to, project] in clock seconds counted from the midnight the
+   workday is named after, so work after midnight simply goes past 86400. The project is its key,
+   '' for a session without a name, null for time in a program with no timer running. */
 const ACTIVITY_DAY_END = 86400;
-const ACTIVITY_PLOT_H = 264; // px the period chart may take: a month or three fit without scrolling
-/* A period at a glance: one thin strip per day (time of day left to right), newest on top, and how long
-   that day was on the right. Three months still fit: the strips just get thinner and read like a barcode
-   of your working hours. "All time" folds a week into one strip, darker where you worked more often. */
-function renderActivityPeriod(chart, today, first, days) {
-  const end = parseDay(today);
-  const span = adRange || Math.max(1, Math.round((end - parseDay(first || today)) / 86400000) + 1);
-  const byWeek = span > 92;
-  const fmt = o => new Intl.DateTimeFormat(settings.lang, o);
-  const rows = [];
-  for (let i = 0; i < span; i++) {
-    const date = new Date(end);
-    date.setDate(date.getDate() - i);
-    const key = dayKey(date), d = days.get(key), act = dayActivity(d);
-    const sec = Math.round(d?.active || activitySecondsOf(act.ranges));
-    if (!byWeek) { rows.push({ date, keys: [key], sec, ranges: [act.ranges], unknown: act.unknown }); continue; }
-    const row = rows.at(-1);
-    if (row && !row.closed) { row.keys.push(key); row.sec += sec; row.ranges.push(act.ranges); row.date = date; }
-    else rows.push({ date, keys: [key], sec, ranges: [act.ranges] });
-    if (date.getDay() === 1) rows.at(-1).closed = true; // a week strip runs Monday to Sunday
+function secOfDay(ts, day0) {
+  const d = new Date(ts);
+  return Math.round((startOfDay(ts) - day0) / 86400000) * 86400 + d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+}
+function workSpans() {
+  const out = sessions.map(s => ({ start: s.start, end: Math.max(s.start, s.end || s.start + s.dur * 1000), dur: s.dur, key: projKey(s.label) }));
+  const live = liveWorkSec();
+  if (live && timer.startedAt) {
+    out.push({ start: timer.startedAt, end: timer.running ? Date.now() : timer.startedAt + live * 1000, dur: live, key: projKey($('#label').value) });
   }
-  const n = rows.length, rowH = Math.max(2, Math.min(30, Math.floor(ACTIVITY_PLOT_H / n)));
+  return out.sort((a, b) => a.start - b.start);
+}
+function spanIndex(spans) {
+  const index = new Map();
+  for (const s of spans) {
+    const day0 = startOfDay(s.start), k = dayKey(day0);
+    if (!index.has(k)) index.set(k, []);
+    index.get(k).push([secOfDay(s.start, day0), secOfDay(s.end, day0), s.key]);
+  }
+  return index;
+}
+// Cuts ranges of program activity by the sessions that were running then
+function paintRanges(ranges, day0, index) {
+  if (!ranges.length) return [];
+  const near = [];
+  for (const k of [-1, 0, 1]) for (const [a, b, key] of index.get(dayKey(addDays(day0, k))) || []) near.push([a + k * 86400, b + k * 86400, key]);
+  const out = [];
+  for (const [a, b] of ranges) {
+    let at = a;
+    for (const [x, y, key] of near) {
+      if (y <= at) continue;
+      if (x >= b) break;
+      if (x > at) { out.push([at, x, null]); at = x; }
+      const to = Math.min(y, b);
+      out.push([at, to, key]);
+      at = to;
+      if (at >= b) break;
+    }
+    if (at < b) out.push([at, b, null]);
+  }
+  return out;
+}
+// Small pauses are not worth a gap in the picture: pieces of one project closer than `gap` read as one block
+function joinSegs(segs, gap) {
+  const out = [];
+  for (const [a, b, key] of segs) {
+    const last = out.at(-1);
+    if (last && last[2] === key && a - last[1] <= gap) { last[1] = Math.max(last[1], b); last[3] += b - a; }
+    else out.push([a, b, key, b - a]);
+  }
+  return out;
+}
+// A program's days re-cut into workdays: night activity moves to the day it belongs to
+function appDays(app, from = '') {
+  const raw = new Map((app.recent || []).map(d => [d.day, d]));
+  for (const d of app.activityHistory || []) raw.set(d.day, d);
+  const snapshot = app.activityDay || app.hoursDay || dayKey(Date.now());
+  raw.set(snapshot, {
+    active: raw.get(snapshot)?.active ?? app.today?.active,
+    activity: app.activity, activitySince: app.activitySince, slotsActive: app.slotsActive, hoursActive: app.hoursActive,
+  });
+  const out = new Map();
+  const add = (key, ranges, sec, act) => {
+    const d = out.get(key) || { ranges: [], sec: 0, estimated: false, unknown: false };
+    d.ranges = mergeActivity([...d.ranges, ...ranges]);
+    d.sec += sec;
+    d.estimated ||= act.estimated && ranges.length > 0;
+    d.unknown = !d.ranges.length && d.sec > 0;
+    out.set(key, d);
+  };
+  for (const [key, d] of raw) {
+    if (key < from) continue;
+    const act = dayActivity(d), total = d.active || activitySecondsOf(act.ranges);
+    if (!total) continue;
+    const day0 = parseDay(key), cut = secOfDay(dayBegin(day0), day0);
+    const night = [], own = [];
+    for (const [a, b] of act.ranges) {
+      if (a < cut) night.push([a + 86400, Math.min(b, cut) + 86400]);
+      if (b > cut) own.push([Math.max(a, cut), b]);
+    }
+    const moved = Math.min(total, activitySecondsOf(night));
+    if (moved) add(dayKey(addDays(day0, -1)), night, moved, act);
+    if (total - moved > 0) add(key, own, total - moved, act);
+  }
+  return out;
+}
+
+/* Colours of projects: each one keeps its own (by the order projects appeared); two that meet in one
+   chart with the same colour are told apart by the next free one. Past six the smallest share a grey. */
+const PROJECT_COLORS = 6;
+function projectColors(totals) {
+  const order = new Map();
+  for (const s of [...sessions].sort((a, b) => a.start - b.start)) { const k = projKey(s.label); if (k && !order.has(k)) order.set(k, order.size); }
+  const keys = [...totals.keys()].filter(Boolean).sort((a, b) => totals.get(b) - totals.get(a));
+  const top = keys.slice(0, PROJECT_COLORS).sort((a, b) => (order.get(a) ?? 1e9) - (order.get(b) ?? 1e9));
+  const used = new Set(), out = new Map([['', 'pc-none'], [null, 'pc-off']]);
+  for (const k of top) {
+    let i = (order.get(k) ?? order.size) % PROJECT_COLORS;
+    while (used.has(i)) i = (i + 1) % PROJECT_COLORS;
+    used.add(i);
+    out.set(k, `pc-${i}`);
+  }
+  for (const k of keys.slice(PROJECT_COLORS)) out.set(k, 'pc-other');
+  return out;
+}
+function projectNamer() {
+  const names = new Map();
+  for (const s of sessions) if (s.label) names.set(projKey(s.label), cleanName(s.label));
+  for (const [k, m] of Object.entries(projects)) if (m.name) names.set(k, m.name);
+  const cur = $('#label').value;
+  if (cur && !names.has(projKey(cur))) names.set(projKey(cur), cleanName(cur));
+  return k => (k === null ? t('pvOff') : k === '' ? t('pvNone') : names.get(k) || k);
+}
+// How the time splits between projects: one bar and its legend (the numbers never hang on colour alone)
+function shareHTML(totals, colors, nameOf) {
+  const items = [];
+  let other = 0;
+  for (const [k, sec] of [...totals].sort((a, b) => (a[0] === null) - (b[0] === null) || b[1] - a[1])) {
+    if (sec < 30) continue;
+    if (colors.get(k) === 'pc-other') other += sec;
+    else items.push([colors.get(k), nameOf(k), sec]);
+  }
+  if (other) items.push(['pc-other', t('pvOther'), other]);
+  const all = items.reduce((n, x) => n + x[2], 0);
+  if (!all) return '';
+  return `<div class="pv-share" aria-hidden="true">${items.map(([c, , sec]) => `<i class="${c}" style="flex-grow:${(sec / all * 1000).toFixed(1)}"></i>`).join('')}</div>
+    <div class="pv-legend">${items.map(([c, name, sec]) => `<span title="${esc(name)}"><i class="${c}"></i><b>${esc(name)}</b><em>${fmtShort(sec)}</em></span>`).join('')}</div>`;
+}
+const segTotals = list => {
+  const m = new Map();
+  for (const segs of list) for (const [a, b, k] of segs) m.set(k, (m.get(k) || 0) + b - a);
+  return m;
+};
+// The hours a chart spans: one workday from the hour it begins, wider only if work went beyond it
+function dayWindow(list) {
+  let from = settings.dayStart * 3600, to = from + 86400;
+  for (const segs of list) for (const [a, b] of segs) { from = Math.min(from, Math.floor(a / 3600) * 3600); to = Math.max(to, Math.ceil(b / 3600) * 3600); }
+  return { from, to, at: sec => (sec - from) / (to - from) * 100 };
+}
+function windowMarks(win, step = 6) {
+  const out = [];
+  for (let h = Math.ceil(win.from / 3600 / step) * step; h * 3600 <= win.to; h += step) out.push([h, win.at(h * 3600)]);
+  return out;
+}
+const axisHTML = win => `<div class="ap-axis" aria-hidden="true"><div>${windowMarks(win, 3).map(([h, x]) =>
+  `<span class="${h % 6 ? 'minor' : ''}" style="left:${x.toFixed(2)}%">${pad(h % 24)}</span>`).join('')}</div></div>`;
+const gridHTML = win => `<b class="ap-grid">${windowMarks(win).map(([h, x]) => `<i${h === 24 ? ' class="midnight"' : ''} style="left:${x.toFixed(2)}%"></i>`).join('')}</b>`;
+const segsHTML = (segs, win, colors) => segs.map(([a, b, k]) =>
+  `<i class="${colors.get(k) || 'pc-none'}" style="left:${win.at(a).toFixed(3)}%;width:${((b - a) / (win.to - win.from) * 100).toFixed(3)}%"></i>`).join('');
+// What is under the pointer, with a little reach so that thin pieces can be hit
+function segAt(segs, sec, reach) {
+  let best = null, dist = reach;
+  for (const s of segs) { const d = sec < s[0] ? s[0] - sec : sec > s[1] ? sec - s[1] : 0; if (d <= dist) { dist = d; best = s; if (!d) break; } }
+  return best;
+}
+function placeTip(tip, title, sub, x, width) {
+  setHTML(tip, `<b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`);
+  tip.hidden = false;
+  tip.style.left = `${Math.max(0, Math.min(x - tip.offsetWidth / 2, width - tip.offsetWidth))}px`;
+}
+
+/* A period at a glance: one strip per workday, newest on top, blocks in the colours of projects and the
+   day's total on the right. Three months still fit: the strips just get thinner. "All time" folds a week
+   into one strip, denser where you worked more often (projects are then in the share bar only).
+   o: { id, span (days), today0, days: Map day key -> {segs, sec, unknown}, onOpen } */
+const ACTIVITY_PLOT_H = 264; // px the chart may take: a month or three fit without scrolling
+function renderTimeline(chart, o) {
+  const fmt = f => new Intl.DateTimeFormat(settings.lang, f);
+  const byWeek = o.span > 92, rows = [];
+  for (let i = 0; i < o.span; i++) {
+    const day0 = addDays(o.today0, -i), key = dayKey(day0), d = o.days.get(key) || { segs: [], sec: 0 };
+    const row = rows.at(-1);
+    if (byWeek && row && !row.closed) { row.keys.push(key); row.sec += d.sec; row.list.push(d.segs); row.day0 = day0; row.worked += d.sec >= 60; }
+    else rows.push({ day0, keys: [key], sec: d.sec, list: [d.segs], worked: Number(d.sec >= 60), unknown: !byWeek && d.unknown });
+    if (byWeek && new Date(day0).getDay() === 1) rows.at(-1).closed = true; // a week strip runs Monday to Sunday
+  }
+  const n = rows.length, rowH = Math.max(2, Math.min(34, Math.floor(ACTIVITY_PLOT_H / n)));
   const roomy = rowH >= 16, gap = !roomy && rowH >= 5, max = Math.max(...rows.map(r => r.sec), 1);
-  const short = o => fmt(o).format.bind(fmt(o));
-  const dayName = short(roomy ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
-  const monthName = short({ month: 'short' });
+  const lists = rows.flatMap(r => r.list), win = dayWindow(lists);
+  const totals = o.totals || segTotals(lists), colors = projectColors(totals), nameOf = projectNamer();
+  for (const r of rows) r.blocks = byWeek ? [] : joinSegs(r.list[0], roomy ? 360 : 900);
+
+  const dayFmt = fmt(roomy ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
+  const monthFmt = fmt({ month: 'short' });
   // thin strips get sparse labels: every Monday (days) or the first week of each month (weeks)
   // (or the 1st of each month when even Mondays would crowd), never closer than a line apart
   const monthly = byWeek || rowH * 7 < 18;
-  const candidate = (r, i) => roomy || i === 0 || (byWeek ? r.date.getDate() <= 7 : monthly ? r.date.getDate() === 1 : r.date.getDay() === 1);
-  const labels = [], strips = [], totals = [];
+  const candidate = (r, i) => { const d = new Date(r.day0); return roomy || i === 0 || (byWeek ? d.getDate() <= 7 : monthly ? d.getDate() === 1 : d.getDay() === 1); };
+  const labels = [], strips = [], sums = [];
   let lastLabel = -99;
   rows.forEach((r, i) => {
     const top = i * rowH;
     if (candidate(r, i) && top - lastLabel >= 16) {
       lastLabel = top;
-      labels.push(`<span style="top:${top + rowH / 2}px">${esc(monthly ? (i === 0 && !byWeek ? dayName(r.date) : monthName(r.date)) : dayName(r.date))}</span>`);
+      labels.push(`<span style="top:${top + rowH / 2}px">${esc((monthly && (i || byWeek) ? monthFmt : dayFmt).format(r.day0))}</span>`);
     }
-    const alpha = byWeek ? Math.min(1, 1.6 / r.ranges.length) : 0;
-    strips.push(`<div class="ap-row${r.unknown ? ' unknown' : ''}" style="top:${top}px;height:${rowH}px">` +
-      r.ranges.map(rs => activitySegments(rs, alpha)).join('') + '</div>');
-    totals.push(`<div class="ap-total" style="top:${top}px;height:${rowH}px">${roomy
+    const inner = byWeek
+      ? r.list.map(segs => joinSegs(segs.map(([a, b]) => [a, b, '']), 900).map(([a, b]) =>
+        `<i class="pc-none" style="left:${win.at(a).toFixed(3)}%;width:${((b - a) / (win.to - win.from) * 100).toFixed(3)}%;opacity:${Math.min(1, 1.6 / r.list.length).toFixed(2)}"></i>`).join('')).join('')
+      : segsHTML(r.blocks, win, colors);
+    strips.push(`<div class="ap-row${r.unknown ? ' unknown' : ''}" style="top:${top}px;height:${rowH}px">${inner}</div>`);
+    sums.push(`<div class="ap-total" style="top:${top}px;height:${rowH}px">${roomy
       ? (r.sec >= 60 ? esc(fmtShort(r.sec)) : '<em>—</em>')
       : `<i style="width:${Math.round(r.sec / max * 100)}%"></i>`}</div>`);
   });
+
   // the gist in one line: an average working day and the hours you usually work (the middle 80% of it)
-  const bins = new Array(96).fill(0);
-  for (const r of rows) for (const rs of r.ranges) for (const [a, b] of rs) {
-    for (let k = Math.floor(a / 900); k * 900 < b && k < 96; k++) bins[k] += Math.min(b, (k + 1) * 900) - Math.max(a, k * 900);
+  const bins = new Array(Math.ceil((win.to - win.from) / 900)).fill(0);
+  for (const segs of lists) for (const [a, b] of segs) {
+    for (let k = Math.floor((a - win.from) / 900); win.from + k * 900 < b; k++) bins[k] += Math.min(b, win.from + (k + 1) * 900) - Math.max(a, win.from + k * 900);
   }
   const all = bins.reduce((x, y) => x + y, 0);
-  let from = 0, to = 96, acc = 0;
-  for (let k = 0; k < 96; k++) { acc += bins[k]; if (acc >= all * 0.1) { from = k; break; } }
+  let lo = 0, hi = bins.length, acc = 0;
+  for (let k = 0; k < bins.length; k++) { acc += bins[k]; if (acc >= all * 0.1) { lo = k; break; } }
   acc = 0;
-  for (let k = 95; k >= 0; k--) { acc += bins[k]; if (acc >= all * 0.1) { to = k + 1; break; } }
-  const totalSec = rows.reduce((x, r) => x + r.sec, 0);
-  const workDays = rows.reduce((x, r) => x + r.ranges.filter(rs => rs.length).length, 0) || rows.filter(r => r.sec >= 60).length;
-  const sum = !totalSec ? t('apNone') : t('apSummary')(fmtShort(totalSec / Math.max(1, workDays)), workDays,
-    all ? `${activityClock(from * 900)}–${activityClock(to * 900)}` : '');
+  for (let k = bins.length - 1; k >= 0; k--) { acc += bins[k]; if (acc >= all * 0.1) { hi = k + 1; break; } }
+  const total = rows.reduce((x, r) => x + r.sec, 0), worked = rows.reduce((x, r) => x + r.worked, 0);
+  const sum = !worked ? t('apNone') : t('apSummary')(fmtShort(total / worked), worked,
+    all ? `${activityClock(win.from + lo * 900)}–${activityClock(win.from + hi * 900)}` : '');
 
-  const key = [adExe, adRange, settings.lang, n, rowH, today].join('|');
+  const key = [o.id, o.span, settings.lang, rowH, win.from, win.to, !!o.onOpen].join('|');
   if (chart._periodKey !== key) {
     chart._periodKey = key;
-    chart.innerHTML = `<div class="ap-axis" aria-hidden="true"><div>${[0, 6, 12, 18, 24].map(h => `<span>${pad(h)}</span>`).join('')}</div></div>
+    chart.innerHTML = `${axisHTML(win)}
       <div class="ap-body${roomy ? ' roomy' : ''}${gap ? ' gap' : ''}" style="height:${n * rowH}px">
         <div class="ap-labels" aria-hidden="true"></div>
-        <div class="ap-plot" tabindex="0" role="img"><b class="ap-grid"></b><div class="ap-strips"></div><i class="ap-hover" hidden></i></div>
+        <div class="ap-plot${byWeek || !o.onOpen ? ' still' : ''}" tabindex="0" role="img"><div class="ap-strips"></div>${gridHTML(win)}<i class="ap-hover" hidden></i><div class="ap-tip" hidden></div></div>
         <div class="ap-totals" aria-hidden="true"></div>
-        <div class="ap-tip" hidden></div>
       </div>
+      <div class="pv-foot"></div>
       <div class="ap-sum"></div>`;
     const plot = chart.querySelector('.ap-plot'), tip = chart.querySelector('.ap-tip'), hover = chart.querySelector('.ap-hover');
     let at = -1;
-    const show = i => {
-      const st = chart._ap;
-      at = i;
-      if (i < 0 || i >= st.rows.length) { hover.hidden = tip.hidden = true; return; }
-      const r = st.rows[i], ranges = r.ranges.flat();
+    const show = (i, x = -1) => {
+      const st = chart._ap, r = st.rows[i];
+      at = r ? i : -1;
+      if (!r) { hover.hidden = tip.hidden = true; return; }
       hover.hidden = false;
       hover.style.top = `${i * st.rowH}px`;
       hover.style.height = `${st.rowH}px`;
-      const when = !st.byWeek && ranges.length ? ` · ${activityClock(Math.min(...ranges.map(x => x[0])))}–${activityClock(Math.max(...ranges.map(x => x[1])))}` : '';
-      const name = st.byWeek ? `${fmt({ day: 'numeric', month: 'short' }).format(r.date)} – ${fmt({ day: 'numeric', month: 'short' }).format(parseDay(r.keys[0]))}`
-        : fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(r.date);
-      tip.textContent = `${name} · ${r.sec >= 60 ? fmtShort(r.sec) : t('apIdle')}${when}`;
-      tip.hidden = false;
-      const below = (i + 1) * st.rowH + 6, h = st.rows.length * st.rowH;
-      tip.style.top = `${below + 30 > h ? i * st.rowH - 34 : below}px`;
+      const w = plot.clientWidth, perPx = (st.win.to - st.win.from) / w;
+      const seg = x >= 0 ? segAt(r.blocks, st.win.from + x * perPx, 4 * perPx) : null;
+      const day = st.byWeek ? `${fmt({ day: 'numeric', month: 'short' }).format(r.day0)} – ${fmt({ day: 'numeric', month: 'short' }).format(parseDay(r.keys[0]))}` : dayLong(r.day0);
+      const dayLine = `${day} · ${r.sec >= 60 ? fmtShort(r.sec) : t('apIdle')}`;
+      if (seg) placeTip(tip, st.nameOf(seg[2]), `${activityClock(seg[0])}–${activityClock(seg[1])} · ${activityDuration(seg[3])}`, x, w);
+      else {
+        const ends = r.blocks.length ? `${activityClock(r.blocks[0][0])}–${activityClock(Math.max(...r.blocks.map(b => b[1])))}` : '';
+        placeTip(tip, dayLine, ends, x >= 0 ? x : w / 2, w);
+      }
+      const below = (i + 1) * st.rowH + 6;
+      tip.style.top = `${i > 0 && below + tip.offsetHeight > st.rows.length * st.rowH + 40 ? i * st.rowH - tip.offsetHeight - 6 : below}px`;
     };
     const rowAt = e => Math.floor((e.clientY - plot.getBoundingClientRect().top) / chart._ap.rowH);
-    plot.addEventListener('pointermove', e => show(rowAt(e)));
+    plot.addEventListener('pointermove', e => show(rowAt(e), Math.max(0, e.clientX - plot.getBoundingClientRect().left)));
     plot.addEventListener('pointerleave', () => show(-1));
-    const open = i => {
-      const r = chart._ap.rows[i];
-      if (!r || chart._ap.byWeek) return;
-      adDay = r.keys[0];
-      renderAppDetail();
-      $('#adDayBack').focus();
-    };
+    const open = i => { const st = chart._ap; if (st.rows[i] && !st.byWeek && st.onOpen) st.onOpen(st.rows[i].keys[0]); };
     plot.addEventListener('click', e => open(rowAt(e)));
     plot.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -2444,22 +2716,32 @@ function renderActivityPeriod(chart, today, first, days) {
     });
     plot.addEventListener('blur', () => show(-1));
   }
-  chart._ap = { rows, rowH, byWeek };
-  const plot = chart.querySelector('.ap-plot');
-  plot.classList.toggle('weeks', byWeek);
-  plot.setAttribute('aria-label', sum);
+  chart._ap = { rows, rowH, byWeek, win, nameOf, onOpen: o.onOpen };
+  chart.querySelector('.ap-plot').setAttribute('aria-label', sum);
   setHTML(chart.querySelector('.ap-labels'), labels.join(''));
   setHTML(chart.querySelector('.ap-strips'), strips.join(''));
-  setHTML(chart.querySelector('.ap-totals'), totals.join(''));
+  setHTML(chart.querySelector('.ap-totals'), sums.join(''));
+  setHTML(chart.querySelector('.pv-foot'), shareHTML(totals, colors, nameOf));
   chart.querySelector('.ap-sum').textContent = sum;
+}
+// Stats, "By day" in its time-of-day look: every session where it was, in the colour of its project
+function renderSessionsTimeline(today0) {
+  const days = new Map(), totals = new Map(), from = addDays(today0, 1 - chartRange);
+  for (const s of workSpans()) {
+    const day0 = workDay(s.start);
+    if (day0 < from) continue;
+    const key = dayKey(day0), d = days.get(key) || { segs: [], sec: 0 };
+    d.segs.push([secOfDay(s.start, day0), secOfDay(s.end, day0), s.key]);
+    d.sec += s.dur;
+    days.set(key, d);
+    totals.set(s.key, (totals.get(s.key) || 0) + s.dur); // pauses inside a session are not work
+  }
+  renderTimeline($('#timeline'), { id: 'sessions', span: chartRange, today0, days, totals });
 }
 const activitySecondsOf = ranges => ranges.reduce((n, [a, b]) => n + b - a, 0);
 // "5:52" reads faster than "5 ч 52 мин" in a column of numbers
 const fmtShort = sec => { const m = Math.round(sec / 60); return m < 60 ? `${m} ${t('min')}` : `${Math.floor(m / 60)}:${pad(m % 60)}`; };
-function activitySegments(ranges, alpha) {
-  return ranges.map(([a, b]) => '<i style="left:' + (a / ACTIVITY_DAY_END * 100) + '%;width:' +
-    ((b - a) / ACTIVITY_DAY_END * 100) + '%' + (alpha ? ';opacity:' + alpha.toFixed(2) : '') + '"></i>').join('');
-}
+
 function mergeActivity(ranges) {
   const out = [];
   for (const [start, end] of ranges.filter(r => r[1] > r[0]).sort((a, b) => a[0] - b[0])) {
@@ -2485,9 +2767,9 @@ function dayActivity(a = {}) {
   const ranges = mergeActivity([...estimate, ...exact]);
   return { ranges, estimated: estimate.length > 0, unknown: !ranges.length && a.active > 0 };
 }
-function activityClock(seconds, precise = false) {
-  const hh = pad(Math.floor(seconds / 3600)), mm = pad(Math.floor(seconds / 60) % 60);
-  return `${hh}:${mm}${precise || seconds % 60 ? ':' + pad(Math.floor(seconds % 60)) : ''}`;
+function activityClock(seconds) {
+  const m = Math.floor(seconds / 60);
+  return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
 }
 function parseActivityClock(text) {
   const m = /^(\d{1,2}):([0-5]\d)(?::([0-5]\d))?$/.exec(text.trim());
@@ -2518,18 +2800,37 @@ function activityUnlogged(day, ranges, start, end, history) {
 }
 const activitySeconds = ranges => ranges.reduce((n, [a, b]) => n + Math.round((b - a) / 1000), 0);
 const activityDuration = seconds => seconds < 60 ? `${seconds} ${settings.lang === 'en' ? 's' : 'с'}` : fmtDur(seconds);
+/* One day: a graph of how full every half hour was, stacked by project, over a strip with the exact times.
+   Dragging over either marks a stretch to add to the history. */
+const DAY_BIN = 1800;
+function dayBarsHTML(segs, win, colors) {
+  const bins = new Map();
+  for (const [a, b, k] of segs) {
+    for (let i = Math.floor(a / DAY_BIN); i * DAY_BIN < b; i++) {
+      const m = bins.get(i) || bins.set(i, new Map()).get(i);
+      m.set(k, (m.get(k) || 0) + Math.min(b, (i + 1) * DAY_BIN) - Math.max(a, i * DAY_BIN));
+    }
+  }
+  const w = DAY_BIN / (win.to - win.from) * 100;
+  return [...bins].map(([i, m]) => `<span style="left:${win.at(i * DAY_BIN).toFixed(3)}%;width:${w.toFixed(3)}%">${[...m].map(([k, sec]) =>
+    `<i class="${colors.get(k)}" style="height:${Math.min(100, sec / DAY_BIN * 100).toFixed(1)}%"></i>`).join('')}</span>`).join('');
+}
 function renderActivityDay(chart, app, day, activity) {
-  const key = `${app.exe}|${day}|${settings.lang}`;
+  const win = dayWindow([activity.segs]), key = `${app.exe}|${day}|${settings.lang}|${win.from}|${win.to}`;
+  const totals = segTotals([activity.segs]), colors = projectColors(totals), nameOf = projectNamer();
   chart._activity = activity;
+  chart._blocks = joinSegs(activity.segs, 180);
+  chart._nameOf = nameOf;
   if (chart._activityKey !== key) {
     chart._activityKey = key;
-    chart.innerHTML = `<div class="ap-axis" aria-hidden="true"><div>${[0, 6, 12, 18, 24].map(h => `<span>${pad(h)}</span>`).join('')}</div></div>
-      <div class="activity-plot" aria-label="${esc(t('activityRangeHint'))}">
-        <b class="ap-grid"></b><div class="activity-track on"></div><i class="activity-pick" hidden></i>
+    chart.innerHTML = `<div class="activity-plot" aria-label="${esc(t('activityRangeHint'))}">
+        ${gridHTML(win)}<div class="pv-bars"></div><div class="activity-track on"></div><i class="activity-pick" hidden></i><div class="ap-tip" hidden></div>
       </div>
+      ${axisHTML(win)}
+      <div class="pv-foot"></div>
       <div class="activity-sum"></div>
       <div class="activity-actions" hidden>
-        <input class="activity-start" type="text" placeholder="00:00" maxlength="8" aria-label="${esc(t('activityFrom'))}"><span>–</span><input class="activity-end" type="text" placeholder="24:00" maxlength="8" aria-label="${esc(t('activityTo'))}">
+        <input class="activity-start" type="text" placeholder="00:00" maxlength="5" aria-label="${esc(t('activityFrom'))}"><span>–</span><input class="activity-end" type="text" placeholder="24:00" maxlength="5" aria-label="${esc(t('activityTo'))}">
         <span class="activity-note" role="status"></span>
         <button class="activity-add" disabled>${esc(t('adToHist'))}</button>
         <button class="when-x activity-clear" aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
@@ -2539,15 +2840,21 @@ function renderActivityDay(chart, app, day, activity) {
     const fields = ['.activity-start', '.activity-end'].map(sel => chart.querySelector(sel));
     const add = chart.querySelector('.activity-add'), selection = chart.querySelector('.activity-pick');
     const note = chart.querySelector('.activity-note');
-    const bounds = () => fields.map(f => parseActivityClock(f.value));
+    // the fields show clock time; what is earlier than the chart's first hour is after midnight
+    const bounds = () => {
+      let [from, to] = fields.map(f => parseActivityClock(f.value));
+      if (from < win.from) from += ACTIVITY_DAY_END;
+      if (to <= from) to += ACTIVITY_DAY_END;
+      return from < win.to && to <= win.to ? [from, to] : [NaN, NaN];
+    };
     const upcoming = () => activityUnlogged(day, chart._activity.ranges, ...bounds(), sessions);
     const updateSelection = () => {
       const [from, to] = bounds();
       const valid = to > from, seconds = valid ? activitySeconds(upcoming()) : 0;
       selection.hidden = !valid;
       if (valid) {
-        selection.style.left = `${from * 100 / ACTIVITY_DAY_END}%`;
-        selection.style.width = `${(to - from) * 100 / ACTIVITY_DAY_END}%`;
+        selection.style.left = `${win.at(from)}%`;
+        selection.style.width = `${win.at(to) - win.at(from)}%`;
       }
       add.disabled = !seconds;
       const editing = valid || chart.contains(document.activeElement) && fields.includes(document.activeElement);
@@ -2558,15 +2865,25 @@ function renderActivityDay(chart, app, day, activity) {
     };
     chart.querySelector('.activity-clear').addEventListener('click', () => { fields.forEach(f => { f.value = ''; }); updateSelection(); });
     const select = (start, end) => {
+      // whole minutes, outwards: the fields hold no seconds
       fields[0].value = activityClock(start);
-      fields[1].value = activityClock(end);
+      fields[1].value = activityClock(Math.min(win.to, Math.ceil(end / 60) * 60));
       updateSelection();
     };
     fields.forEach(field => field.addEventListener('input', updateSelection));
     const secondAt = e => {
       const r = plot.getBoundingClientRect();
-      return Math.min(ACTIVITY_DAY_END, Math.max(0, Math.round((e.clientX - r.left) / r.width * 1440) * 60));
+      const part = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      return Math.round((win.from + part * (win.to - win.from)) / 60) * 60;
     };
+    const tip = chart.querySelector('.ap-tip');
+    const hint = e => {
+      const w = plot.clientWidth, perPx = (win.to - win.from) / w, x = e.clientX - plot.getBoundingClientRect().left;
+      const s = drag ? null : segAt(chart._blocks, win.from + x * perPx, 4 * perPx);
+      if (!s) { tip.hidden = true; return; }
+      placeTip(tip, chart._nameOf(s[2]), `${activityClock(s[0])}–${activityClock(s[1])} · ${activityDuration(s[3])}`, x, w);
+    };
+    plot.addEventListener('pointerleave', () => { tip.hidden = true; });
     let drag = null;
     plot.addEventListener('pointerdown', e => {
       if (e.button !== 0 || drag) return;
@@ -2575,6 +2892,7 @@ function renderActivityDay(chart, app, day, activity) {
       plot.setPointerCapture(e.pointerId);
     });
     plot.addEventListener('pointermove', e => {
+      hint(e);
       if (drag?.id !== e.pointerId) return;
       const at = secondAt(e);
       select(Math.min(at, drag.start), Math.max(at, drag.start));
@@ -2586,9 +2904,9 @@ function renderActivityDay(chart, app, day, activity) {
       if (e.type === 'pointercancel' || e.type === 'lostpointercapture') return;
       if (at !== start) select(Math.min(at, start), Math.max(at, start));
       else {
-        const block = chart._activity.ranges.find(([a, b]) => start >= a && start < b);
-        if (block) select(...block);
-        else select(Math.min(start, ACTIVITY_DAY_END - 60), Math.min(start + 60, ACTIVITY_DAY_END));
+        const block = segAt(chart._blocks, start, 240);
+        if (block) select(block[0], block[1]);
+        else select(Math.min(start, win.to - 60), Math.min(start + 60, win.to));
       }
     }
     for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) plot.addEventListener(e, endDrag);
@@ -2598,7 +2916,7 @@ function renderActivityDay(chart, app, day, activity) {
       const unlogged = () => activityUnlogged(day, reminders, from, to, sessions);
       const seconds = activitySeconds(unlogged());
       if (!seconds) return;
-      const title = day === dayKey(Date.now()) ? app.name : app.name + ' · ' + fmtDate(day);
+      const title = day === workKey(Date.now()) ? app.name : app.name + ' · ' + fmtDate(day);
       const ok = await confirmModal(title, t('adAddQ')(activityDuration(seconds), activityClock(from), activityClock(to)),
         t('adToHist'), { safe: true });
       if (!ok) return;
@@ -2612,20 +2930,22 @@ function renderActivityDay(chart, app, day, activity) {
         sessions.sort((a, b) => a.start - b.start);
         persistNow();
         render();
+        renderAppDetail(); // the stretch takes the colour of its project
         toast(t('adAdded')(activityDuration(added)));
       }
       updateSelection();
     });
     chart._updateActivitySelection = updateSelection;
   }
-  const active = chart._activity.ranges;
-  chart.classList.toggle('unknown', chart._activity.unknown);
-  setHTML(chart.querySelector('.activity-track.on'), activitySegments(active));
-  // one quiet line under the track: from the first to the last bit of work, and how many stretches
+  const active = chart._blocks;
+  chart.classList.toggle('unknown', !!activity.unknown);
+  setHTML(chart.querySelector('.pv-bars'), dayBarsHTML(activity.segs, win, colors));
+  setHTML(chart.querySelector('.activity-track.on'), segsHTML(active, win, colors));
+  setHTML(chart.querySelector('.pv-foot'), shareHTML(totals, colors, nameOf));
+  // one quiet line under the graph: from the first to the last bit of work, and how to read it
   chart.querySelector('.activity-sum').textContent = active.length
-    ? t('activityDaySum')(activityClock(Math.floor(active[0][0] / 60) * 60), activityClock(Math.ceil(active.at(-1)[1] / 60) * 60), active.length) +
-      (chart._activity.estimated ? ' · ' + t('activityApprox') : '')
-    : chart._activity.unknown ? '' : t('activityNone');
+    ? `${activityClock(active[0][0])}–${activityClock(Math.ceil(Math.max(...active.map(s => s[1])) / 60) * 60)}${activity.estimated ? ' · ' + t('activityApprox') : ''}. ${t('pvBarHint')}`
+    : activity.unknown ? '' : t('activityNone');
   chart._updateActivitySelection();
 }
 
@@ -2635,30 +2955,12 @@ function bindAppDetail() {
     if (e.target.closest('#adUntrack') && adExe) {
       const exe = adExe;
       closeAppDetail();
-      api.appsUntrack(exe).then(list => { appStats = list || appStats; renderApps(); });
+      api.appsUntrack(exe).then(list => { appStats = list ? withCloudIcons(list) : appStats; renderApps(); syncApps(appStats); });
       return;
     }
     const r = e.target.closest('#adRange button');
-    if (r) { adRange = Number(r.dataset.r); adDay = null; adPage = 0; renderAppDetail(); }
-    const day = e.target.closest('[data-activity-day]');
-    if (day) {
-      adDay = day.dataset.activityDay;
-      renderAppDetail();
-      $('#adDayBack').focus();
-    }
-    if (e.target.closest('#adDayBack')) {
-      const day = adDay;
-      adDay = null;
-      renderAppDetail();
-      $('#adChart').querySelector('[data-activity-day="' + day + '"]')?.focus();
-    }
-    const page = e.target.closest('[data-activity-page]');
-    if (page) {
-      adPage += Number(page.dataset.activityPage);
-      renderAppDetail();
-      const target = $('#adChart').querySelector('[data-activity-page="' + page.dataset.activityPage + '"]');
-      (target.disabled ? $('#adChart .activity-list') : target).focus();
-    }
+    if (r) { adRange = Number(r.dataset.r); adDay = null; renderAppDetail(); }
+    if (e.target.closest('#adDayBack')) { adDay = null; renderAppDetail(); $('#adChart .ap-plot')?.focus({ preventScroll: true }); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && adExe) closeAppDetail(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && scId) closeSeriesCard(); });
@@ -2689,7 +2991,7 @@ function renderHistoryShort() {
   // The task name gets the whole title line; a series says how many sessions in the line below
   // and opens as a card.
   setHTML(box, items.map(g => {
-    const day = startOfDay(g.start) === startOfDay() ? '' : `${dayTitle(g.start)} · `;
+    const day = workDay(g.start) === workDay() ? '' : `${workTitle(g.start)} · `;
     const title = g.label ? esc(g.label) : `<span class="muted">${t('noLabel')}</span>`;
     const n = g.n > 1 ? `<span class="hs-n">${esc(t('seriesN')(g.n))}</span>` : '';
     return `<div class="hs${g.n > 1 ? ' series' : ''}" data-id="${esc(g.ids.join(','))}"${g.n > 1 ? ` data-series="${esc(g.series)}"` : ''}>
@@ -2719,7 +3021,7 @@ function renderSeriesCard() {
   const total = parts.reduce((a, s) => a + s.dur, 0);
   $('#scName').innerHTML = label ? esc(label) : `<span class="muted">${esc(t('noLabel'))}</span>`;
   $('#scTask').innerHTML = `<span>${esc(t('scTaskL'))}:</span> <b>${esc(label || t('noLabel'))}</b> <svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19H5v-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
-  $('#scSub').textContent = `${dayTitle(first.start)} · ${hm(first.start)}–${hm(last.end)}`;
+  $('#scSub').textContent = `${workTitle(first.start)} · ${hm(first.start)}–${hm(last.end)}`;
   $('#scTotal').textContent = fmtDur(total);
   $('#scCount').textContent = t('seriesN')(parts.length);
   setHTML($('#scList'), parts.map((s, i) => `<div class="sc-row" data-id="${esc(s.id)}">
@@ -2904,6 +3206,7 @@ function planTick(force) {
   armPlan();
 }
 function startPlan(p, at, id, fresh) {
+  resumeDay();
   // the plan's task, or none yet: yesterday's text in the field is not a guess worth keeping (the app will ask)
   $('#label').value = p.label || '';
   if (p.label) commitLabel(true);
@@ -2913,6 +3216,9 @@ function startPlan(p, at, id, fresh) {
   applySeries(true);
   persist();
   render();
+  if (fresh && !series.ack && api.idleSeconds) {
+    Promise.resolve(api.idleSeconds()).then(sec => { if (Number(sec) < 120 && series && series.id === id && !series.ack) autoAck(); }).catch(() => {});
+  }
   if (fresh) {
     api.showAlert({
       next: 'work', title: t('planGoTitle'), body: t('planGoBody')(planCountText(p), p.label || ''),
@@ -2958,13 +3264,57 @@ function autoWatch() {
     persist();
   } else if (pd && ((series && series.id === pd.id && series.ack) || Date.now() - pd.start > 3 * 86400e3)) {
     settings.autoPend = null; // answered on another device, or too old to ask about
+    if (api.closeAsk) api.closeAsk(pd.id);
     persist();
   }
+  // the phone asks in a notification: "are you working?" (the host waits a minute: an answer from the PC comes first)
+  const ask = settings.autoPend;
+  if (ask && api.askAuto && settings.autoAskedId !== ask.id && Date.now() - ask.start < 3 * 3600e3 && !isSkippedRun(ask.id)) {
+    settings.autoAskedId = ask.id;
+    persist();
+    api.askAuto({ id: ask.id, start: ask.first || ask.start, work: series && series.id === ask.id ? series.work : settings.work * 60000 });
+  }
+}
+// "No": nothing of these runs counts, today's plan is off on every device, the timer stops (it never starts over)
+function cancelAutoRuns(ids) {
+  const runs = new Set(ids.filter(Boolean));
+  if (!runs.size) return;
+  sessions = sessions.filter(s => !runs.has(s.series));
+  for (const id of runs) recordPlanChoice(id, true);
+  if (settings.autoPend && runs.has(settings.autoPend.id)) settings.autoPend = null;
+  if (series && runs.has(series.id)) {
+    series = null;
+    seriesPos = '';
+    setPhase('work');
+  }
+  api.closeAlert();
+  for (const id of runs) if (api.closeAsk) api.closeAsk(id);
+  persistNow();
+  syncPush();
+  renderStats();
+  renderPlans();
+  render();
+  toast(t('autoCancelled'));
+}
+// An answer given in the phone's notification (the page may have been closed then)
+function autoAnswer(a) {
+  if (!a || !a.id) return;
+  const pd = settings.autoPend;
+  if (a.yes) {
+    if (series && series.id === a.id) series.ack = 1;
+    if (pd && pd.id === a.id) settings.autoPend = null;
+    persist();
+    render();
+    return;
+  }
+  cancelAutoRuns([a.id, ...(pd && pd.id === a.id ? pd.earlier || [] : [])]);
 }
 function autoAck() {
   const pd = settings.autoPend;
   settings.autoPend = null;
   if (pd && series && series.id === pd.id) series.ack = 1;
+  if (!pd && series && series.auto) series.ack = 1;
+  if (api.closeAsk && (pd || series)) api.closeAsk(pd ? pd.id : series.id);
   persist();
 }
 async function autoPresent() {
@@ -2980,23 +3330,10 @@ async function autoPresent() {
   autoAsking = false;
   if (isSkippedRun(pd.id)) return;
   if (ok) { autoAck(); return; }
-  const now = Date.now();
-  const runs = new Set([pd.id, ...(pd.earlier || [])]);
-  sessions = sessions.filter(s => !(runs.has(s.series) && s.start < now)); // nothing logged while you were away
-  settings.autoPend = null;
-  for (const id of runs) recordPlanChoice(id, true);
-  if (series && series.id === pd.id) {
-    series = { ...series, id: newId(), start: now, logged: 0, pausedAt: 0, auto: 0, ack: 1 };
-    seriesPos = '';
-    applySeries(true);
-    toast(t('autoAgain')(hm(now)), t('autoStop'), () => stopSeries());
-  }
-  persistNow();
-  syncPush();
-  renderStats();
-  render();
+  cancelAutoRuns([pd.id, ...(pd.earlier || [])]);
 }
 function bindAuto() {
+  if (api.onAutoAnswer) api.onAutoAnswer(autoAnswer);
   const touch = () => { if (settings.autoPend && !autoAsking) setTimeout(autoPresent, 0); };
   document.addEventListener('pointerdown', touch, true);
   document.addEventListener('keydown', touch, true);
@@ -3424,7 +3761,7 @@ let atState = null;
 function openAddTime(label, editId) {
   const ed = editId ? sessions.find(x => x.id === editId) : null;
   const m = ed ? Math.round(ed.dur / 60) : 60;
-  atState = { h: Math.floor(m / 60), m: m % 60, day: dayKey(ed ? ed.start : Date.now()), edit: ed ? ed.id : '' };
+  atState = { h: Math.floor(m / 60), m: m % 60, day: workKey(ed ? ed.start : Date.now()), edit: ed ? ed.id : '' };
   $('#atProject').value = ed ? (ed.label || '') : label != null ? label : $('#label').value.trim();
   $('#atForm h3').textContent = ed ? t('editEntry') : t('atTitle');
   $('#atSave').textContent = ed ? t('saveL') : t('atSave');
@@ -3441,7 +3778,7 @@ function renderAddTime() {
   const s = atState;
   $('#atH').textContent = `${s.h} ${t('h')}`;
   $('#atM').textContent = `${s.m} ${t('min')}`;
-  $('#atDay').querySelector('span').textContent = s.day === dayKey(Date.now()) ? t('today') : fmtDate(s.day);
+  $('#atDay').querySelector('span').textContent = s.day === workKey(Date.now()) ? t('today') : fmtDate(s.day);
   const recent = projectList().filter(p => !p.hidden).sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 6);
   const cur = projKey($('#atProject').value);
   $('#atChips').innerHTML = recent.map(p =>
@@ -3459,14 +3796,16 @@ function saveAddTime() {
   if (dur < 60) return;
   const now = Date.now();
   // Today: it just ended. Another day: it ends at 20:00 that day (never in the future).
-  const end = s.day === dayKey(now) ? now : Math.min(now, parseDay(s.day) + 20 * 3600000);
+  const lastEnd = s.day === workKey(now) ? now : Math.min(now, parseDay(s.day) + 20 * 3600000);
+  // a long entry must not reach back into the day before
+  const begin = Math.max(lastEnd - dur * 1000, dayBegin(parseDay(s.day))), end = begin + dur * 1000;
   const label = cleanName($('#atProject').value);
   if (s.edit) {
     const x = sessions.find(y => y.id === s.edit);
     closeAddTime();
     if (!x) return;
     // same time of day, on the chosen day; the length and the name as set
-    x.start = parseDay(s.day) + (x.start - startOfDay(x.start));
+    x.start = addDays(x.start, Math.round((parseDay(s.day) - workDay(x.start)) / 86400000));
     x.dur = dur;
     x.end = x.start + dur * 1000;
     x.label = label;
@@ -3478,7 +3817,7 @@ function saveAddTime() {
     toast(t('edited'));
     return;
   }
-  sessions.push({ id: newId(), start: end - dur * 1000, end, dur, label, full: false, manual: true });
+  sessions.push({ id: newId(), start: begin, end, dur, label, full: false, manual: true });
   sessions.sort((a, b) => a.start - b.start);
   closeAddTime();
   persistNow();
@@ -3507,7 +3846,7 @@ function bindAddTime() {
     else if (b.dataset.name != null && b.classList.contains('at-chip')) { $('#atProject').value = b.dataset.name; renderAddTime(); }
     else if (b.id === 'atDay') {
       openCalendar(b, atState.day, v => {
-        const today = dayKey(Date.now());
+        const today = workKey(Date.now());
         atState.day = v && v <= today ? v : today; // no future days
         renderAddTime();
       });
@@ -3742,7 +4081,7 @@ async function openOfferSettings(exe) {
 async function loadApps() {
   // the phone does not track programs: it shows what the PC sent through sync
   if (ANDROID || api.web) { appStats = appsRemote || []; renderApps(); return; }
-  appStats = (await api.appsStats()) || [];
+  appStats = withCloudIcons(await api.appsStats());
   renderApps();
   syncApps(appStats);
 }
@@ -3750,14 +4089,22 @@ async function loadApps() {
 // Period shown in the programs list: 1 = today, 7, 30, 90 days, 0 = all time (same codes as the card)
 const APP_RANGES = [1, 7, 30, 90, 0];
 const rangeLabel = r => t({ 1: 'adToday', 7: 'ad7', 30: 'ad30', 90: 'ad90', 0: 'adAll' }[r]);
-const appTimes = (a, r) => ({ 1: a.today, 7: a.week, 30: a.month, 90: a.quarter || a.month, 0: a.total }[r] || a.today || {});
+// Active seconds over the last r workdays (the host counts by calendar days, so they are re-cut here)
+function appActive(a, r) {
+  if (!r) return a.total?.active || 0;
+  const from = dayKey(addDays(workDay(), 1 - r));
+  let sec = 0;
+  for (const [key, d] of appDays(a, from)) if (key >= from) sec += d.sec;
+  return sec;
+}
 function renderApps() {
   const r = APP_RANGES.includes(settings.appsRange) ? settings.appsRange : 1;
-  const act = a => (appTimes(a, r).active || 0);
+  const secs = new Map(appStats.map(a => [a, appActive(a, r)]));
+  const act = a => secs.get(a);
   const list = [...appStats].sort((a, b) => (act(b) - act(a)) || (b.total.active - a.total.active));
   const btn = $('#appsRange span');
   if (btn) btn.textContent = rangeLabel(r);
-  $('.apps-cap').hidden = !list.length;
+  $('#appsRange').hidden = !list.length;
   setHTML($('#appList'), list.length ? list.map(a => `<div class="app" data-exe="${esc(a.exe)}">
       ${avatar(a.name, a.exe, a.icon)}
       <div class="app-main">
@@ -3816,10 +4163,22 @@ function bindMenu() {
 let appInstalled = [];
 let pickItems = [];
 
+/* A name typed in Russian finds the program too ("премьер", "фотошоп", "дискорд"): both sides are
+   reduced to how their consonants sound. */
+const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ы: 'y', э: 'e', ю: 'yu', я: 'ya' };
+const soundWords = s => s.toLowerCase().replace(/[а-яё]/g, c => CYR[c] || '').split(/[^a-z0-9]+/)
+  .map(w => w.replace(/ph/g, 'f').replace(/ch/g, 'h').replace(/c(?=[eiy])/g, 's').replace(/[cq]/g, 'k').replace(/x/g, 'ks').replace(/w/g, 'v')
+    .replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1')).filter(Boolean);
+function soundsLike(q, name) {
+  const want = soundWords(q), have = soundWords(name);
+  return want.join('').length > 1 && want.every(w => have.some(h => h.startsWith(w)));
+}
+
 function renderCandidates() {
   const q = $('#appSearch').value.trim().toLowerCase();
   const tracked = new Set(appStats.map(a => a.exe));
-  const match = c => !q || c.name.toLowerCase().includes(q) || c.exe.includes(q);
+  const russian = /[а-яё]/.test(q);
+  const match = c => !q || c.name.toLowerCase().includes(q) || c.exe.includes(q) || russian && soundsLike(q, `${c.name} ${c.exe}`);
   const running = appCands.filter(c => !tracked.has(c.exe) && match(c));
   const runSet = new Set(running.map(c => c.exe));
   const rest = appInstalled.filter(c => !tracked.has(c.exe) && !runSet.has(c.exe) && match(c));
@@ -3846,11 +4205,15 @@ async function openPicker() {
   appCands = run || [];
   appInstalled = all || [];
   renderCandidates();
+  // the list sits at the very bottom of Stats and opens below the fold
+  if (!$('#appPicker').hidden) $('#appPicker').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 async function addApp(c) {
   if (!c) return;
-  appStats = (await api.appsTrack(c)) || appStats;
+  const list = await api.appsTrack(c);
+  if (list) appStats = withCloudIcons(list);
+  syncApps(appStats);
   renderApps();
   renderCandidates();
   toast(t('appsAdded')(c.name));
@@ -3975,7 +4338,7 @@ const HINTS = {
   appRange: { on: 'appDetail', when: h => (h.n_appDetail || 0) >= 3, text: 'hintRange' },
   // nothing tracked yet on the PC: pick the programs you work in
   trackApps: { on: 'boot', when: h => !ANDROID && !api.web && !appStats.length && (h.n_boot || 0) >= 3, text: 'hintTrack', act: 'hintTrackAct',
-    go: () => { $('.tab[data-view="apps"]').click(); setTimeout(() => $('#btnAddApp') && $('#btnAddApp').click(), 300); } },
+    go: () => { $('.tab[data-view="stats"]').click(); setTimeout(() => $('#btnAddApp').click(), 300); } },
   // a long break after it is on: where it lives (none needed)
 };
 function checkHints(on) {
@@ -4528,10 +4891,9 @@ function bind() {
     $$('.tab').forEach(x => x.classList.toggle('active', x === b));
     $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${view}`));
     animateView();
-    if (view === 'stats') { historyLimit = 7; renderStats(); nudgeFull(); }
+    if (view === 'stats') { historyLimit = 7; renderStats(); closePicker(); loadApps(); nudgeFull(); }
     if (view === 'projects') renderProjects();
     if (view === 'plan') renderPlans();
-    if (view === 'apps') { closePicker(); loadApps(); }
     if (view === 'focus') renderFocus();
     if (view === 'timer') fitTimer();
     if (ANDROID) setPager(true);
@@ -4578,7 +4940,8 @@ function bind() {
     const row = e.target.closest('.app');
     if (row) openAppDetail(row.dataset.exe);
   });
-  setInterval(() => { if (view === 'apps') loadApps(); }, 10000);
+  setInterval(() => { if (view === 'stats' && winVisible && !settings.simple) loadApps(); }, 10000);
+  $$('.day-end').forEach(b => b.addEventListener('click', finishDay));
   setInterval(checkAppOffer, 20000);
   bindAppOffers();
   bindFocus();

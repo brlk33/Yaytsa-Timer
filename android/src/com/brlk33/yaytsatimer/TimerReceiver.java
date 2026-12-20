@@ -28,6 +28,24 @@ public class TimerReceiver extends BroadcastReceiver {
                 if (live != null) live.emit("timer-state", s);
                 break;
             }
+            case Host.ACTION_ASK: {
+                PendingResult r = goAsync();
+                Context app = c.getApplicationContext();
+                new Thread(() -> { try { Host.askDue(app); } catch (Exception ignored) {} r.finish(); }).start();
+                break;
+            }
+            case Host.ACTION_ASK_YES:
+            case Host.ACTION_ASK_NO: {
+                String id = intent.getStringExtra("id");
+                if (id == null || id.isEmpty()) break;
+                boolean yes = Host.ACTION_ASK_YES.equals(a);
+                long work = Host.prefs(c).getLong("askWork", 0);
+                Host.answerAsk(c, id, yes);
+                PendingResult r = goAsync();
+                Context app = c.getApplicationContext();
+                new Thread(() -> { CloudJob.answerPlan(app, id, yes, work); r.finish(); }).start();
+                break;
+            }
             case Host.ACTION_DISMISS: {
                 Host.cancelAlert(c);
                 MainActivity live = Host.live;

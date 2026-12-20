@@ -33,6 +33,10 @@ final class Host {
     static final String CH_ALERT_QUIET = "alert_quiet3";
     static final int ID_TIMER = 1;
     static final int ID_ALERT = 2;
+    static final int ID_ASK = 3;
+    static final String ACTION_ASK = "com.brlk33.yaytsatimer.ASK";
+    static final String ACTION_ASK_YES = "com.brlk33.yaytsatimer.ASK_YES";
+    static final String ACTION_ASK_NO = "com.brlk33.yaytsatimer.ASK_NO";
 
     static final String ACTION_ALARM = "com.brlk33.yaytsatimer.ALARM";
     static final String ACTION_TOGGLE = "com.brlk33.yaytsatimer.TOGGLE";
@@ -243,6 +247,7 @@ final class Host {
         }
         JSONObject t = s.optJSONObject("text");
         postAlert(c, plan.optString("title", "Яйцетаймер"), plan.optString("body", ""), "", t != null ? t.optString("gotIt") : "OK", s.optBoolean("sound", true));
+        if (ps.optInt("ack") != 1 && !ps.optString("id").isEmpty()) scheduleAsk(c, ps.optString("id"), plan.optLong("at"), ps.optLong("work"));
         setTimer(c, s);
         MainActivity a = live;
         if (a != null) a.emit("phase-due", null);
@@ -516,4 +521,110 @@ final class Host {
     }
 
     static void cancelAlert(Context c) { nm(c).cancel(ID_ALERT); }
+
+    /* ---------------- "Are you working?" ----------------
+       A planned run that started by itself, with nobody at the phone: a minute later (time for the
+       PC to say you are at it) a notification asks. "Yes" confirms the run; "No" stops it on every
+       device, nothing of it counts, and today's plan is off. Works with the app closed. */
+
+    static void scheduleAsk(Context c, String id, long start, long work) {
+        SharedPreferences p = prefs(c);
+        if (id.equals(p.getString("askDone", ""))) return; // answered already
+        p.edit().putString("askId", id).putLong("askStart", start).putLong("askWork", work).apply();
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pi = PendingIntent.getBroadcast(c, 31, new Intent(c, TimerReceiver.class).setAction(ACTION_ASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long at = System.currentTimeMillis() + 60_000;
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+    }
+
+    /** The minute is up (off the main thread): ask, unless the run is confirmed, answered or gone. */
+    static void askDue(Context c) {
+        SharedPreferences p = prefs(c);
+        String id = p.getString("askId", "");
+        if (id.isEmpty() || id.equals(p.getString("askDone", ""))) return;
+        JSONObject sr = timer(c).optJSONObject("series");
+        MainActivity a = live;
+        boolean pageHasIt = a != null; // the open page knows the run even if the host state is older
+        if (!pageHasIt && (sr == null || !id.equals(sr.optString("id")))) return; // stopped meanwhile
+        if (sr != null && id.equals(sr.optString("id")) && sr.optInt("ack") == 1) return;
+        if (Boolean.TRUE.equals(CloudJob.remoteAck(c, id))) { p.edit().putString("askDone", id).apply(); return; } // you are at the PC
+        postAsk(c, id, p.getLong("askStart", System.currentTimeMillis()));
+    }
+
+    private static boolean ruText(Context c) {
+        try {
+            JSONObject st = new JSONObject(readData(c)).optJSONObject("settings");
+            return st == null || !"en".equals(st.optString("lang"));
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    static void postAsk(Context c, String id, long start) {
+        boolean ru = ruText(c);
+        String tm = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(new java.util.Date(start));
+        String title = ru ? "Заход по плану идёт с " + tm : "A planned run is on since " + tm;
+        String body = ru ? "Вы сейчас работаете? Если нет, ничего не засчитается, а план на сегодня отменится."
+                : "Are you working now? If not, nothing counts and today’s plan is called off.";
+        Notification.Builder b = new Notification.Builder(c, alertChannel(c))
+                .setSmallIcon(R.drawable.ic_stat)
+                .setColor(0xFFD97757)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setAutoCancel(false)
+                .setContentIntent(openApp(c, null, 32))
+                .addAction(new Notification.Action.Builder(null, ru ? "Да, работаю" : "Yes, I am", askIntent(c, ACTION_ASK_YES, id, 33)).build())
+                .addAction(new Notification.Action.Builder(null, ru ? "Нет, отменить" : "No, cancel", askIntent(c, ACTION_ASK_NO, id, 34)).build());
+        nm(c).notify(ID_ASK, b.build());
+        buzz(c);
+    }
+
+    private static PendingIntent askIntent(Context c, String action, String id, int req) {
+        Intent i = new Intent(c, TimerReceiver.class).setAction(action).putExtra("id", id);
+        return PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Answered here, in the app or on another device: the question goes away for good. */
+    static void cancelAsk(Context c, String id) {
+        SharedPreferences p = prefs(c);
+        if (id == null || id.isEmpty()) return;
+        p.edit().putString("askDone", id).apply();
+        if (id.equals(p.getString("askId", ""))) nm(c).cancel(ID_ASK);
+    }
+
+    /** The buttons: the phone's own timer follows at once; the page (now or when it opens) and the
+     *  cloud (so the PC stops counting too) are told. Returns the answer for the page. */
+    static JSONObject answerAsk(Context c, String id, boolean yes) {
+        cancelAsk(c, id);
+        JSONObject s = timer(c);
+        JSONObject sr = s.optJSONObject("series");
+        try {
+            if (sr != null && id.equals(sr.optString("id"))) {
+                if (yes) sr.put("ack", 1);
+                else {
+                    long w = sr.optLong("work", 25 * 60000L);
+                    s.remove("series");
+                    s.put("phase", "work").put("total", w).put("running", false).put("endAt", 0).put("remaining", w).put("startedAt", 0);
+                    cancelAlert(c);
+                }
+                setTimer(c, s);
+            }
+        } catch (Exception ignored) {}
+        JSONObject a = new JSONObject();
+        try { a.put("id", id).put("yes", yes); } catch (Exception ignored) {}
+        MainActivity l = live;
+        if (l != null) l.emit("auto-answer", a);
+        else prefs(c).edit().putString("askAnswer", a.toString()).apply(); // the page takes it when it opens
+        return a;
+    }
 }

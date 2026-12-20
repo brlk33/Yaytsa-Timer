@@ -402,6 +402,8 @@ func onMainMessage(s string) {
 		focusGrant()
 	case "appsNow":
 		result = appsNow()
+	case "idle": // seconds since the last key or mouse input anywhere (a planned start asks only if you are away)
+		result = idleSeconds()
 	case "appsStats":
 		result = appsStats()
 	case "appsCandidates":
@@ -413,7 +415,11 @@ func onMainMessage(s string) {
 		untrackApp(arg[string](r, 0))
 		result = appsStats()
 	case "appsInstalled":
-		result = withIcons(installedApps())
+		result = withIcons(refreshInstalled())
+	case "appsImport": // what the account holds about tracked programs (see apps_sync.go)
+		result = importApps(arg[[]cloudApp](r, 0), arg[map[string]int64](r, 1))
+	case "appsRemoved":
+		result = removedApps()
 	case "appsBrowse":
 		// A modal dialog must not run inside the WebView2 event handler: open it from the queue.
 		id, title := r.ID, arg[string](r, 0)

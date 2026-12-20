@@ -72,5 +72,8 @@
     fixBackground: () => post('fixBackground'),
     focusStatus: () => call('focusStatus'),
     focusSetup: step => post('focusSetup', step || 'a11y'),
+    askAuto: a => post('askAuto', a),
+    closeAsk: id => post('closeAsk', id || ''),
+    onAutoAnswer: on('auto-answer'),
   };
 })();

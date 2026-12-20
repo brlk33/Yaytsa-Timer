@@ -96,21 +96,12 @@ public class CloudJob extends JobService {
         MainActivity live = Host.live;
         if (live != null && live.isVisible()) return true; // the open page keeps in sync by itself
         JSONObject data = new JSONObject(Host.readData(c));
-        JSONObject sync = data.optJSONObject("sync");
-        JSONObject acc = sync != null ? sync.optJSONObject("account") : null;
-        if (acc == null || acc.optString("uid").isEmpty() || acc.optString("rt").isEmpty()) return false;
-
-        // the id token lives an hour: keep it, so a look every few minutes is one small GET
+        String[] at = session(c);
+        if (at == null) return false;
+        if (at.length == 0) return true;
+        String base = at[0], auth = at[1];
         android.content.SharedPreferences pr = Host.prefs(c);
-        String id = pr.getLong("idExp", 0) > System.currentTimeMillis() && pr.getString("idRt", "").equals(acc.optString("rt")) ? pr.getString("idTok", "") : "";
-        if (id.isEmpty()) {
-            String body = "grant_type=refresh_token&refresh_token=" + URLEncoder.encode(acc.optString("rt"), "UTF-8");
-            JSONObject tok = new JSONObject(http("https://securetoken.googleapis.com/v1/token?key=" + KEY, body));
-            id = tok.optString("id_token");
-            if (id.isEmpty()) return true;
-            pr.edit().putString("idTok", id).putString("idRt", acc.optString("rt")).putLong("idExp", System.currentTimeMillis() + 50 * 60 * 1000L).apply();
-        }
-        String auth = URLEncoder.encode(id, "UTF-8"), base = DB + "/timer/" + acc.optString("uid");
+
         // Focus settings changed on another device reach FocusService without opening the app
         try {
             String f = http(base + "/set/focus.json?auth=" + auth, null);
@@ -148,11 +139,88 @@ public class CloudJob extends JobService {
         tx.put("phase", phase.equals("work") ? work : brk);
 
         Host.prefs(c).edit().putLong("cloudU", u).apply();
+        if (plan != null && plan.optInt("ack") == 1) Host.cancelAsk(c, plan.optString("id"));
         Host.createChannels(c);
         Host.setTimer(c, s);
         MainActivity l = Host.live;
         if (l != null) l.emit("timer-state", s);
         return true;
+    }
+
+    /** {base url, auth} of the signed-in account; null when nobody is signed in, empty when the token failed. */
+    static String[] session(Context c) throws Exception {
+        JSONObject data = new JSONObject(Host.readData(c));
+        JSONObject sync = data.optJSONObject("sync");
+        JSONObject acc = sync != null ? sync.optJSONObject("account") : null;
+        if (acc == null || acc.optString("uid").isEmpty() || acc.optString("rt").isEmpty()) return null;
+        // the id token lives an hour: keep it, so a look every few minutes is one small GET
+        android.content.SharedPreferences pr = Host.prefs(c);
+        String id = pr.getLong("idExp", 0) > System.currentTimeMillis() && pr.getString("idRt", "").equals(acc.optString("rt")) ? pr.getString("idTok", "") : "";
+        if (id.isEmpty()) {
+            String body = "grant_type=refresh_token&refresh_token=" + URLEncoder.encode(acc.optString("rt"), "UTF-8");
+            JSONObject tok = new JSONObject(http("https://securetoken.googleapis.com/v1/token?key=" + KEY, body));
+            id = tok.optString("id_token");
+            if (id.isEmpty()) return new String[0];
+            pr.edit().putString("idTok", id).putString("idRt", acc.optString("rt")).putLong("idExp", System.currentTimeMillis() + 50 * 60 * 1000L).apply();
+        }
+        return new String[]{DB + "/timer/" + acc.optString("uid"), URLEncoder.encode(id, "UTF-8")};
+    }
+
+    /* ---------- "Are you working?" for a run that started by itself ---------- */
+
+    /** Did another device (the PC, with you at it) already confirm this run? null: could not tell. */
+    static Boolean remoteAck(Context c, String id) {
+        try {
+            String[] at = session(c);
+            if (at == null || at.length == 0) return null;
+            String raw = http(at[0] + "/t.json?auth=" + at[1], null);
+            if (raw == null || !raw.trim().startsWith("{")) return null;
+            JSONObject sr = new JSONObject(raw).optJSONObject("series");
+            return sr != null && id.equals(sr.optString("id")) && sr.optInt("ack") == 1;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** The answer goes to every device: "yes" confirms the run; "no" calls today's plan off (the same
+     *  choice the page records) and stops the shared timer, so the PC stops counting too. */
+    static void answerPlan(Context c, String id, boolean yes, long work) {
+        try {
+            String[] at = session(c);
+            if (at == null || at.length == 0) return;
+            long now = System.currentTimeMillis();
+            if (!yes && id.matches("^plan-[A-Za-z0-9_-]+-[0-9]{4}-[0-9]{2}-[0-9]{2}$")) {
+                send(at[0] + "/set/plans/choices/" + id + ".json?auth=" + at[1], "PUT", new JSONObject().put("skip", true).put("u", now).toString());
+            }
+            String raw = http(at[0] + "/t.json?auth=" + at[1], null);
+            JSONObject v = raw != null && raw.trim().startsWith("{") ? new JSONObject(raw) : null;
+            JSONObject sr = v != null ? v.optJSONObject("series") : null;
+            boolean ours = sr != null && id.equals(sr.optString("id"));
+            if (yes) {
+                if (!ours) return;
+                sr.put("ack", 1);
+                v.put("u", now);
+            } else {
+                if (sr != null && !ours) return; // something else runs now: leave it
+                long w = work > 0 ? work : 25 * 60000L;
+                v = new JSONObject().put("phase", "work").put("total", w).put("running", false).put("endAt", 0)
+                        .put("remaining", w).put("startedAt", 0).put("label", "").put("u", now);
+            }
+            if (send(at[0] + "/t.json?auth=" + at[1], "PUT", v.toString())) Host.prefs(c).edit().putLong("cloudU", now).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private static boolean send(String url, String method, String json) throws Exception {
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        h.setConnectTimeout(15000);
+        h.setReadTimeout(15000);
+        h.setRequestMethod(method);
+        h.setDoOutput(true);
+        h.setRequestProperty("Content-Type", "application/json");
+        try (OutputStream o = h.getOutputStream()) { o.write(json.getBytes(StandardCharsets.UTF_8)); }
+        boolean ok = h.getResponseCode() / 100 == 2;
+        h.disconnect();
+        return ok;
     }
 
     private static String http(String url, String form) throws Exception {

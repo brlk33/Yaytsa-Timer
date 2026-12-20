@@ -958,7 +958,6 @@ html.android .view {
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y;
   animation: none !important;
 }
-html.android #view-apps { display: none !important; }
 html.android .view::-webkit-scrollbar { display: none; }
 
 /* Bottom bar: icon in a pill + a small label */
@@ -1653,12 +1652,11 @@ html.android .when-chip:not(.set) #seriesWhenText { display: none; }
 .adc.today span { color: var(--text-strong); font-weight: 600; }
 
 /* Phone: programs come from the PC — show them, nothing to add or remove here */
-html.android #view-apps { display: block !important; }
 html.android #btnAddApp, html.android #appPicker, html.android .app .del { display: none !important; }
 html.android .app { padding: 12px 14px; border-radius: 18px; background: var(--block); margin-bottom: 8px; }
 html.android .ad-card { border-radius: 24px; }
 
-.apps-cap { font-size: 12.5px; color: var(--text-3); margin: 0 2px 8px; text-align: right; }
+
 .app-total.none > div { color: var(--text-3); font-weight: 400; }
 
 /* 2.13.1: fluid square columns — they always fill the width exactly, whatever the window does */
@@ -1709,8 +1707,7 @@ html.android .hist-card { border-radius: 24px; }
 
 /* ======================= 2.15 ======================= */
 /* Apps: one header line — "Active time" on the left, the period on the right, right above the numbers */
-.apps-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; margin: 0 0 8px; padding: 0 14px 0 12px; }
-.apps-cap-l { font-size: 12.5px; color: var(--text-3); }
+
 .range-pick {
   display: inline-flex; align-items: center; gap: 2px;
   margin-right: -8px; padding: 3px 4px 3px 8px; border: 0; border-radius: 8px;
@@ -2160,7 +2157,7 @@ html.android .ta-chips .at-chip { padding: 10px 15px; font-size: 15px; backgroun
 /* The small "i": explanations on demand instead of on the page */
 .head-i { display: flex; align-items: center; gap: 10px; }
 .head-i > h1, .head-i > h3 { margin-right: 0; }
-#view-projects .head-i, #view-apps .head-i, #view-plan .head-i { margin-bottom: 18px; }
+#view-projects .head-i, #view-plan .head-i { margin-bottom: 18px; }
 .head-i > h1 { margin-bottom: 0 !important; }
 .ad-head .head-i { flex: 1; min-width: 0; }
 .info-i {
@@ -2191,8 +2188,8 @@ html.android .info-i { width: 24px; height: 24px; font-size: 13px; }
 
 /* ======================= Just a timer (simple mode) ======================= */
 .simple-day { display: none; }
-html.simple .tab[data-view="projects"], html.simple .tab[data-view="apps"], html.simple .tab[data-view="plan"] { display: none !important; }
-html.android.simple #view-projects, html.android.simple #view-apps { display: none !important; }
+html.simple .tab[data-view="projects"], html.simple #statApps, html.simple .tab[data-view="plan"] { display: none !important; }
+html.android.simple #view-projects { display: none !important; }
 html.simple #view-timer .label-wrap, html.simple #view-timer .label-meta, html.simple #view-timer .test-row,
 html.simple #view-timer .props .prop:not([data-p="work"]):not([data-p="brk"]),
 html.simple.android #view-timer .props { display: none !important; }
@@ -2377,59 +2374,6 @@ html.android .hint-card { bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 .lc-plot.selecting { cursor: col-resize; }
 .lc-plot.selecting .lc-sel { background: rgba(111, 107, 255, .28); box-shadow: inset 0 0 0 1.5px rgba(138, 92, 255, .7); }
 
-.ad-card { --activity-on: #8c78ff; --activity-off: rgba(255, 255, 255, .12); }
-:root[data-theme="light"] .ad-card { --activity-on: #6951db; --activity-off: rgba(55, 53, 47, .11); }
-.activity-day, #adChart { font-size: 15px; font-variant-numeric: tabular-nums; }
-.activity-day-header, .activity-legend, .activity-pages { display: flex; align-items: center; gap: 12px; font-size: 15px; }
-.activity-day-header button, .activity-pages button { min-height: 40px; font-size: inherit; }
-.activity-legend { flex-wrap: wrap; color: var(--text-2); margin-bottom: 12px; }
-.activity-legend span { display: inline-flex; align-items: center; gap: 7px; }
-.activity-legend span::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--activity-on); }
-.activity-legend span + span::before { background: var(--activity-off); box-shadow: inset 0 0 0 1px var(--border); }
-.activity-list { max-height: min(296px, 40dvh); overflow: auto; scrollbar-width: thin; }
-.activity-row, .activity-preview-ruler { display: grid; grid-template-columns: 100px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0 6px; }
-.activity-row {
-  appearance: none;
-  width: 100%;
-  min-height: 40px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-strong);
-  text-align: left;
-  font: inherit;
-}
-.activity-row:hover { background: var(--hover); }
-.activity-row:focus-visible { outline: 2px solid var(--activity-on); outline-offset: -2px; }
-.activity-preview { display: block; position: relative; height: 16px; border-radius: 5px; overflow: hidden; background: var(--activity-off); }
-.activity-preview-ruler > div { grid-column: 2; display: flex; justify-content: space-between; margin-bottom: 4px; }
-.activity-pages { justify-content: space-between; margin-top: 10px; }
-.activity-ruler, .activity-grid { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 8px; }
-.activity-ruler, .activity-preview-ruler { color: var(--text-2); font-size: 14px; }
-.activity-ruler { margin-bottom: 7px; }
-.activity-ruler > div { display: flex; justify-content: space-between; }
-.activity-ruler > span { visibility: hidden; font-size: 15px; }
-.activity-labels { display: grid; grid-template-rows: 1fr 1fr; gap: 6px; color: var(--text-2); }
-.activity-labels span { display: flex; align-items: center; }
-.activity-plot { position: relative; display: grid; gap: 6px; cursor: col-resize; touch-action: none; user-select: none; }
-.activity-track { position: relative; height: 26px; border-radius: 6px; background: var(--hover); overflow: hidden; }
-.activity-track i, .activity-preview i { position: absolute; top: 0; bottom: 0; }
-.activity-preview i { min-width: 1px; }
-.activity-track.on i, .activity-preview i { background: var(--activity-on); }
-.activity-track.off i { background: var(--activity-off); }
-.activity-preview.unknown, .activity-day.unknown .activity-track { background: repeating-linear-gradient(135deg, var(--hover) 0 5px, transparent 5px 10px); }
-.activity-pick { position: absolute; top: 0; bottom: 0; border: 2px solid #8c75ff; border-radius: 5px; background: #8c75ff22; pointer-events: none; }
-.activity-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
-.activity-actions label { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
-.activity-actions input { width: 96px; height: 40px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; }
-.activity-actions button { margin-left: auto; min-height: 40px; font-size: inherit; }
-.activity-actions button:disabled { opacity: .45; cursor: default; }
-.activity-note { margin-top: 9px; line-height: 1.4; color: var(--text-2); }
-.activity-note:empty { display: none; }
-@media (max-width: 400px) {
-  .activity-ruler span.tick-quarter { display: none; }
-  .activity-actions button { margin-left: 0; }
-}
 
 /* ---------- 2.19.5: the phone's timer page, calmer ----------
    Not a stack of boxes: the task is the page's title (plain text), the wheels, then one quiet line of
@@ -2460,63 +2404,106 @@ html.android .dial-unit { font-size: 13px; color: var(--text-3); }
 #offerProgramList { margin-top: 6px; }
 #offerProgramList .offer-program { justify-content: space-between; gap: 12px; }
 
-/* ---------- 2.21: program charts, calm ----------
-   Day: one track, no "not working" twin; the logging bar shows up only for a selection.
-   Period: thin strips per day that always fit, a column of totals, one summary line. */
-.ad-card { --activity-on: #8c78ff; --activity-track: rgba(255, 255, 255, .06); --grid: rgba(255, 255, 255, .06); }
-:root[data-theme="light"] .ad-card { --activity-on: #6951db; --activity-track: rgba(55, 53, 47, .06); --grid: rgba(55, 53, 47, .08); }
-#adChart { position: relative; }
-.ap-axis { display: grid; grid-template-columns: 64px minmax(0, 1fr) 52px; gap: 10px; margin-bottom: 6px; color: var(--text-3); font-size: 12px; }
-.ap-axis > div { grid-column: 2; display: flex; justify-content: space-between; }
-.activity-day .ap-axis { grid-template-columns: minmax(0, 1fr); }
+/* ---------- Working time by project: the program card and the time-of-day chart in Stats ----------
+   Period: one strip per day that always fits, a column of totals. Day: half-hour bars over an exact strip.
+   Both end with the share of every project and its name. */
+:root {
+  --pc-0: #338ced; --pc-1: #e76624; --pc-2: #00a888; --pc-3: #d28e05; --pc-4: #e24d8b; --pc-5: #0aac23;
+  --pc-none: #8c78ff; --pc-off: rgba(160, 148, 235, .42); --pc-other: #8a8a8a;
+  --activity-track: rgba(255, 255, 255, .045); --grid: rgba(255, 255, 255, .07); --pv-surface: #191919;
+}
+:root[data-theme="light"] {
+  --pc-0: #257de0; --pc-1: #f47230; --pc-2: #00b894; --pc-3: #f2a600; --pc-4: #ee7fac; --pc-5: #008a17;
+  --pc-none: #6951db; --pc-off: rgba(105, 81, 219, .32); --pc-other: #8f8d88;
+  --activity-track: rgba(55, 53, 47, .05); --grid: rgba(55, 53, 47, .09); --pv-surface: #fff;
+}
+.ad-card { --activity-on: #8c78ff; --pv-surface: #262626; }
+:root[data-theme="light"] .ad-card { --activity-on: #6951db; --pv-surface: #fff; }
+.pc-0 { background: var(--pc-0); } .pc-1 { background: var(--pc-1); } .pc-2 { background: var(--pc-2); }
+.pc-3 { background: var(--pc-3); } .pc-4 { background: var(--pc-4); } .pc-5 { background: var(--pc-5); }
+.pc-none { background: var(--pc-none); } .pc-off { background: var(--pc-off); } .pc-other { background: var(--pc-other); }
+#adChart, .pv { position: relative; font-variant-numeric: tabular-nums; }
+.ap-axis { display: grid; grid-template-columns: 72px minmax(0, 1fr) 46px; gap: 10px; margin-bottom: 4px; color: var(--text-2); font-size: 12px; }
+.ap-axis > div { grid-column: 2; position: relative; height: 16px; }
+.ap-axis span { position: absolute; transform: translateX(-50%); line-height: 16px; }
+.ap-axis span.minor { color: var(--text-3); }
+.activity-day .ap-axis { grid-template-columns: minmax(0, 1fr); margin: 6px 0 0; }
 .activity-day .ap-axis > div { grid-column: 1; }
-.ap-body { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) 52px; gap: 10px; }
+.ap-body { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr) 46px; gap: 10px; }
 .ap-labels, .ap-totals { position: relative; }
-.ap-labels span { position: absolute; left: 0; right: 0; transform: translateY(-50%); font-size: 12px; color: var(--text-2); white-space: nowrap; line-height: 1; }
+.ap-labels span { position: absolute; left: 0; right: 0; transform: translateY(-50%); font-size: 12.5px; color: var(--text-2); white-space: nowrap; line-height: 1; }
 .ap-plot { position: relative; cursor: pointer; outline: none; border-radius: 6px; }
-.ap-plot.weeks { cursor: default; }
-.ap-plot:focus-visible { box-shadow: 0 0 0 2px var(--activity-on); }
-.ap-grid, .activity-plot .ap-grid { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, transparent calc(25% - .5px), var(--grid) calc(25% - .5px) calc(25% + .5px), transparent calc(25% + .5px),
-    transparent calc(50% - .5px), var(--grid) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px),
-    transparent calc(75% - .5px), var(--grid) calc(75% - .5px) calc(75% + .5px), transparent calc(75% + .5px)); }
+.ap-plot.still { cursor: default; }
+.ap-plot:focus-visible { box-shadow: 0 0 0 2px var(--pc-none); }
+.ap-grid { position: absolute; inset: 0; pointer-events: none; }
+.ap-grid i { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: var(--grid); }
+.ap-grid i.midnight { background: repeating-linear-gradient(180deg, var(--text-3) 0 3px, transparent 3px 6px); }
 .ap-row { position: absolute; left: 0; right: 0; }
-.ap-row::before { content: ''; position: absolute; inset: 18% 0; border-radius: 3px; background: var(--activity-track); }
-.ap-row i { position: absolute; top: 18%; bottom: 18%; min-width: 1.5px; border-radius: 2px; background: var(--activity-on); }
+.ap-row::before { content: ''; position: absolute; inset: 22% 0; border-radius: 6px; background: var(--activity-track); }
+.ap-row i { position: absolute; top: 22%; bottom: 22%; min-width: 3px; border-radius: 5px; box-shadow: 0 0 0 1px var(--pv-surface); }
 .ap-body:not(.roomy) .ap-row::before { inset: 0; border-radius: 0; }
-.ap-body:not(.roomy) .ap-row i { top: 0; bottom: 0; border-radius: 0; }
+.ap-body:not(.roomy) .ap-row i { top: 0; bottom: 0; min-width: 1.5px; border-radius: 0; box-shadow: none; }
 .ap-body:not(.roomy) .ap-strips { position: absolute; inset: 0; border-radius: 5px; overflow: hidden; }
+.ap-body.gap .ap-row::before, .ap-body.gap .ap-row i { top: 1px; bottom: 1px; border-radius: 2px; }
 .ap-row.unknown::before { background: repeating-linear-gradient(135deg, var(--activity-track) 0 4px, transparent 4px 8px); }
-.ap-hover { position: absolute; left: -4px; right: -4px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--text-3); pointer-events: none; }
-.ap-totals .ap-total { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ap-hover { position: absolute; left: -4px; right: -4px; border-radius: 8px; background: var(--hover); pointer-events: none; }
+.ap-body:not(.roomy) .ap-hover { border-radius: 2px; background: none; box-shadow: 0 0 0 1px var(--text-2); }
+.ap-totals .ap-total { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; font-size: 13px; color: var(--text); }
 .ap-total em { font-style: normal; color: var(--text-3); }
 .ap-total i { display: block; height: max(1px, 60%); max-height: 6px; border-radius: 2px; background: var(--text-3); margin-right: auto; }
-.ap-tip { position: absolute; left: 74px; right: 62px; z-index: 2; width: max-content; max-width: calc(100% - 136px); padding: 6px 10px; border-radius: 7px;
-  background: var(--bg-3); box-shadow: var(--shadow); color: var(--text-strong); font-size: 12.5px; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-tip { position: absolute; z-index: 3; width: max-content; max-width: min(300px, 100%); padding: 7px 11px; border-radius: 9px;
+  background: #2c2c2e; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .12), 0 8px 22px rgba(0, 0, 0, .3); color: #fff; font-size: 12.5px; line-height: 1.4; pointer-events: none; }
+.ap-tip b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.ap-tip span { color: rgba(255, 255, 255, .68); }
+.pv-foot { margin-top: 16px; }
+.pv-foot:empty { display: none; }
+.pv-share { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+.pv-share i { flex: 1 1 0; min-width: 3px; }
+.pv-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13.5px; }
+.pv-legend span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
+.pv-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.pv-legend b { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.pv-legend em { font-style: normal; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .ap-sum, .activity-sum, .activity-hint { margin-top: 12px; font-size: 13px; color: var(--text-2); line-height: 1.45; }
-.activity-hint { margin-top: 6px; color: var(--text-3); }
-.activity-hint[hidden], .activity-actions[hidden] { display: none; }
-.activity-day .activity-plot { display: block; height: 34px; }
-.activity-day .activity-track { position: absolute; inset: 0; height: auto; border-radius: 8px; background: var(--activity-track); }
-.activity-day .activity-track i { top: 0; bottom: 0; min-width: 1.5px; border-radius: 3px; background: var(--activity-on); }
-.activity-day .activity-pick { border-radius: 8px; border-width: 1.5px; }
-.activity-day .activity-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--hover); }
-.activity-day .activity-actions input { width: 58px; height: 30px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text-strong); font: inherit; font-size: 14px; text-align: center; }
-.activity-day .activity-actions input:focus { outline: none; background: var(--active); }
-.activity-day .activity-actions > span:not(.activity-note) { color: var(--text-3); }
-.activity-day .activity-note { margin: 0 0 0 6px; flex: 1; min-width: 0; font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.activity-day .activity-note:empty { display: block; }
-.activity-day .activity-add { margin: 0; min-height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: var(--activity-on); color: #fff; font: inherit; font-size: 13.5px; font-weight: 550; cursor: pointer; }
-.activity-day .activity-add:disabled { opacity: .4; cursor: default; }
-.activity-day .activity-clear { flex: none; }
+.activity-day { font-size: 15px; font-variant-numeric: tabular-nums; }
+.activity-day-header { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.activity-day-header button { min-height: 40px; font-size: inherit; }
+.activity-hint { margin-top: 6px; }
+.activity-plot { position: relative; height: 138px; cursor: col-resize; touch-action: none; user-select: none; }
+.pv-bars { position: absolute; left: 0; right: 0; top: 0; height: 104px; border-bottom: 1px solid var(--border-strong); }
+.pv-bars span { position: absolute; top: 0; bottom: 0; padding: 0 1px; display: flex; flex-direction: column-reverse; gap: 1px; }
+.pv-bars i { flex: none; min-height: 2px; }
+.pv-bars i:last-child { border-radius: 4px 4px 0 0; }
+.activity-track { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; border-radius: 6px; background: var(--activity-track); overflow: hidden; }
+.activity-track i { position: absolute; top: 0; bottom: 0; min-width: 1.5px; border-radius: 3px; }
 .activity-day.unknown .activity-track { background: repeating-linear-gradient(135deg, var(--activity-track) 0 5px, transparent 5px 10px); }
+.activity-pick { position: absolute; top: 0; bottom: 0; border: 1.5px solid var(--activity-on); border-radius: 8px; background: #8c75ff22; pointer-events: none; }
+.activity-plot .ap-tip { bottom: calc(100% + 6px); }
+.activity-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--hover); }
+.activity-actions input { width: 58px; height: 30px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--text-strong); font: inherit; font-size: 14px; text-align: center; }
+.activity-actions input:focus { outline: none; background: var(--active); }
+.activity-actions > span:not(.activity-note) { color: var(--text-3); }
+.activity-note { margin-left: 6px; flex: 1; min-width: 0; font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-add { min-height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: var(--activity-on); color: #fff; font: inherit; font-size: 13.5px; font-weight: 550; cursor: pointer; }
+.activity-add:disabled { opacity: .4; cursor: default; }
+.activity-clear { flex: none; }
 @media (max-width: 420px) {
-  .ap-axis, .ap-body { grid-template-columns: 44px minmax(0, 1fr) 40px; gap: 8px; }
-  .ap-tip { left: 52px; right: 48px; max-width: calc(100% - 100px); }
+  .ap-axis, .ap-body { grid-template-columns: 66px minmax(0, 1fr) 36px; gap: 7px; }
+  .ap-axis span.minor { display: none; }
 }
-.ap-body.gap .ap-row::before, .ap-body.gap .ap-row i { top: 1px; bottom: 1px; }
-.ap-body.gap .ap-row::before { border-radius: 2px; }
-.ap-body:not(.roomy) .ap-strips { border-radius: 3px; }
+
+/* ---------- The workday: which date the work counts in, and the key that finishes it ---------- */
+.day-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: -12px 0 20px; font-size: 14px; line-height: 1.4; color: var(--text-2); }
+.day-end {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 5px 12px 5px 9px;
+  background: var(--hover); color: var(--text-2); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background .15s var(--ease), color .15s var(--ease);
+}
+.day-end svg { width: 14px; height: 14px; }
+.day-end:hover { background: var(--active); color: var(--text-strong); }
+.sd-top:has(.day-end:not([hidden])) { align-items: center; }
+html.android .day-end { min-height: 40px; padding: 0 14px 0 11px; font-size: 14px; }
+.stat-apps .head-i { margin: 0; }
 
 /* ======================= 2.21: Focus — a second, quiet space next to the timer =======================
    One card says where things stand (closed until 14:30 / ready), then plain choices: what, when, how firm. */
@@ -2640,3 +2627,119 @@ html.android .fz-findbox input { font-size: 16px; }
 html.android #view-focus #fzDevices .set-desc { display: block !important; } /* the steps to set the phone up need their words */
 /* the marks themselves fill the circle (the 24-unit drawings are cropped to their middle) */
 .fz-ico svg { width: 30px; height: 30px; overflow: visible; }
+
+/* ======================= 2.23: Apple-style PC look =======================
+   Grouped settings cards, iOS-like switches, alerts and toasts, spring motion.
+   The timer page and the title bar keep their original look. */
+html:not(.android) {
+  --spring: linear(0, 0.052, 0.173, 0.325, 0.482, 0.625, 0.748, 0.846, 0.92, 0.972, 1.006, 1.026, 1.036, 1.038, 1.036, 1.031, 1.026, 1.02, 1.014, 1.009, 1.006, 1.003, 1.001, 1);
+  --spring-soft: linear(0, 0.064, 0.202, 0.363, 0.517, 0.649, 0.756, 0.837, 0.897, 0.938, 0.966, 0.984, 0.995, 1.001, 1.004, 1.005, 1.004, 1.002, 1.001, 1);
+  --spring-pop: linear(0, 0.046, 0.16, 0.31, 0.471, 0.627, 0.764, 0.877, 0.965, 1.027, 1.067, 1.088, 1.095, 1.091, 1.081, 1.067, 1.051, 1.037, 1.023, 1.012, 1.004, 0.998, 0.994, 0.992, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+  --card: #202020;
+  --card-2: #262626;
+  --fill: rgba(255, 255, 255, .055);
+  --fill-2: rgba(255, 255, 255, .09);
+  --sep: rgba(255, 255, 255, .08);
+  --green: var(--accent);
+}
+html[data-theme="light"]:not(.android) {
+  --card: #f7f7f5;
+  --card-2: #fff;
+  --fill: rgba(55, 53, 47, .06);
+  --fill-2: rgba(55, 53, 47, .1);
+  --sep: rgba(55, 53, 47, .1);
+}
+html:not(.android) body { letter-spacing: -0.005em; }
+html:not(.android) h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.022em; }
+/* ---- views: settle in with a soft spring, no slide from far away ---- */
+html:not(.android) .view.active { animation: apView .5s var(--spring-soft) both; }
+@keyframes apView { from { opacity: 0; transform: translateY(6px) scale(.992); } }
+html:not(.android) main::-webkit-scrollbar-thumb { border-color: var(--bg); }
+
+/* everything you can press gives a little under the finger */
+html:not(.android) :is(.ghost, .danger-btn, .stepper button, .seg button, .chip, .sheet-item):active { transform: scale(.96); }
+html:not(.android) :is(.ghost, .danger-btn) { transition: transform .45s var(--spring-pop), background .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease); }
+/* ---- settings: iOS grouped cards with hairlines ---- */
+html:not(.android) .group-title {
+  border: 0; padding: 0 16px 7px; margin: 30px 0 0;
+  font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .02em; color: var(--text-2);
+}
+html:not(.android) .set {
+  position: relative; background: var(--card); padding: 11px 16px; min-height: 48px; gap: 14px;
+}
+html:not(.android) .set + .set::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 16px; height: 1px;
+  background: var(--sep); transform: scaleY(.5); transform-origin: 0 0;
+}
+html:not(.android) .set:has(.set-ico) + .set::before { left: 56px; }
+html:not(.android) .group-title + .set, html:not(.android) :not(.set) + .set { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+html:not(.android) .set:has(+ :not(.set)), html:not(.android) .set:last-child { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+html:not(.android) .set-ico { border-radius: 7px; }
+html:not(.android) .set-name { font-size: 14.5px; color: var(--text-strong); }
+html:not(.android) .set-desc { font-size: 12.5px; }
+
+/* switches: iOS green, the knob springs across */
+html:not(.android) .toggle {
+  width: 46px; height: 28px; border-radius: 14px;
+  background: var(--fill-2); box-shadow: none;
+  transition: background .25s var(--ease);
+}
+html:not(.android) .toggle::after {
+  top: 2px; left: 2px; width: 24px; height: 24px;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 3px 1px rgba(0,0,0,.06);
+  transition: transform .45s var(--spring), width .2s var(--ease);
+}
+html:not(.android) .toggle:active::after { width: 28px; }
+html:not(.android) .toggle.on { background: var(--green); }
+html:not(.android) .toggle.on::after { transform: translateX(18px); }
+html:not(.android) .toggle.on:active::after { transform: translateX(14px); }
+
+/* segmented choices inside rows */
+html:not(.android) .seg button { border-radius: 7px; transition: background .25s var(--ease), color .2s var(--ease), transform .4s var(--spring-pop), box-shadow .25s var(--ease); }
+
+/* stats cards and other surfaces: solid cards, no outlines */
+html:not(.android) .card { background: var(--card); border: 0; box-shadow: none; border-radius: 16px; }
+
+/* ---- alerts: a blurred backdrop, the card zooms in like an iOS alert ---- */
+html:not(.android) .modal { background: rgba(0, 0, 0, .38); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); animation: fadeIn .25s var(--ease); }
+html[data-theme="light"]:not(.android) .modal { background: rgba(0, 0, 0, .18); }
+html:not(.android) .modal-card {
+  background: var(--card-2); border-radius: 22px; box-shadow: var(--shadow);
+  animation: apAlert .5s var(--spring) both;
+}
+html[data-theme="light"]:not(.android) .modal-card { background: #fff; }
+@keyframes apAlert { from { opacity: 0; transform: scale(1.12); } 40% { opacity: 1; } }
+html:not(.android) .modal-btns .ghost, html:not(.android) .modal-btns .danger-btn { border-radius: 12px; padding: 8px 16px; }
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.android) *, html:not(.android) *::before, html:not(.android) *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+html:not(.android) .dot { animation: none; }
+/* the account block is one card: the row, then its buttons and form inside it */
+html:not(.android) #syncBox:not(:empty) { background: var(--card); border-radius: 12px; overflow: hidden; }
+html:not(.android) #syncBox .set { border-radius: 0 !important; background: transparent; }
+html:not(.android) #syncBox .sync-actions { margin: 0; padding: 0 16px 14px; }
+html:not(.android) #syncBox :is(.sync-form, .sync-msg) { margin: 0; padding: 0 16px 14px; }
+/* quiet buttons: tinted grey capsules, as in iOS */
+html:not(.android) .ghost:not(.on):not(.keep) { background: var(--fill); box-shadow: none; color: var(--text-strong); border-radius: 999px; padding: 6px 14px; }
+html:not(.android) .ghost:not(.on):not(.keep):hover { background: var(--fill-2); color: var(--text-strong); }
+html:not(.android) .ghost.wide:not(.on) { border-radius: 12px; }
+html:not(.android) .danger-btn { border-radius: 999px; }
+html:not(.android) .modal-btns .ghost.keep { background: var(--accent); border-radius: 999px; }
+html:not(.android) .modal-btns .danger-btn.safe { background: var(--accent); }
+
+/* toast: a dark capsule that rises at the bottom, in the empty space under the page */
+html:not(.android) .toast {
+  top: auto; bottom: 22px;
+  background: #2c2c2e; color: #fff;
+  border-radius: 999px; padding: 9px 18px; font-size: 13.5px; font-weight: 500;
+  box-shadow: 0 0 0 .5px rgba(255,255,255,.1), 0 10px 28px rgba(0,0,0,.3);
+  transform: translate(-50%, 10px) scale(.96); opacity: 0;
+  transition: transform .3s var(--ease), opacity .2s var(--ease);
+}
+html:not(.android) .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); transition: transform .5s var(--spring), opacity .2s var(--ease); }
+html:not(.android) .toast button { color: #409cff; }
+/* the window keys stay on top: an open card never hides them */
+html:not(.android):not(.web) .win-btns { position: relative; z-index: 90; }

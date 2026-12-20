@@ -30,6 +30,8 @@ type appInfo struct {
 	Name string `json:"name"`
 	Path string `json:"path"`
 	Icon string `json:"icon,omitempty"` // filled for the page only, never saved
+	// when the user added it, ms (0 in lists from before 2.24): settles add/remove between PCs
+	Added int64 `json:"added,omitempty"`
 }
 
 type appTimes struct {
@@ -87,6 +89,7 @@ func (t *appTimes) addSlot(s int, run, act float64) {
 type appsStore struct {
 	Tracked []appInfo                       `json:"tracked"`
 	Days    map[string]map[string]*appTimes `json:"days"`
+	Removed map[string]int64                `json:"removed,omitempty"` // exe -> when it was removed, ms
 }
 
 const (
@@ -465,6 +468,8 @@ func trackApp(a appInfo) {
 			return
 		}
 	}
+	a.Added = time.Now().UnixMilli()
+	delete(apps.Removed, a.Exe)
 	apps.Tracked = append(apps.Tracked, a)
 	appsDirty = true
 	appsMu.Unlock()
@@ -482,6 +487,10 @@ func untrackApp(exe string) {
 		}
 	}
 	apps.Tracked = kept
+	if apps.Removed == nil {
+		apps.Removed = map[string]int64{}
+	}
+	apps.Removed[exe] = time.Now().UnixMilli()
 	appsDirty = true
 	appsMu.Unlock()
 	saveApps()

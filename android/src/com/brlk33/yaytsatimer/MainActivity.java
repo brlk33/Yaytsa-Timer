@@ -315,6 +315,12 @@ public class MainActivity extends Activity {
             emit("auth-result", pendingAuth);
             pendingAuth = null;
         }
+        // answered in the notification while the app was closed
+        String ans = Host.prefs(this).getString("askAnswer", "");
+        if (!ans.isEmpty()) {
+            Host.prefs(this).edit().remove("askAnswer").apply();
+            try { emit("auto-answer", new JSONObject(ans)); } catch (Exception ignored) {}
+        }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
         }
@@ -491,6 +497,14 @@ public class MainActivity extends Activity {
                             .put("notify", FocusNotify.enabled(this))
                             .put("phoneUntil", Focus.phoneUntil(this, System.currentTimeMillis())));
                 } catch (Exception e) { reply(id, null); }
+                break;
+            case "askAuto": { // the page saw a run start by itself: the host asks in a minute
+                JSONObject q = args.optJSONObject(0);
+                if (q != null) Host.scheduleAsk(this, q.optString("id"), q.optLong("start"), q.optLong("work"));
+                break;
+            }
+            case "closeAsk":
+                Host.cancelAsk(this, args.optString(0));
                 break;
             case "focusSetup":
                 focusSetup(args.optString(0, "a11y"));
