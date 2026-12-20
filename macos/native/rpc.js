@@ -51,6 +51,11 @@ function rpc(cmd,a,b){
  case 'appsNow':return idleTime()<300&&streak.exe===front()?streak:{streak:0}
  case 'focus':block=a;return {writable:!!data.macFocus}
  case 'focusGrant':data.macFocus=true;save('data.json',data);emit('focus-perm',true);break
+ case 'macCheckUpdate':updCheck(true);break
+ case 'installUpdate':updStart();break
+ case 'macUpdateAbort':updAbort(a);break
+ case 'macUpdateCommit':updCommit();break
+ case 'macUpdateHealthy':updHealthy();break
  case 'authBrowser':login(a,b);break
  }
 }

@@ -17,7 +17,22 @@ for old,new in [
      "const pickCsv = async () => { const text = await api.importCsv(); if (text != null) importFile(new Blob([text])); };"),
 ]:
     app=edit(app,old,new)
+bind_update = "  $('#update button').addEventListener('click', () => api.installUpdate());"
+app=edit(app, bind_update, bind_update+"\n"+(native/'updater-ui.js').read_text())
+boot_ready = "  if (api.ready) { tick(); api.ready(); }"
+app=edit(app, boot_ready, boot_ready+"\n  api.macUpdateHealthy();")
 (dest/'app.js').write_text(app)
+index=(shared/'index.html').read_text()
+mac_update_html='''
+      <div class="set" data-desktop>
+        <div class="set-text"><div class="set-name" id="macUpdateTitle"></div>
+          <div class="set-desc" id="macUpdateStatus" aria-live="polite"></div></div>
+        <button class="ghost" type="button" id="macCheckUpdate"></button>
+      </div>
+'''
+index=edit(index, '      <div class="group-title" id="syncTitle"></div>',
+    mac_update_html+'      <div class="group-title" id="syncTitle"></div>')
+(dest/'index.html').write_text(index)
 sync=(shared/'sync.js').read_text()
 start=sync.index('/* ---------- programs: tracked on every PC')
 end=sync.index('/* ---------- settings UI ---------- */',start)

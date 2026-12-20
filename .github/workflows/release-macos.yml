@@ -53,6 +53,7 @@ jobs:
           ./macos/build.sh "$RUNNER_TEMP/yaytsa"
           node macos/native/stats.test.cjs
           ruby macos/native/test_auth.rb
+          ruby macos/native/test_updater.rb "$RUNNER_TEMP/yaytsa/Яйцетаймер.app" "$RUNNER_TEMP/yaytsa/YaytsaTimer-macOS.zip"
           ./macos/smoke.sh "$RUNNER_TEMP/yaytsa/Яйцетаймер.app"
           cd "$RUNNER_TEMP/yaytsa"
           shasum -a 256 YaytsaTimer-macOS.zip > SHA256SUMS.txt

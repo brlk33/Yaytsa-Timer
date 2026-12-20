@@ -7,7 +7,8 @@ function runTest(){
    if(s.includes('MAC_BOOT_OK')&&!startedAt){
     startedAt=Date.now()
     js(main,`settings.sound=false; reset(); timer.total=timer.remaining=1800;
-    api.onPhaseDue(()=>{window.macSmokeDue=true;}); start();`)
+    api.onPhaseDue(()=>{window.macSmokeDue=true;}); start();
+    window.__emit('mac-update',{state:'available',version:'9.0.0'});`)
    }
    if(startedAt && Date.now()-startedAt>4500 && !checked){
     checked=true
@@ -15,7 +16,9 @@ function runTest(){
       await api.save({macSmoke:true});
       const saved=await api.load();
       api.log(window.macSmokeDue && saved.macSmoke &&
-        document.querySelectorAll('button').length>5 && document.querySelector('#autostartToggle')
+        document.querySelectorAll('button').length>5 && document.querySelector('#autostartToggle') &&
+        document.querySelector('#macCheckUpdate') && !document.querySelector('#update').hidden &&
+        document.querySelector('#update span').textContent.includes('9.0.0')
         ? 'MAC_SMOKE_OK' : 'MAC_SMOKE_FAILED');
     })()`)
    }

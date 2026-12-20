@@ -91,6 +91,7 @@ function tick(){
  if(now-heartbeat>30000){heartbeat=now;save('running.json',{alive:now});flushStats()}
  sample(now)
  checkAuth()
+ updTick(now)
 }
 function run(){guard(boot)}
 function boot(){

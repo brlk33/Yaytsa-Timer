@@ -13,13 +13,13 @@ build=$((major*10000 + minor*100 + patch))
 bundle="$out/Яйцетаймер.app"
 if [[ -e "$bundle" ]]; then echo "Use a fresh output directory" >&2; exit 1; fi
 n="$root/macos/native"
-cat "$n"/{host,rpc,families,stats,integrations}.js > "$out/main.js"
+cat "$n"/{host,rpc,families,stats,integrations,updater}.js > "$out/main.js"
 osacompile -l JavaScript -s -o "$bundle" "$out/main.js"
 r="$bundle/Contents/Resources"
 mkdir -p "$r"/{web,res,mac}
 cp "$root/web/"{index.html,style.css,alert.html,alert.js} "$r/web/"
 python3 "$root/macos/prepare-web.py" "$root/web" "$r/web" "$n"
-cp "$n"/{alert.js,index.js,auth.rb,auth.html,tabs.js} "$r/mac/"
+cp "$n"/{alert.js,index.js,auth.rb,auth.html,tabs.js,updater.rb} "$r/mac/"
 cp "$root/res/icon-512.png" "$r/res/"
 mkdir -p "$out/egg.iconset"
 for size in 16 32 128 256 512; do

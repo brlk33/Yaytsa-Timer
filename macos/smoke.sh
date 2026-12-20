@@ -14,7 +14,7 @@ sed -e 's/if(!unwrap(\$.NSProcessInfo.processInfo.arguments).*reveal()/main.orde
     -e '/let cfg=\$.WKWebViewConfiguration.alloc.init/a\
  if(test)cfg.websiteDataStore=\$.WKWebsiteDataStore.nonPersistentDataStore
 ' "$n/host.js" > "$testroot/smoke.jxa"
-cat "$n"/{rpc,families,stats,integrations,test}.js >> "$testroot/smoke.jxa"
+cat "$n"/{rpc,families,stats,integrations,updater,test}.js >> "$testroot/smoke.jxa"
 EGG_TEST="$testroot" osascript -l JavaScript "$testroot/smoke.jxa" > "$testroot/log" 2>&1 || { cat "$testroot/log"; exit 1; }
 cat "$testroot/log"
 grep -q 'MAC_SMOKE_OK' "$testroot/log"
