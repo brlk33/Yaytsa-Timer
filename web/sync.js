@@ -28,6 +28,7 @@ const ST = {
     email: 'Почта', password: 'Пароль', login: 'Войти', register: 'Создать аккаунт', cancel: 'Отмена',
     logout: 'Выйти', forgot: 'Забыли пароль?',
     googleWait: 'Войдите в браузере и нажмите «Открыть Яйцетаймер»',
+    stApps: 'История программ пока не сохранена в аккаунте. Она цела на этом устройстве, попробуем снова',
     stOk: at => `Синхронизировано${at ? ' в ' + at : ''}`, stConn: 'Подключение…', stOffline: 'Нет связи, изменения отправятся позже',
     appsGot: n => `Программы из аккаунта: ${n}`,
     stDenied: 'Сервер не принял доступ. Попробуйте выйти и войти снова', stNoDb: 'Синхронизация на сервере ещё не включена',
@@ -45,6 +46,7 @@ const ST = {
     email: 'Email', password: 'Password', login: 'Sign in', register: 'Create account', cancel: 'Cancel',
     logout: 'Sign out', forgot: 'Forgot password?',
     googleWait: 'Sign in in the browser, then press “Open Яйцетаймер”',
+    stApps: 'Program history is not in your account yet. It is safe on this device and will be sent again',
     stOk: at => `Synced${at ? ' at ' + at : ''}`, stConn: 'Connecting…', stOffline: 'Offline, changes will be sent later',
     appsGot: n => `Programs from your account: ${n}`,
     stDenied: 'The server refused access. Try signing out and in again', stNoDb: 'Sync is not enabled on the server yet',
@@ -231,7 +233,7 @@ function syncReset() {
   settingsRetryAt = 0;
   clearTimeout(settingsPollT);
   tSent = ''; tU = 0;
-  appsReady = false; appsSent = ''; appsSentAt = 0; appsSentU = 0; programSources = {}; followed = new Set();
+  appsReady = false; appsSent = ''; appsSentAt = 0; appsSentU = 0; copySeenU = 0; appsRefused = false; programSources = {}; followed = new Set();
 }
 
 function syncLogout() {
@@ -692,11 +694,16 @@ function applyRemoteTimer(v) {
    merges it into its own file, see apps_sync.go), a Mac has its own id. A device only ever replaces its
    own copy, so nobody wipes anybody. What you see is all copies added up by program (programs.js), so
    Premiere on Windows and on a Mac, of any year, is one row. apps/list holds the same sum for versions
-   before 2.25. Removing a program leaves a dated mark in apps/removed that hides it everywhere. */
+   before 2.25. Those versions rewrite the whole record without "sources" (Windows 2.24), so every device
+   remembers the copies it has seen and puts back the ones that went missing. A write only goes through if
+   the record is still the one just read (ETag); otherwise it is read and merged again. A write the server
+   refuses changes nothing there and is tried again later, never replaced by a smaller one.
+   "legacy" is what a Mac sent before Macs had ids: a device's earlier copy, not one more device.
+   Removing a program leaves a dated mark in apps/removed that hides it everywhere. */
 let ownPrograms = [];      // counted on this computer, as the host gives them
 let programSources = {};   // copies of the other computers (and our last one)
 let programsGone = {};     // program -> when it was removed, ms
-let appsReady = false, appsSent = '', appsSentAt = 0, appsSentU = 0, appsBusy = false, appsDevice = '', followed = new Set();
+let appsReady = false, appsSent = '', appsSentAt = 0, appsSentU = 0, appsBusy = false, appsRetryT = null, appsRefused = false, copySeenU = 0, appsDevice = '', followed = new Set();
 const PC_APPS = () => !ANDROID && !api.web && !!api.appsImport;
 const TRACKS = () => !ANDROID && !api.web;
 const asList = v => (Array.isArray(v) ? v : Object.values(v || {})).filter(a => a && typeof a === 'object' && a.exe);
@@ -706,19 +713,50 @@ async function thisDevice() {
   if (!appsDevice) appsDevice = PC_APPS() ? 'pc' : ((await api.appsLocal()) || {}).device || '';
   return appsDevice;
 }
-// The cloud's copies by computer; a record from before "sources" is the Windows list (or an old Mac's)
+// The cloud's copies by computer. A record from before "sources" holds the Windows list, an old Mac's, or
+// both; Mac 2.24 may have filed such a mix under 'pc', where the next Windows write would drop the Mac part.
 function sourcesOf(v) {
   const out = {};
-  if (v?.sources) {
-    for (const [id, s] of Object.entries(v.sources)) if (s && asList(s.list).length) out[id] = { u: Number(s.u) || 0, list: asList(s.list) };
-    return out;
+  const put = (id, u, list) => {
+    if (!list.length) return;
+    const had = out[id];
+    out[id] = had ? { u: Math.max(had.u, u), list: [...had.list, ...list.filter(a => !had.list.some(x => x.exe === a.exe))] } : { u, list };
+  };
+  for (const [id, s] of v?.sources ? Object.entries(v.sources) : [['pc', v]]) {
+    const u = Number(s?.u) || 0, list = asList(s?.list);
+    if (id !== 'pc') { put(id, u, list); continue; }
+    put('pc', u, list.filter(a => /\.exe$/i.test(a.exe)));
+    put('legacy', u, list.filter(a => !/\.exe$/i.test(a.exe)));
   }
-  const all = asList(v?.list), pc = all.filter(a => /\.exe$/i.test(a.exe)), other = all.filter(a => !/\.exe$/i.test(a.exe));
-  if (pc.length) out.pc = { u: Number(v.u) || 0, list: pc };
-  else if (other.length) out.legacy = { u: Number(v.u) || 0, list: other };
   return out;
 }
-
+// Copies we have seen and the record lost (an older version rewrote it) come back; true if there were any
+function restoreCopies(sources, me) {
+  let lost = false;
+  for (const [id, s] of Object.entries(programSources)) {
+    if (id === me) continue;
+    const now = sources[id];
+    if (!now || (id !== 'pc' && now.u < s.u)) { sources[id] = s; lost = true; continue; }
+    const gone = id === 'legacy' ? s.list.filter(a => !now.list.some(x => x.exe === a.exe)) : [];
+    if (gone.length) { now.list = [...now.list, ...gone]; lost = true; }
+  }
+  return lost;
+}
+// Whether this computer counted something its copy in the cloud does not have (one still running is sent soon anyway)
+const cloudIsBehind = copy => ownPrograms.some(a => {
+  const c = copy?.list.find(x => x.exe === a.exe);
+  return !c || !a.running && ((a.total?.run || 0) > (c.total?.run || 0) + 60 || (a.total?.active || 0) > (c.total?.active || 0) + 60);
+});
+function rememberCopies() {
+  try { localStorage.setItem(PROGRAMS_CACHE, JSON.stringify({ uid: account.uid, sources: programSources })); }
+  catch { persist(); } // the Windows page has no storage of its own: they go into the app's file
+}
+// The other computers' copies for the app's file; the pictures stay out of it
+function copiesToKeep() {
+  try { if (localStorage) return {}; } catch {}
+  const others = Object.entries(programSources).filter(([id]) => id !== appsDevice && id !== 'pc');
+  return others.length ? { copies: Object.fromEntries(others.map(([id, s]) => [id, { u: s.u, list: s.list.map(({ icon, ...a }) => a) }])) } : {};
+}
 /* Adding up: a program becomes days first, then days of every copy are joined. Time that overlaps is
    counted once; a day known to one copy only is passed on untouched. */
 function programDays(a) {
@@ -740,9 +778,11 @@ function joinDay(a, b) {
   const active = sum('active', twice(x, y, all)), p = dayOpen(a), q = dayOpen(b), open = mergeActivity([...p.ranges, ...q.ranges]);
   return { day: a.day, active, run: Math.max(active, sum('run', twice(p.ranges, q.ranges, open))), activity: all, activitySince: 0, open, openRough: p.estimated || q.estimated };
 }
+// Two copies of one computer's day: the fuller one, never their sum
+const fullerDay = (a, b) => (!a || (b.active || 0) > (a.active || 0) || ((b.active || 0) === (a.active || 0) && (b.run || 0) > (a.run || 0)) ? b : a);
 function combinePrograms(lists) {
   const groups = new Map();
-  for (const { list, own } of lists) {
+  for (const { list, own, earlier } of lists) {
     for (const a of list) {
       const f = family(a.exe, a.name);
       let g = groups.get(f.exe);
@@ -753,9 +793,9 @@ function combinePrograms(lists) {
       const days = programDays(a), left = { run: a.total?.run || 0, active: a.total?.active || 0 };
       for (const [key, d] of days) {
         left.run -= d.run || 0; left.active -= d.active || 0;
-        g.days.set(key, joinDay(g.days.get(key), d));
+        g.days.set(key, (earlier ? fullerDay : joinDay)(g.days.get(key), d));
       }
-      g.extra.run += Math.max(0, left.run); g.extra.active += Math.max(0, left.active); // older than the days we have
+      for (const k of ['run', 'active']) g.extra[k] = earlier ? Math.max(g.extra[k], left[k]) : g.extra[k] + Math.max(0, left[k]); // older than the days we have
     }
   }
   const today = dayKey(Date.now()), from = n => dayKey(addDays(startOfDay(), 1 - n));
@@ -782,8 +822,10 @@ function combinePrograms(lists) {
   return out;
 }
 function showPrograms() {
-  const lists = Object.entries(programSources).filter(([id]) => !appsDevice || id !== appsDevice).map(([, s]) => ({ list: s.list }));
-  appStats = combinePrograms([{ list: ownPrograms, own: true }, ...lists]);
+  // Macs first, then their earlier copy (it only fills what they lack), then Windows
+  const order = id => (id === 'pc' ? 2 : id === 'legacy' ? 1 : 0);
+  const lists = Object.entries(programSources).filter(([id]) => !appsDevice || id !== appsDevice).map(([id, s]) => ({ id, list: s.list, earlier: id === 'legacy' }));
+  appStats = combinePrograms([{ id: appsDevice, list: ownPrograms, own: true }, ...lists].sort((a, b) => order(a.id) - order(b.id)));
   renderApps();
 }
 // Fresh numbers from this computer; a host that failed to answer keeps the last ones on screen
@@ -808,32 +850,39 @@ function mergeGone(list) {
   if (changed) { settings.appsGone = programsGone; persist(); }
 }
 
+// The Windows list is taken into this PC's own file (host: apps_sync.go keeps the fuller copy of each day)
+async function importPrograms(v, list) {
+  const removed = {};
+  for (const r of Object.values(v?.removed || {})) if (/\.exe$/i.test(r?.exe || '') && Number(r.at)) removed[r.exe] = Number(r.at);
+  return list.length || Object.keys(removed).length ? await api.appsImport(list.map(({ icon, ...a }) => a), removed) || 0 : 0;
+}
 async function applyRemoteApps(v) {
   const user = account;
   if (!user) return;
-  programSources = sourcesOf(v);
-  try { localStorage.setItem(PROGRAMS_CACHE, JSON.stringify({ uid: user.uid, sources: programSources })); } catch {}
+  if (TRACKS()) await thisDevice();
+  if (account !== user) return;
+  const sources = sourcesOf(v), mine = sources[appsDevice];
+  const lost = restoreCopies(sources, appsDevice);
+  programSources = sources;
+  rememberCopies();
   mergeGone(v?.removed);
   if (!TRACKS()) { showPrograms(); return; }
-  await thisDevice();
   let added = 0;
-  if (PC_APPS() && !(v && v.u && v.u === appsSentU)) { // the Windows list, unless it is our own copy coming back
-    const removed = {}, list = programSources.pc?.list || [];
-    for (const r of Object.values(v?.removed || {})) if (/\.exe$/i.test(r?.exe || '') && Number(r.at)) removed[r.exe] = Number(r.at);
-    if (list.length || Object.keys(removed).length) {
-      try { added = await api.appsImport(list.map(({ icon, ...a }) => a), removed); }
-      catch (e) { syncLog('apps', `import failed: ${e && e.message || e}`); return; }
-    }
+  const rewritten = !mine || mine.u !== copySeenU; // somebody else wrote our copy, or it is gone
+  if (PC_APPS() && !(v && v.u && v.u === appsSentU)) { // unless it is our own copy coming back
+    try { added = await importPrograms(v, mine?.list || []); }
+    catch (e) { syncLog('apps', `import failed: ${e && e.message || e}`); return; }
   }
+  copySeenU = mine?.u || 0;
   if (account !== user) return;
   appsReady = true;
-  syncLog('apps', `cloud holds ${Object.entries(programSources).map(([id, s]) => `${id.slice(0, 8)}: ${s.list.length}`).join(', ') || 'no programs'}, ${added || 0} new here`);
+  syncLog('apps', `cloud holds ${Object.entries(sourcesOf(v)).map(([id, s]) => `${id.slice(0, 8)}: ${s.list.length}`).join(', ') || 'no programs'}, ${added || 0} new here${lost ? ', putting back copies an older version dropped' : ''}`);
   await refreshPrograms();
   await followPrograms();
   if (added) toast(st('appsGot')(added));
+  if (lost || (rewritten && cloudIsBehind(mine))) appsSent = ''; // the record needs us even if nothing changed here
   syncApps();
-}
-// A program you follow on one computer is counted on this one too, if it is installed here;
+}// A program you follow on one computer is counted on this one too, if it is installed here;
 // one removed on another computer stops being counted here
 async function followPrograms() {
   let list = null;
@@ -870,46 +919,78 @@ async function removeProgram(key) {
   syncApps();
 }
 
+const programsSig = removed => sig([removed.map(r => [r.exe, r.at]), dayKey(Date.now()), ...ownPrograms.map(a => [a.exe, a.name, a.added, Math.round(a.total.run / 60), Math.round(a.total.active / 60), (a.icon || '').length, a.activity, a.activityHistory?.length])]);
+async function programsRemoved() {
+  const exes = PC_APPS() ? Object.entries((await api.appsRemoved()) || {}) : [];
+  return [...Object.entries(programsGone), ...exes].map(([exe, at]) => ({ exe, at }));
+}
 async function syncApps() {
   if (!TRACKS() || !account || !syncLoaded || !appsReady || appsBusy) return;
-  const me = await thisDevice(), own = ownPrograms, user = account;
-  if (!me) return;
-  const exes = PC_APPS() ? Object.entries((await api.appsRemoved()) || {}) : [];
-  const removed = [...Object.entries(programsGone), ...exes].map(([exe, at]) => ({ exe, at }));
-  if (!own.length && !removed.length) return; // nothing to say
-  const g = sig([removed, dayKey(Date.now()), ...own.map(a => [a.exe, a.name, a.added, Math.round(a.total.run / 60), Math.round(a.total.active / 60), (a.icon || '').length, a.activity, a.activityHistory?.length])]);
-  if ((g === appsSent && (programSources[me] || !own.length)) || Date.now() - appsSentAt < 60000) return; // at most once a minute, only when it changed
+  const user = account, refused = appsRefused;
+  let again = false;
   appsBusy = true;
-  appsSentAt = Date.now();
+  clearTimeout(appsRetryT);
   try {
+    const me = await thisDevice(), first = await programsRemoved();
+    if (!me || (!ownPrograms.length && !first.length)) return; // nothing to say
+    if (programsSig(first) === appsSent && (programSources[me] || !ownPrograms.length)) return;
+    if (Date.now() - appsSentAt < 60000) { again = !appsSent; return; } // at most once a minute
+    appsSentAt = Date.now();
     const url = `${SYNC.db}/timer/${user.uid}/apps.json?auth=${encodeURIComponent(await idToken())}`;
-    const got = await fetch(url, { cache: 'no-store' }); // the others' copies as they are right now
-    if (!got.ok || account !== user) return;
-    const prev = await got.json(), sources = sourcesOf(prev);
-    mergeGone(prev?.removed);
-    const u = Date.now();
-    const mine = own.map(({ path, owner, running, days, own: _, icon, ...a }) => ({ ...a, icon: icon || programSources[me]?.list.find(x => x.exe === a.exe)?.icon || '' }));
-    if (mine.length) sources[me] = { u, list: mine };
-    programSources = sources;
-    showPrograms();
-    const sum = appStats.map(({ own: _, running, ...a }) => a);
-    const put = body => fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    appsSentU = u;
-    let r = await put({ u, list: sum, sources, ...(removed.length ? { removed } : {}) });
-    // a database that does not know "sources" still takes the Windows list the way 2.23 sent it
-    if (r.status >= 400 && r.status < 500 && me === 'pc' && mine.length) r = await put({ u, list: mine.map(({ added, ...a }) => a) });
-    syncLog('apps push', r.ok ? 'ok' : `HTTP ${r.status}`);
-    if (r.ok) appsSent = g;
-  } catch (e) { syncLog('apps push', 'offline'); } finally { appsBusy = false; }
-}
-/* ---------- settings UI ---------- */
+    for (let go = 0; go < 4; go++) {
+      const got = await fetch(url, { cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } });
+      if (account !== user) return;
+      const etag = got.headers.get('ETag');
+      if (!got.ok || !etag) { again = true; syncLog('apps push', got.ok ? 'no ETag, nothing sent' : `reading: HTTP ${got.status}`); return; }
+      const prev = await got.json(), sources = sourcesOf(prev);
+      if (account !== user) return;
+      // another PC wrote since we last looked: its programs first, or our copy would replace them
+      if (PC_APPS() && sources.pc && sources.pc.u !== copySeenU) {
+        await importPrograms(prev, sources.pc.list);
+        copySeenU = sources.pc.u;
+        const now = await api.appsStats();
+        if (Array.isArray(now)) ownPrograms = now;
+      }
+      mergeGone(prev?.removed);
+      const removed = await programsRemoved(), g = programsSig(removed), u = Math.max(Date.now(), (Number(prev?.u) || 0) + 1);
+      if (account !== user) return;
+      // removals by file name are what Windows reads: a Mac passes them on
+      const marks = new Map(removed.map(r => [r.exe, r.at]));
+      for (const r of Object.values(prev?.removed || {})) if (r?.exe && Number(r.at) > (marks.get(r.exe) || 0)) marks.set(r.exe, Number(r.at));
+      const icons = [...(sources[me]?.list || []), ...(programSources[me]?.list || [])];
+      const mine = ownPrograms.map(({ path, owner, running, days, own: _, icon, ...a }) => ({ ...a, icon: icon || icons.find(x => x.exe === a.exe && x.icon)?.icon || '' }));
+      restoreCopies(sources, me);
+      if (mine.length) sources[me] = { u, list: mine };
+      programSources = sources;
+      showPrograms();
+      const sum = appStats.map(({ own: _, running, ...a }) => a);
+      appsSentU = u;
+      const r = await fetch(url, {
+        method: 'PUT', headers: { 'content-type': 'application/json', 'If-Match': etag },
+        body: JSON.stringify({ u, list: sum, sources, ...(marks.size ? { removed: [...marks].map(([exe, at]) => ({ exe, at })) } : {}) }),
+      });
+      if (account !== user) return;
+      if (r.ok) { appsSent = g; copySeenU = u; appsRefused = false; rememberCopies(); syncLog('apps push', 'ok'); return; }
+      appsSentU = 0;
+      if (r.status !== 412) { appsRefused = r.status >= 400 && r.status < 500; again = true; syncLog('apps push', `HTTP ${r.status}, the record in the cloud is unchanged, will try again`); return; }
+      await new Promise(done => setTimeout(done, 150 + Math.random() * 350)); // somebody was faster: read theirs, merge, try again
+    }
+    again = true;
+    syncLog('apps push', 'the record keeps changing, will try again');
+  } catch (e) { again = true; syncLog('apps push', `not sent, will try again: ${e && e.message || e}`); }
+  finally {
+    appsBusy = false;
+    if (again && account === user) appsRetryT = setTimeout(syncApps, 61000);
+    if (refused !== appsRefused) renderSync();
+  }
+}/* ---------- settings UI ---------- */
 function renderSync() {
   const box = $('#syncBox');
   if (!box) return;
   $('#syncTitle').textContent = st('gSync');
   if (account) {
     const at = syncAt ? hm(syncAt) : '';
-    const status = { ok: st('stOk')(at), conn: st('stConn'), offline: st('stOffline'), denied: st('stDenied'), nodb: st('stNoDb'), off: '' }[syncStatus] || '';
+    const status = { ok: appsRefused ? st('stApps') : st('stOk')(at), conn: st('stConn'), offline: st('stOffline'), denied: st('stDenied'), nodb: st('stNoDb'), off: '' }[syncStatus] || '';
     box.innerHTML = `
       <div class="set">
         <div class="set-text"><div class="set-name"></div><div class="set-desc sync-status ${esc(syncStatus)}"></div></div>
@@ -1004,13 +1085,13 @@ function bindBanner() {
 }
 
 /* ---------- hooks for app.js ---------- */
-const syncSnapshot = () => ({ account, sent: syncSent });
+const syncSnapshot = () => ({ account, sent: syncSent, ...(account ? copiesToKeep() : {}) });
 
 function syncInit(data) {
   const d = data.sync || {};
   if (d.account && d.account.uid && d.account.rt) account = d.account;
   if (settings.appsGone && typeof settings.appsGone === 'object') programsGone = { ...settings.appsGone };
-  try { const c = JSON.parse(localStorage.getItem(PROGRAMS_CACHE)); if (account && c?.uid === account.uid) programSources = c.sources || {}; } catch {}
+  try { const c = JSON.parse(localStorage.getItem(PROGRAMS_CACHE)); if (account && c?.uid === account.uid) programSources = c.sources || {}; } catch { if (account && d.copies && typeof d.copies === 'object') programSources = d.copies; }
   if (d.sent && typeof d.sent === 'object') syncSent = { s: d.sent.s || {}, p: d.sent.p || {}, set: d.sent.set || '', sv: d.sent.sv || {} };
   bindSync();
   bindBanner();
