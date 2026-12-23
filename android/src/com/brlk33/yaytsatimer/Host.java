@@ -34,7 +34,7 @@ final class Host {
     static final int ID_TIMER = 1;
     static final int ID_ALERT = 2;
     static final int ID_ASK = 3;
-    static final String ACTION_ASK = "com.brlk33.yaytsatimer.ASK";
+    static final String CH_ASK = "ask"; // silent: a planned time never makes a sound or a buzz
     static final String ACTION_ASK_YES = "com.brlk33.yaytsatimer.ASK_YES";
     static final String ACTION_ASK_NO = "com.brlk33.yaytsatimer.ASK_NO";
 
@@ -173,7 +173,7 @@ final class Host {
         JSONObject sr = s.optJSONObject("series");
         if (s.optBoolean("running")) at = s.optLong("endAt");
         else if (sr != null && sr.optLong("pausedAt") == 0 && sr.optLong("start") > 0) at = sr.optLong("start");
-        else if (sr == null && s.optJSONObject("plan") != null && s.optJSONObject("plan").optLong("at") > 0) at = s.optJSONObject("plan").optLong("at"); // the next planned start
+        else if (sr == null && nextOffer(s) != null) at = nextOffer(s).optLong("at"); // the next planned time
         else {
             am.cancel(pi);
             return;
@@ -219,41 +219,53 @@ final class Host {
         if (a != null) a.emit("phase-due", null);
     }
 
-    /** A planned start came while the page may be closed: the series begins now, from its planned time. */
-    static boolean planDue(Context c, JSONObject s) {
+    /** The next planned time the page left with us (plan.items, sorted), or null. */
+    private static JSONObject nextOffer(JSONObject s) {
         JSONObject plan = s.optJSONObject("plan");
-        if (plan == null) return false;
+        org.json.JSONArray items = plan != null ? plan.optJSONArray("items") : null;
+        return items != null && items.length() > 0 ? items.optJSONObject(0) : null;
+    }
+
+    /** A planned time came. Nothing starts here: the question is set aside for the receiver (offer),
+     *  and the alarm moves on to the next planned time. */
+    static boolean planDue(Context c, JSONObject s) {
+        JSONObject it = nextOffer(s);
+        if (it == null) return false;
         long now = System.currentTimeMillis();
-        if (plan.optLong("at") > now + 2000) {
+        if (it.optLong("at") > now + 2000) {
             schedule(c, s); // fired early (inexact alarm): wait for the real time
             return true;
         }
-        JSONObject ps = plan.optJSONObject("series");
-        if (ps == null) return false;
-        int count = ps.optInt("count");
-        long block = count > 0 ? workStart(ps, count - 1) - ps.optLong("start") + ps.optLong("work") : 3 * 3600000L;
-        if (now >= plan.optLong("at") + block) {
-            // the whole block went by while the phone was off: the page asks whether to count it
-            s.remove("plan");
-            setTimer(c, s);
-            return true;
-        }
+        JSONObject plan = s.optJSONObject("plan");
+        SharedPreferences p = prefs(c);
         try {
-            s.remove("plan");
-            s.put("series", ps);
-            applySeries(s, ps, now);
+            org.json.JSONArray all = plan.optJSONArray("items"), rest = new org.json.JSONArray();
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject x = all.optJSONObject(i);
+                if (x == null) continue;
+                if (x.optLong("at") > now + 2000) { rest.put(x); continue; }
+                String id = x.optString("id");
+                // not twice for one day, and not once its planned end has passed
+                if (now >= x.optLong("until") || id.equals(p.getString("askId", "")) || id.equals(p.getString("askDone", ""))) continue;
+                x.put("title", plan.optString("title")).put("yes", plan.optString("yes")).put("no", plan.optString("no"));
+                p.edit().putString("offer", x.toString()).commit();
+            }
+            plan.put("items", rest);
         } catch (Exception e) {
             return false;
         }
-        JSONObject t = s.optJSONObject("text");
-        postAlert(c, plan.optString("title", "Яйцетаймер"), plan.optString("body", ""), "", t != null ? t.optString("gotIt") : "OK", s.optBoolean("sound", true));
-        if (ps.optInt("ack") != 1 && !ps.optString("id").isEmpty()) scheduleAsk(c, ps.optString("id"), plan.optLong("at"), ps.optLong("work"));
         setTimer(c, s);
         MainActivity a = live;
         if (a != null) a.emit("phase-due", null);
         return true;
     }
 
+    static JSONObject takeOffer(Context c) {
+        String raw = prefs(c).getString("offer", "");
+        if (raw.isEmpty()) return null;
+        prefs(c).edit().remove("offer").apply();
+        try { return new JSONObject(raw); } catch (Exception e) { return null; }
+    }
     /** True when the alarm already announced the end of the phase the page is completing now. */
     static boolean alreadyAlerted(Context c) {
         if (System.currentTimeMillis() - prefs(c).getLong("alertedAt", 0) < 5000) return true;
@@ -405,6 +417,12 @@ final class Host {
         quiet.enableVibration(false);
         quiet.setSound(null, null);
         nm.createNotificationChannel(quiet);
+
+        NotificationChannel ask = new NotificationChannel(CH_ASK, "Готовы работать?", NotificationManager.IMPORTANCE_LOW);
+        ask.setDescription("Вопрос в запланированное время, всегда без звука и вибрации");
+        ask.enableVibration(false);
+        ask.setSound(null, null);
+        nm.createNotificationChannel(ask);
     }
 
     static PendingIntent openApp(Context c, String alertAction, int req) {
@@ -434,7 +452,7 @@ final class Host {
         if (!running && plan != null && plan.optLong("pausedAt") == 0 && plan.optLong("start") > System.currentTimeMillis()) {
             JSONObject tx = s.optJSONObject("text");
             Notification.Builder w = new Notification.Builder(c, CH_TIMER)
-                    .setSmallIcon(R.drawable.ic_stat).setColor(0xFF6F6BFF).setOngoing(true).setOnlyAlertOnce(true)
+                    .setSmallIcon(R.drawable.ic_stat).setColor(0xFFF2B13E).setOngoing(true).setOnlyAlertOnce(true)
                     .setContentTitle(tx != null ? tx.optString("waitTitle", "") : "")
                     .setWhen(plan.optLong("start")).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
                     .setContentIntent(openApp(c, null, 10));
@@ -451,7 +469,7 @@ final class Host {
         String label = s.optString("label", "");
         Notification.Builder b = new Notification.Builder(c, CH_TIMER)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setColor(0xFFD97757)
+                .setColor(0xFFF2B13E)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(true)
@@ -480,7 +498,7 @@ final class Host {
     static void postAlert(Context c, String title, String body, String go, String ok, boolean sound) {
         Notification.Builder b = new Notification.Builder(c, sound ? alertChannel(c) : CH_ALERT_QUIET)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setColor(0xFFD97757)
+                .setColor(0xFFF2B13E)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
@@ -522,73 +540,36 @@ final class Host {
 
     static void cancelAlert(Context c) { nm(c).cancel(ID_ALERT); }
 
-    /* ---------------- "Are you working?" ----------------
-       A planned run that started by itself, with nobody at the phone: a minute later (time for the
-       PC to say you are at it) a notification asks. "Yes" confirms the run; "No" stops it on every
-       device, nothing of it counts, and today's plan is off. Works with the app closed. */
+    /* ---------------- "Ready to work?" ----------------
+       A planned time has come. Nothing starts and nothing sounds: a silent notification waits in the
+       shade with Start / Not today until the planned end. The cloud is asked first: a day skipped or
+       a run already started on another device (often with this app closed) needs no question here. */
 
-    static void scheduleAsk(Context c, String id, long start, long work) {
-        SharedPreferences p = prefs(c);
-        if (id.equals(p.getString("askDone", ""))) return; // answered already
-        p.edit().putString("askId", id).putLong("askStart", start).putLong("askWork", work).apply();
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-        PendingIntent pi = PendingIntent.getBroadcast(c, 31, new Intent(c, TimerReceiver.class).setAction(ACTION_ASK),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long at = System.currentTimeMillis() + 60_000;
-        try {
-            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        } catch (SecurityException e) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        }
-    }
-
-    /** The minute is up (off the main thread): ask, unless the run is confirmed, answered or gone. */
-    static void askDue(Context c) {
-        SharedPreferences p = prefs(c);
-        String id = p.getString("askId", "");
-        if (id.isEmpty() || id.equals(p.getString("askDone", ""))) return;
-        JSONObject sr = timer(c).optJSONObject("series");
+    static void offer(Context c, JSONObject it) {
+        String id = it.optString("id");
+        if (id.isEmpty() || prefs(c).getString("askDone", "").equals(id)) return;
+        if (CloudJob.planSettled(c, id)) return;
         MainActivity a = live;
-        boolean pageHasIt = a != null; // the open page knows the run even if the host state is older
-        if (!pageHasIt && (sr == null || !id.equals(sr.optString("id")))) return; // stopped meanwhile
-        if (sr != null && id.equals(sr.optString("id")) && sr.optInt("ack") == 1) return;
-        if (Boolean.TRUE.equals(CloudJob.remoteAck(c, id))) { p.edit().putString("askDone", id).apply(); return; } // you are at the PC
-        postAsk(c, id, p.getLong("askStart", System.currentTimeMillis()));
-    }
-
-    private static boolean ruText(Context c) {
-        try {
-            JSONObject st = new JSONObject(readData(c)).optJSONObject("settings");
-            return st == null || !"en".equals(st.optString("lang"));
-        } catch (Exception e) {
-            return true;
-        }
-    }
-
-    static void postAsk(Context c, String id, long start) {
-        boolean ru = ruText(c);
-        String tm = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(new java.util.Date(start));
-        String title = ru ? "Заход по плану идёт с " + tm : "A planned run is on since " + tm;
-        String body = ru ? "Вы сейчас работаете? Если нет, ничего не засчитается, а план на сегодня отменится."
-                : "Are you working now? If not, nothing counts and today’s plan is called off.";
-        Notification.Builder b = new Notification.Builder(c, alertChannel(c))
+        if (a != null && a.isVisible()) return; // the open page is asking already
+        long left = it.optLong("until") - System.currentTimeMillis();
+        if (left <= 0) return;
+        prefs(c).edit().putString("askId", id).putString("askItem", it.toString()).apply();
+        createChannels(c);
+        Notification.Builder b = new Notification.Builder(c, CH_ASK)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setColor(0xFFD97757)
-                .setContentTitle(title)
-                .setContentText(body)
-                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setColor(0xFFF2B13E)
+                .setContentTitle(it.optString("title"))
+                .setContentText(it.optString("body"))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setOnlyAlertOnce(true)
                 .setAutoCancel(false)
+                .setTimeoutAfter(left)
                 .setContentIntent(openApp(c, null, 32))
-                .addAction(new Notification.Action.Builder(null, ru ? "Да, работаю" : "Yes, I am", askIntent(c, ACTION_ASK_YES, id, 33)).build())
-                .addAction(new Notification.Action.Builder(null, ru ? "Нет, отменить" : "No, cancel", askIntent(c, ACTION_ASK_NO, id, 34)).build());
+                .addAction(new Notification.Action.Builder(null, it.optString("yes", "OK"), askIntent(c, ACTION_ASK_YES, id, 33)).build())
+                .addAction(new Notification.Action.Builder(null, it.optString("no", "×"), askIntent(c, ACTION_ASK_NO, id, 34)).build());
         nm(c).notify(ID_ASK, b.build());
-        buzz(c);
     }
-
     private static PendingIntent askIntent(Context c, String action, String id, int req) {
         Intent i = new Intent(c, TimerReceiver.class).setAction(action).putExtra("id", id);
         return PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -602,29 +583,34 @@ final class Host {
         if (id.equals(p.getString("askId", ""))) nm(c).cancel(ID_ASK);
     }
 
-    /** The buttons: the phone's own timer follows at once; the page (now or when it opens) and the
-     *  cloud (so the PC stops counting too) are told. Returns the answer for the page. */
+    /** The buttons. Start: the run begins now, here and (through CloudJob) on every device; the timer
+     *  state is returned for the cloud. Not today: the day is off. The page hears of it now or when it opens. */
     static JSONObject answerAsk(Context c, String id, boolean yes) {
+        JSONObject it = null, run = null, sr = null;
+        try { it = new JSONObject(prefs(c).getString("askItem", "")); } catch (Exception ignored) {}
         cancelAsk(c, id);
+        long now = System.currentTimeMillis();
         JSONObject s = timer(c);
-        JSONObject sr = s.optJSONObject("series");
         try {
-            if (sr != null && id.equals(sr.optString("id"))) {
-                if (yes) sr.put("ack", 1);
-                else {
-                    long w = sr.optLong("work", 25 * 60000L);
-                    s.remove("series");
-                    s.put("phase", "work").put("total", w).put("running", false).put("endAt", 0).put("remaining", w).put("startedAt", 0);
-                    cancelAlert(c);
+            boolean free = !s.optBoolean("running") && s.optJSONObject("series") == null;
+            if (yes && free && it != null && id.equals(it.optString("id")) && now < it.optLong("until")) {
+                sr = it.optJSONObject("series");
+                if (sr != null) {
+                    sr.put("start", now).put("ack", 1);
+                    applySeries(s, sr, now);
+                    s.put("series", sr).put("label", sr.optString("label"));
+                    JSONObject t = s.optJSONObject("text");
+                    if (t != null) t.put("phase", t.optString("work"));
+                    setTimer(c, s);
+                    run = s;
                 }
-                setTimer(c, s);
             }
         } catch (Exception ignored) {}
         JSONObject a = new JSONObject();
-        try { a.put("id", id).put("yes", yes); } catch (Exception ignored) {}
+        try { a.put("id", id).put("yes", yes); if (run != null) a.put("series", sr); } catch (Exception ignored) {}
         MainActivity l = live;
         if (l != null) l.emit("auto-answer", a);
         else prefs(c).edit().putString("askAnswer", a.toString()).apply(); // the page takes it when it opens
-        return a;
+        return run;
     }
 }

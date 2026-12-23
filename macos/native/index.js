@@ -1,6 +1,6 @@
 
 (() => {
-  const markNative = () => document.documentElement && document.documentElement.classList.add('native');
+  const markNative = () => document.documentElement && document.documentElement.classList.add('native', 'mac');
   if (document.documentElement) markNative(); else document.addEventListener('readystatechange', markNative, { once: true });
   const wv = window.webkit.messageHandlers.host;
   let seq = 0;
@@ -20,6 +20,7 @@
     post('flushed');
   };
   window.focusApi = {
+    mac: true,
     load: () => call('load'),
     save: p => call('save', p),
     saveSync: p => post('save', p),
@@ -58,11 +59,10 @@
     macCheckUpdate: () => post('macCheckUpdate'),
     macUpdateAbort: reason => post('macUpdateAbort', reason),
     macUpdateCommit: () => post('macUpdateCommit'),
-    macUpdateHealthy: () => post('macUpdateHealthy'),
+    ready: () => post('macUpdateHealthy'), // the page is up: an update that led here was good
     onMacUpdate: on('mac-update'),
     autostart: () => call('autostart'),
     setAutostart: v => call('setAutostart', !!v),
-    appsSources: (uid,sources) => call('appsSources',uid,sources),
     appsLocal: () => call('appsLocal'),
     appsStats: () => call('appsStats'),
     appsNow: () => call('appsNow'),

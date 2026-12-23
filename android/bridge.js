@@ -2,7 +2,7 @@
 // backed by the Java object `YTB`. Calls go out as JSON {id, cmd, args}; replies come back
 // through window.__reply(id, value), events through window.__emit(name, value).
 (() => {
-  document.documentElement.classList.add('native', 'android');
+  document.documentElement.classList.add('web', 'phone'); // 4.1: the computer's design; what only a phone has is under .phone
   let seq = 0;
   const pending = new Map();
   const handlers = {};
@@ -72,7 +72,6 @@
     fixBackground: () => post('fixBackground'),
     focusStatus: () => call('focusStatus'),
     focusSetup: step => post('focusSetup', step || 'a11y'),
-    askAuto: a => post('askAuto', a),
     closeAsk: id => post('closeAsk', id || ''),
     onAutoAnswer: on('auto-answer'),
   };

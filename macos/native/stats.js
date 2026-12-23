@@ -2,16 +2,24 @@ let stats,dirty=false,auth,block={},streak={}
 function flushStats(){if(dirty){save('apps.json',stats);dirty=false}}
 function idleTime(){return $.CGEventSourceSecondsSinceLastEventType(0,4294967295)}
 const icons=new Map()
+// A drawing that fails must cost only the icon, never the list of programs
+function appIcon(path){
+ if(!icons.has(path)){
+ let icon=''
+ try{
+ let im=ws.iconForFile(path);im.size=$.NSMakeSize(32,32)
+ let small=$.NSImage.alloc.initWithSize($.NSMakeSize(24,24));small.lockFocus;im.drawInRect($.NSMakeRect(0,0,24,24));small.unlockFocus;let rep=$.NSBitmapImageRep.imageRepWithData(small.TIFFRepresentation)
+ icon='data:image/png;base64,'+unwrap(rep.representationUsingTypeProperties(4,$({})).base64EncodedStringWithOptions(0))
+ }catch(e){log('icon '+path+': '+e)}
+ icons.set(path,icon)
+ }
+ return icons.get(path)
+}
 function appInfo(path,lazy){
  let name=path.split('/').pop().replace(/\.app$/i,'')
  let f=family('',name),exe=f.exe;name=f.name
  if(lazy)return {exe,name,path,icon:icons.get(path)}
- if(!icons.has(path)){
- let im=ws.iconForFile(path);im.size=$.NSMakeSize(32,32)
- let small=$.NSImage.alloc.initWithSize($.NSMakeSize(24,24));small.lockFocus;im.drawInRect($.NSMakeRect(0,0,24,24));small.unlockFocus;let rep=$.NSBitmapImageRep.imageRepWithData(small.TIFFRepresentation)
- icons.set(path,'data:image/png;base64,'+unwrap(rep.representationUsingTypeProperties(4,$({})).base64EncodedStringWithOptions(0)))
- }
- return {exe,name,path,icon:icons.get(path)}
+ return {exe,name,path,icon:appIcon(path)}
 }
 function running(){return unwrap(ws.runningApplications).filter(r=>Number(r.activationPolicy)===0&&r.processIdentifier!==$.NSProcessInfo.processInfo.processIdentifier&&unwrap(r.bundleURL.path))}
 function info(r){return appInfo(unwrap(r.bundleURL.path))}
@@ -39,7 +47,7 @@ function sample(now){
  if(block.on)enforce(now)
  if(now-last<4750)return
  let dt=now-last>15000?5:(now-last)/1000;last=now
- let tracked=visibleTracked();if(!tracked.length)return
+ let tracked=stats.tracked;if(!tracked.length)return
  let paths=new Map(running().map(r=>[ident(r),unwrap(r.bundleURL.path)]))
  live=new Set(paths.keys())
  let fg=idleTime()<300?front():'',d=new Date(now),day=key(d),h=d.getHours(),s=h*6+Math.floor(d.getMinutes()/10),end=h*3600+d.getMinutes()*60+d.getSeconds()
@@ -57,27 +65,21 @@ function sample(now){
  if(streak.exe!==fg||now-lastActive>120000)streak={name:a.name,exe:fg,streak:0}
  streak.streak+=dt;lastActive=now
  }}
-function report(localOnly=false){
+// This Mac's own counts; the page adds the other computers (web/sync.js)
+function report(){
  let dates=Array.from({length:90},(_,i)=>{let d=new Date();d.setDate(d.getDate()+i-89);return key(d)})
  let today=dates[89]
- let list=visibleTracked()
- if(!localOnly)for(let remote of cloudApps.values()){
- if(!list.some(a=>a.exe===remote.exe)&&!(stats.hidden||[]).includes(remote.exe))list.push({exe:remote.exe,name:remote.name,path:''})
- }
- return list.map(a=>{
- let remote=!localOnly&&cloudApps.get(a.exe)
- let days=combinedRows(a,remote)
- let get=k=>days[k],t=get(today)||{}
- let result=Object.assign({},a,{icon:icons.get(a.path)||(a.path&&fm.fileExistsAtPath(a.path)?appInfo(a.path).icon:remote?.icon||''),running:live.has(a.exe),activityDay:today,activity:t.activity||[],activitySince:t.activitySince,hoursRun:t.hr||zeros(24),hoursActive:t.ha||zeros(24),slotsRun:t.mr||zeros(144),slotsActive:t.ma||zeros(144),days:0,activityHistory:[],recent:dates.map(day=>({day,run:(get(day)||{}).run||0,active:(get(day)||{}).active||0}))})
+ return stats.tracked.map(a=>{
+ let get=k=>stats.days[k]&&stats.days[k][a.exe],t=get(today)||{}
+ let result=Object.assign({},a,{icon:a.path&&fm.fileExistsAtPath(a.path)?appIcon(a.path):'',running:live.has(a.exe),activityDay:today,activity:t.activity||[],activitySince:t.activitySince,hoursRun:t.hr||zeros(24),hoursActive:t.ha||zeros(24),slotsRun:t.mr||zeros(144),slotsActive:t.ma||zeros(144),days:0,activityHistory:[],recent:dates.map(day=>({day,run:(get(day)||{}).run||0,active:(get(day)||{}).active||0}))})
  let periods={today,week:dates[83],month:dates[60],quarter:dates[0],total:''}
  for(let k in periods)result[k]={run:0,active:0}
- for(let day of Object.keys(days).sort()){
+ for(let day of Object.keys(stats.days).sort()){
  let v=get(day);if(!v)continue
  if(v.run>=60)result.days++
  for(let k in periods)if(day>=periods[k]){result[k].run+=v.run;result[k].active+=v.active}
- if(day!==today)result.activityHistory.push({day,active:v.active,activity:v.activity,activitySince:v.activitySince,hoursActive:v.ha,slotsActive:v.ma})
+ if(day!==today)result.activityHistory.push({day,run:v.run,...openRanges(v.mr,v.hr),active:v.active,activity:v.activity,activitySince:v.activitySince,hoursActive:v.ha,slotsActive:v.ma})
  }
- if(remote){result.total.run+=remote.extra.run;result.total.active+=remote.extra.active}
  return result
  })
 }

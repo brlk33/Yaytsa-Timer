@@ -2,7 +2,7 @@
 // fetched in the background and waits until the page says "restart" (like the PC update).
 const VERSION = '__VERSION__';
 const CACHE = `yaytsa-timer-${VERSION}`;
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'sync.js', 'webapi.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'programs.js', 'sync.js', 'webapi.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

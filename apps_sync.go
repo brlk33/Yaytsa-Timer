@@ -66,6 +66,20 @@ func cleanActivity(in [][2]int) [][2]int {
 	return out
 }
 
+// openPieces is openRanges backwards: seconds open in each of n equal pieces of the day.
+func openPieces(open [][2]int, n int) []float64 {
+	if len(open) == 0 {
+		return nil
+	}
+	out, step := make([]float64, n), 86400/n
+	for _, r := range open {
+		for i := r[0] / step; i < n && i*step < r[1]; i++ {
+			out[i] = min(float64(step), out[i]+float64(min(r[1], (i+1)*step)-max(r[0], i*step)))
+		}
+	}
+	return out
+}
+
 // cloudDays gathers everything the cloud knows about a program, day by day.
 func cloudDays(c cloudApp) map[string]*appTimes {
 	out := map[string]*appTimes{}
@@ -88,11 +102,16 @@ func cloudDays(c cloudApp) map[string]*appTimes {
 		}
 	}
 	for _, d := range c.ActivityHistory {
-		if d.Active <= 0 && len(d.Activity) == 0 {
+		if d.Active <= 0 && d.Run <= 0 && len(d.Activity) == 0 {
 			continue
 		}
 		t := at(d.Day)
-		grow(t, 0, d.Active)
+		grow(t, d.Run, d.Active)
+		if open := cleanActivity(d.Open); d.OpenRough {
+			t.HRun = openPieces(open, 24)
+		} else {
+			t.MRun, t.HRun = openPieces(open, 144), openPieces(open, 24)
+		}
 		t.Activity, t.ActivitySince = cleanActivity(d.Activity), d.ActivitySince
 		t.HAct, t.MAct = ofLen(d.HoursActive, 24), ofLen(d.SlotsActive, 144)
 	}
@@ -163,6 +182,9 @@ func mergeCloudApps(s *appsStore, list []cloudApp, removed map[string]int64, pat
 					continue
 				}
 				t.Run = max(t.Run, cur.Run)
+				if len(t.MRun) == 0 && len(cur.MRun) > 0 { // the hours it was open stay known
+					t.MRun, t.HRun = cur.MRun, cur.HRun
+				}
 			}
 			if s.Days[day] == nil {
 				s.Days[day] = map[string]*appTimes{}

@@ -15,6 +15,9 @@ var styleCSS string
 //go:embed web/app.js
 var appJS string
 
+//go:embed web/programs.js
+var programsJS string
+
 //go:embed web/sync.js
 var syncJS string
 
@@ -39,7 +42,7 @@ func inline(html string, css map[string]string, js map[string]string) string {
 }
 
 func mainHTML() string {
-	return inline(indexHTML, map[string]string{"style.css": styleCSS}, map[string]string{"sync.js": syncJS, "app.js": appJS})
+	return inline(indexHTML, map[string]string{"style.css": styleCSS}, map[string]string{"programs.js": programsJS, "sync.js": syncJS, "app.js": appJS})
 }
 
 func alertHTML() string {
@@ -83,7 +86,9 @@ const mainBootJS = `
     onMaximized: on('maximized'),
     onWindowVisible: on('window-visible'),
     zoom: z => post('zoom', Number(z) || 1),
+    growWindow: k => post('growWindow', Number(k) || 1),
     appsInstalled: () => call('appsInstalled'),
+    appsIcons: paths => call('appsIcons', paths),
     appsBrowse: title => call('appsBrowse', title),
     title: t => post('title', t),
     theme: t => post('theme', t),
@@ -127,5 +132,6 @@ const alertBootJS = `
 window.alertApi = {
   act: a => window.chrome.webview.postMessage(JSON.stringify({ cmd: 'act', args: [a] })),
   ready: () => window.chrome.webview.postMessage(JSON.stringify({ cmd: 'ready', args: [] })),
+  alive: n => window.chrome.webview.postMessage(JSON.stringify({ cmd: 'alive', args: [n] })),
 };
 `

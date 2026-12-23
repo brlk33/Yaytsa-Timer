@@ -107,6 +107,9 @@ public class CloudJob extends JobService {
             String f = http(base + "/set/focus.json?auth=" + auth, null);
             if (f != null && f.trim().startsWith("{")) pr.edit().putString("cloudFocus", f).apply();
         } catch (Exception ignored) {}
+        // a question still in the shade: answered on another device meanwhile?
+        String asked = pr.getString("askId", "");
+        if (!asked.isEmpty() && !asked.equals(pr.getString("askDone", "")) && planSettled(c, asked)) Host.cancelAsk(c, asked);
         String raw = http(base + "/t.json?auth=" + auth, null);
         if (raw == null) { pr.edit().remove("idExp").apply(); return true; } // a stale token: a fresh one next time
         if (raw.trim().equals("null")) return true;
@@ -117,6 +120,7 @@ public class CloudJob extends JobService {
         if (!phase.equals("work") && !phase.equals("break")) return true;
         long now = System.currentTimeMillis();
         JSONObject plan = v.optJSONObject("series");
+        if (plan != null && plan.optInt("auto") == 1 && plan.optInt("ack") != 1) return true; // an older version pressed Start with nobody there
         boolean running = v.optBoolean("running");
         if (running && v.optLong("endAt") < now - 60000 && plan == null) return true; // long over, not news
 
@@ -166,50 +170,52 @@ public class CloudJob extends JobService {
         return new String[]{DB + "/timer/" + acc.optString("uid"), URLEncoder.encode(id, "UTF-8")};
     }
 
-    /* ---------- "Are you working?" for a run that started by itself ---------- */
+    /* ---------- "Ready to work?" for a planned time ---------- */
 
-    /** Did another device (the PC, with you at it) already confirm this run? null: could not tell. */
-    static Boolean remoteAck(Context c, String id) {
+    private static final java.util.regex.Pattern RUN = java.util.regex.Pattern.compile("^plan-([A-Za-z0-9_-]+)-([0-9]{4}-[0-9]{2}-[0-9]{2})$");
+
+    /** Is there nothing to ask any more: the day skipped, the plan off or gone, or the run started
+     *  elsewhere? False when that cannot be told (offline, signed out): the question is silent anyway. */
+    static boolean planSettled(Context c, String id) {
         try {
+            java.util.regex.Matcher m = RUN.matcher(id);
             String[] at = session(c);
-            if (at == null || at.length == 0) return null;
-            String raw = http(at[0] + "/t.json?auth=" + at[1], null);
-            if (raw == null || !raw.trim().startsWith("{")) return null;
-            JSONObject sr = new JSONObject(raw).optJSONObject("series");
-            return sr != null && id.equals(sr.optString("id")) && sr.optInt("ack") == 1;
+            if (!m.matches() || at == null || at.length == 0) return false;
+            String raw = http(at[0] + "/set/plans.json?auth=" + at[1], null);
+            if (raw != null && raw.trim().startsWith("{")) {
+                JSONObject plans = new JSONObject(raw), choices = plans.optJSONObject("choices"), p = plans.optJSONObject(m.group(1));
+                JSONObject choice = choices != null ? choices.optJSONObject(id) : null;
+                if (choice != null && choice.optBoolean("skip")) return true;
+                if (p != null && (!p.optBoolean("on", true) || p.optString("last").compareTo(m.group(2)) >= 0)) return true;
+            }
+            raw = http(at[0] + "/t.json?auth=" + at[1], null);
+            if (raw == null || !raw.trim().startsWith("{")) return false;
+            JSONObject v = new JSONObject(raw), sr = v.optJSONObject("series");
+            if (sr != null && sr.optInt("auto") == 1 && sr.optInt("ack") != 1) return false;
+            return v.optBoolean("running") && (sr != null || v.optLong("endAt") > System.currentTimeMillis()); // at work already
         } catch (Exception e) {
-            return null;
+            return false;
         }
     }
 
-    /** The answer goes to every device: "yes" confirms the run; "no" calls today's plan off (the same
-     *  choice the page records) and stops the shared timer, so the PC stops counting too. */
-    static void answerPlan(Context c, String id, boolean yes, long work) {
+    /** The answer goes to every device: "Start" shares the run that just began here, "Not today"
+     *  marks the day skipped (the same choice the page records). */
+    static void answerPlan(Context c, String id, boolean yes, JSONObject run) {
         try {
             String[] at = session(c);
             if (at == null || at.length == 0) return;
             long now = System.currentTimeMillis();
-            if (!yes && id.matches("^plan-[A-Za-z0-9_-]+-[0-9]{4}-[0-9]{2}-[0-9]{2}$")) {
-                send(at[0] + "/set/plans/choices/" + id + ".json?auth=" + at[1], "PUT", new JSONObject().put("skip", true).put("u", now).toString());
+            if (!yes) {
+                if (RUN.matcher(id).matches()) send(at[0] + "/set/plans/choices/" + id + ".json?auth=" + at[1], "PUT", new JSONObject().put("skip", true).put("u", now).toString());
+                return;
             }
-            String raw = http(at[0] + "/t.json?auth=" + at[1], null);
-            JSONObject v = raw != null && raw.trim().startsWith("{") ? new JSONObject(raw) : null;
-            JSONObject sr = v != null ? v.optJSONObject("series") : null;
-            boolean ours = sr != null && id.equals(sr.optString("id"));
-            if (yes) {
-                if (!ours) return;
-                sr.put("ack", 1);
-                v.put("u", now);
-            } else {
-                if (sr != null && !ours) return; // something else runs now: leave it
-                long w = work > 0 ? work : 25 * 60000L;
-                v = new JSONObject().put("phase", "work").put("total", w).put("running", false).put("endAt", 0)
-                        .put("remaining", w).put("startedAt", 0).put("label", "").put("u", now);
-            }
+            if (run == null) return;
+            JSONObject v = new JSONObject().put("phase", run.optString("phase")).put("total", run.optLong("total")).put("running", true)
+                    .put("endAt", run.optLong("endAt")).put("remaining", 0).put("startedAt", run.optLong("startedAt"))
+                    .put("label", run.optString("label")).put("series", run.optJSONObject("series")).put("u", now);
             if (send(at[0] + "/t.json?auth=" + at[1], "PUT", v.toString())) Host.prefs(c).edit().putLong("cloudU", now).apply();
         } catch (Exception ignored) {}
     }
-
     private static boolean send(String url, String method, String json) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(15000);

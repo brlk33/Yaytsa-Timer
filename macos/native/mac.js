@@ -1,4 +1,20 @@
-/* macOS only; injected in the shared UI's bind function. */
+'use strict';
+/* What the shared page needs on a Mac: loaded right after app.js, before its start-up has read the data */
+Object.assign(I18N.ru,{launchAtStart:'Запускать при входе в macOS'})
+Object.assign(I18N.en,{launchAtStart:'Launch with macOS'})
+for(const l of [I18N.ru,I18N.en])for(const k of Object.keys(l))if(typeof l[k]==='string')
+ l[k]=l[k].replace('Стартует свёрнутой в трей','Стартует свёрнутой в строку меню').replace('Starts hidden in the tray','Starts hidden in the menu bar')
+
+// A file is chosen in the system's own window
+for(const id of ['#btnImport','#btnImport2'])$(id).addEventListener('click',async e=>{
+ e.stopImmediatePropagation()
+ const text=await api.importCsv()
+ if(text!=null)importFile(new Blob([text]))
+},true)
+
+$('#syncTitle').insertAdjacentHTML('beforebegin',`<div class="set" data-desktop>
+ <div class="set-text"><div class="set-name" id="macUpdateTitle"></div><div class="set-desc" id="macUpdateStatus" aria-live="polite"></div></div>
+ <button class="ghost" type="button" id="macCheckUpdate"></button></div>`)
 const macUpdateLabels={
  ru:{checking:'Проверяю обновления…',current:'Установлена последняя версия',
   available:v=>'Доступна версия '+v,downloading:'Скачиваю и проверяю…',

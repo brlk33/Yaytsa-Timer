@@ -13,12 +13,14 @@ build=$((major*10000 + minor*100 + patch))
 bundle="$out/Яйцетаймер.app"
 if [[ -e "$bundle" ]]; then echo "Use a fresh output directory" >&2; exit 1; fi
 n="$root/macos/native"
-cat "$n"/{host,rpc,families,stats,integrations,updater}.js > "$out/main.js"
+# the same-program rule is shared with the page (its first line, 'use strict', is not for the host)
+{ sed 1d "$root/web/programs.js"; cat "$n"/{host,rpc,families,stats,integrations,updater}.js; } > "$out/main.js"
 osacompile -l JavaScript -s -o "$bundle" "$out/main.js"
 r="$bundle/Contents/Resources"
 mkdir -p "$r"/{web,res,mac}
-cp "$root/web/"{index.html,style.css,alert.html,alert.js} "$r/web/"
-python3 "$root/macos/prepare-web.py" "$root/web" "$r/web" "$n"
+cp "$root/web/"{style.css,app.js,sync.js,programs.js,alert.html,alert.js} "$n/mac.js" "$r/web/"
+sed 's#<script src="app.js"></script>#&<script src="mac.js"></script>#' "$root/web/index.html" > "$r/web/index.html"
+grep -q 'src="mac.js"' "$r/web/index.html"
 cp "$n"/{alert.js,index.js,auth.rb,auth.html,tabs.js,updater.rb} "$r/mac/"
 cp "$root/res/icon-512.png" "$r/res/"
 mkdir -p "$out/egg.iconset"
@@ -42,7 +44,8 @@ set_value CFBundleVersion "$build"
 set_value NSAppleEventsUsageDescription 'Для закрытия выбранных вкладок в режиме «Фокус».'
 codesign --force --sign - "$bundle"
 codesign --verify --deep --strict "$bundle"
-architectures=" $(lipo -archs "$bundle/Contents/MacOS/applet") "
-[[ "$architectures" == *" x86_64 "* && "$architectures" == *" arm64 "* ]]
+# both processors (asked of "file": lipo is not on a Mac without the developer tools)
+architectures=$(file "$bundle/Contents/MacOS/applet")
+[[ "$architectures" == *x86_64* && "$architectures" == *arm64* ]]
 ditto -c -k --keepParent "$bundle" "$out/YaytsaTimer-macOS.zip"
 unzip -tq "$out/YaytsaTimer-macOS.zip"

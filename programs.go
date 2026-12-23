@@ -22,8 +22,8 @@ no COM needed. A file dialog covers anything without a shortcut.
 */
 
 var (
-	installedOnce sync.Once
-	installed     []appInfo
+	installedMu sync.Mutex
+	installed   []appInfo // nil until the first look
 
 	pMultiByteToWideChar = kernel32.NewProc("MultiByteToWideChar")
 	comdlg32             = windows.NewLazySystemDLL("comdlg32.dll")
@@ -205,16 +205,22 @@ func scanInstalled() []appInfo {
 }
 
 // refreshInstalled looks again: a program may have been installed while the timer was running.
-// Like installedApps it is called from the page's messages only, so on one thread.
 func refreshInstalled() []appInfo {
-	installedOnce.Do(func() {})
-	installed = scanInstalled()
-	return installed
+	list := scanInstalled()
+	installedMu.Lock()
+	installed = list
+	installedMu.Unlock()
+	return list
 }
 
 func installedApps() []appInfo {
-	installedOnce.Do(func() { installed = scanInstalled() })
-	return installed
+	installedMu.Lock()
+	list := installed
+	installedMu.Unlock()
+	if list == nil {
+		list = refreshInstalled()
+	}
+	return list
 }
 
 /* ---------------- file dialog ---------------- */

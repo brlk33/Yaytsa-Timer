@@ -29,7 +29,11 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force "$out\assets", "$out\classes", "$out\dex", "$out\gen" | Out-Null
 
 # Page: the same files the desktop build embeds, plus the Android bridge
-Copy-Item web\index.html, web\style.css, web\sync.js, web\app.js, android\bridge.js "$out\assets"
+Copy-Item web\index.html, web\style.css, web\programs.js, web\sync.js, web\app.js, android\bridge.js "$out\assets"
+
+# The typeface travels inside a style sheet: a page made from text may not open font files
+$font = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'fonts\Inter.ttf')))
+[IO.File]::WriteAllText("$PWD\$out\assets\font.css", "@font-face { font-family: Inter; font-weight: 100 900; src: url(data:font/ttf;base64,$font); }")
 
 # Tools print notes to stderr; PowerShell 5.1 would treat that as an error, so only the exit code counts.
 function Run($exe, [string[]]$a) {

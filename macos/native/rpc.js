@@ -43,10 +43,9 @@ function rpc(cmd,a,b){
  case 'appsBrowse':{
  let p=$.NSOpenPanel.openPanel;p.title=a;p.allowedFileTypes=['app'];p.directoryURL=$.NSURL.fileURLWithPath('/Applications')
  return Number(p.runModal)===1?appInfo(unwrap(p.URL.path)):null}
- case 'appsTrack':stats.hidden=(stats.hidden||[]).filter(k=>k!==a.exe);stats.tracked=stats.tracked.filter(x=>x.exe!==a.exe);stats.tracked.push({exe:a.exe,name:a.name,path:a.path});dirty=true;flushStats();return report()
- case 'appsUntrack':stats.hidden=[...(stats.hidden||[]),a];stats.tracked=stats.tracked.filter(x=>x.exe!==a);dirty=true;flushStats();return report()
- case 'appsSources':receiveApps(a,b);return true
- case 'appsLocal':return {device:stats.device,list:report(true)}
+ case 'appsTrack':stats.tracked=stats.tracked.filter(x=>x.exe!==a.exe);stats.tracked.push({exe:a.exe,name:a.name,path:a.path,added:Date.now()});dirty=true;flushStats();return report()
+ case 'appsUntrack':stats.tracked=stats.tracked.filter(x=>x.exe!==a);dirty=true;flushStats();return report()
+ case 'appsLocal':return {device:stats.device}
  case 'appsStats':return report()
  case 'appsNow':return idleTime()<300&&streak.exe===front()?streak:{streak:0}
  case 'focus':block=a;return {writable:!!data.macFocus}

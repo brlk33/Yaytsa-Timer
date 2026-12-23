@@ -1085,32 +1085,6 @@ html.android .tab .ico, html.android .tab span { opacity: var(--lit, .45) !impor
   pointer-events: none; will-change: transform, width;
 }
 
-/* Launch splash (phone): the egg timer ticks round once, rings, and melts away */
-.splash {
-  position: fixed; inset: 0; z-index: 100;
-  align-items: center; justify-content: center;
-  background: var(--bg);
-  animation: spOut .34s cubic-bezier(.4, 0, .2, 1) 1.12s both;
-  pointer-events: none;
-}
-.splash svg { width: 132px; height: 132px; overflow: visible; animation: spIn .32s cubic-bezier(.2, .9, .3, 1.2) both, spLift .34s cubic-bezier(.4, 0, .2, 1) 1.12s both; }
-.sp-egg { transform-origin: 128px 222px; animation: spRing .34s ease-in-out .8s both; }
-.sp-cap { transform-origin: 128px 46px; animation: spPress .34s ease-in-out .8s both; }
-.sp-sector { fill: none; stroke: #D97757; stroke-width: 44; stroke-dasharray: 100; stroke-dashoffset: 100;
-  transform: rotate(-90deg); transform-origin: 128px 152px;
-  animation: spFill .62s cubic-bezier(.45, .05, .35, 1) .16s forwards; }
-.sp-hand { transform-origin: 128px 152px; animation: spHand .62s cubic-bezier(.45, .05, .35, 1) .16s both; }
-.sp-wave { fill: none; stroke: #D97757; stroke-width: 9; stroke-linecap: round; opacity: 0; animation: spWave .42s ease-out .82s both; }
-.sp-wave.r { animation-delay: .86s; }
-@keyframes spIn { from { transform: scale(.82); opacity: 0; } }
-@keyframes spFill { to { stroke-dashoffset: 0; } }
-@keyframes spHand { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes spRing { 20% { transform: rotate(-7deg); } 45% { transform: rotate(6deg); } 70% { transform: rotate(-3deg); } }
-@keyframes spPress { 30% { transform: translateY(6px); } }
-@keyframes spWave { 0% { opacity: 0; transform: scale(.8); } 35% { opacity: .9; } 100% { opacity: 0; transform: scale(1.15); } }
-@keyframes spOut { to { opacity: 0; visibility: hidden; } }
-@keyframes spLift { to { transform: scale(1.08); } }
-@media (prefers-reduced-motion: reduce) { .splash { display: none !important; } }
 
 /* ======================= 2.8: quiet, blocky, flat phone UI ======================= */
 html.android {
@@ -1497,16 +1471,6 @@ html.android .proj.current { box-shadow: none; }
 html.android .seg .full { display: none; }
 html.android .seg .short { display: inline; font-weight: 600; letter-spacing: .02em; }
 
-/* Launch animation in the new brand: the violet tile pops in, its dial fills like a running timer,
-   the egg rings, and it all melts away. The tile reads on light and dark backgrounds alike. */
-.splash svg { width: 120px; height: 120px; }
-.sp-tile { transform-origin: 512px 512px; animation: spRing .36s ease-in-out .82s both; }
-.sp-egg { transform-origin: 512px 828px; animation: none; }
-.sp-sector { fill: none; stroke: #fff; stroke-width: 114; stroke-dasharray: 100; stroke-dashoffset: 100;
-  transform: rotate(-90deg); transform-origin: 512px 566px;
-  animation: spFill .62s cubic-bezier(.45, .05, .35, 1) .16s forwards; }
-.sp-wave { stroke: #7d6bff; stroke-width: 34; }
-@keyframes spRing { 20% { transform: rotate(-6deg) scale(1.03); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-2deg); } }
 
 /* Theme switch: a circle of the new theme grows over the old one (see setThemeAnimated) */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -2492,6 +2456,21 @@ html.android .dial-unit { font-size: 13px; color: var(--text-3); }
   .ap-axis span.minor { display: none; }
 }
 
+/* ---------- "Ready to work?": a planned start waiting for an answer ---------- */
+.ready { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto 14px; padding: 12px 12px 12px 16px; text-align: left;
+  border-radius: var(--r-l); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--border); animation: rise .3s var(--ease); }
+.ready[hidden] { display: none; }
+.ready-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ready-text b { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+.ready-text span { font-size: 13px; line-height: 1.35; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ready button { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ready-go { background: var(--accent); color: #fff; }
+.ready-go:hover { filter: brightness(1.08); }
+.ready-no { background: transparent; color: var(--text-2); }
+.ready-no:hover { background: var(--hover); color: var(--text-strong); }
+html.android .ready button { height: 40px; }
+@media (max-width: 430px) { .ready { flex-wrap: wrap; } .ready-text { flex-basis: 100%; } .ready button { flex: 1; } }
+
 /* ---------- The workday: which date the work counts in, and the key that finishes it ---------- */
 .day-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: -12px 0 20px; font-size: 14px; line-height: 1.4; color: var(--text-2); }
 .day-end {
@@ -2743,3 +2722,557 @@ html:not(.android) .toast.show { opacity: 1; transform: translate(-50%, 0) scale
 html:not(.android) .toast button { color: #409cff; }
 /* the window keys stay on top: an open card never hides them */
 html:not(.android):not(.web) .win-btns { position: relative; z-index: 90; }
+
+/* ======================= 4.0: calm pages and a fried egg (computer) =======================
+   A plain page, big bold type, thin lines, no boxes. One colour of your choice (--pick), everything else is
+   worked out from it. The start key is a fried egg; everything that moves is a weight on a spring (MO in app.js).
+   The phone keeps its look. */
+html:not(.android) {
+  --font: -apple-system, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --font-display: -apple-system, "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --spring: cubic-bezier(.25, 1, .35, 1);
+  --bounce: linear(0, .08 5%, .5 17%, .86 30%, 1.02 43%, 1.035 52%, 1.01 70%, 1);
+  --accent: oklch(from var(--pick, #f2b13e) max(l, .57) c h); --lil: oklch(from var(--pick, #f2b13e) max(l, .8) min(c, .12) h);
+  --bg: #1c1c1e; --bg-2: #242427; --bg-3: var(--paper); --panel: var(--bg-2); --paper: #2a2a2d;
+  --text: #d8d8dd; --text-strong: #f3f3f5; --text-2: #a4a4ab; --text-3: #93939a; --clock: var(--text-strong);
+  --fill: #2a2a2d; --fill-2: #38383c; --track: #36363a; --sep: #2f2f32;
+  --sel: oklch(from var(--pick, #f2b13e) .325 min(c, .016) calc(h - 10)); --rest: #4c4c51; --break: #66b89f;
+  --shadow: 0 14px 44px rgba(0, 0, 0, .36), 0 0 0 1px rgba(255, 255, 255, .05);
+  --plate: #29292c;
+}
+html[data-theme="light"]:not(.android) {
+  --accent: oklch(from var(--pick, #f2b13e) min(l, .8) c h); --lil: oklch(from var(--pick, #f2b13e) min(l, .5) min(c, .105) h);
+  --bg: #fff; --bg-2: #f8f8f9; --bg-3: #fff; --panel: var(--bg-2); --paper: #fff;
+  --text: #48484b; --text-strong: #323234; --text-2: #6b6b70; --text-3: #737378; --clock: #434346;
+  --fill: #f4f4f5; --fill-2: #e9e9eb; --track: #e7e7ea; --sep: #ececee;
+  --sel: oklch(from var(--pick, #f2b13e) .955 min(c, .034) h); --rest: #dcdce0; --break: #4aa588;
+  --shadow: 0 12px 44px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .04);
+  --plate: #f0f0f2;
+}
+html.tinted:not(.android) { --bg: color-mix(in srgb, var(--accent) 8%, #17171a); --paper: color-mix(in srgb, var(--accent) 13%, #232327); --fill: color-mix(in srgb, var(--accent) 14%, #212124); --fill-2: color-mix(in srgb, var(--accent) 18%, #2c2c30); --track: color-mix(in srgb, var(--accent) 22%, #2e2e33); --sep: color-mix(in srgb, var(--accent) 15%, #26262a); }
+html.tinted[data-theme="light"]:not(.android) { --bg: color-mix(in srgb, var(--accent) 7%, #fff); --paper: #fff; --fill: color-mix(in srgb, var(--accent) 14%, #fff); --fill-2: color-mix(in srgb, var(--accent) 22%, #fff); --track: color-mix(in srgb, var(--accent) 20%, #fff); --sep: color-mix(in srgb, var(--accent) 18%, #fff); }
+/* the older names, all worked out from the ones above */
+html:not(.android), html[data-theme="light"]:not(.android) {
+  --hover: var(--fill); --active: var(--fill-2); --border: var(--sep); --border-strong: var(--fill-2);
+  --accent-hover: color-mix(in srgb, var(--accent) 90%, var(--text-strong)); --accent-soft: color-mix(in srgb, var(--accent) 32%, transparent);
+  --tag-blue-bg: var(--sel); --tag-blue-fg: var(--lil); --tag-green-bg: color-mix(in srgb, var(--break) 20%, var(--bg)); --tag-green-fg: var(--break);
+  --card: transparent; --card-2: var(--paper); --green: var(--accent); --bar: var(--accent);
+  --btn: var(--fill); --btn-h: var(--fill-2); --btn-sh: 0 0 #0000;
+  --go: var(--accent); --go-h: var(--accent-hover); --go-t: var(--on, #17150f); --go-b: var(--break); --go-bt: #0d1f19;
+  --dock: var(--track); --ico: var(--text-2); --ico-2: var(--text-strong); --field: var(--fill); --field-b: transparent;
+  --pc-grad: var(--accent); --pc-grad-break: var(--break);
+  --l0: var(--track); --l1: color-mix(in srgb, var(--accent) 28%, var(--bg)); --l2: color-mix(in srgb, var(--accent) 50%, var(--bg)); --l3: color-mix(in srgb, var(--accent) 74%, var(--bg)); --l4: var(--accent);
+}
+html:not(.android) body { font-size: 15.5px; line-height: 1.45; letter-spacing: -.006em; }
+html:not(.android) button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---- window: settings on the left, the window keys on the right ---- */
+html:not(.android) .titlebar { height: 48px; background: transparent; z-index: 6; }
+html:not(.android) .brand { display: none; }
+html:not(.android) .win-btns { margin-left: auto; }
+html:not(.android) .win-btn { width: 44px; }
+html:not(.android) main { margin-bottom: 76px; scrollbar-gutter: stable both-edges; }
+html:not(.android).web main { padding-top: 24px; }
+html:not(.android) main::-webkit-scrollbar { width: 10px; }
+html:not(.android) main::-webkit-scrollbar-thumb { border: 3px solid var(--bg); background: transparent; }
+html:not(.android) main:hover::-webkit-scrollbar-thumb { background: var(--fill-2); }
+
+/* ---- the bottom row ---- */
+.tab .ico-f { display: none; }
+html:not(.android) .tabs, html:not(.android).web .tabs {
+  position: fixed; inset: auto 0 0; top: auto; height: 76px; z-index: 30; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--sep); border-radius: 0; background: var(--bg); overflow: visible;
+  display: flex; justify-content: center; align-items: center; gap: 14px; box-shadow: none;
+}
+html:not(.android) .tabs .tab, html:not(.android) .tabs.icons .tab {
+  position: relative; z-index: 1; width: 60px; height: 52px; padding: 0; border-radius: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-2);
+  transition: color .3s var(--ease), background .35s var(--ease), transform 0.28s var(--spring);
+}
+html:not(.android) .tabs .tab:hover { color: var(--text-strong); }
+html:not(.android) .tabs .tab:active { transform: scale(.96); }
+html:not(.android) .tabs .tab.active { color: var(--text-strong); }
+html:not(.android) .tab::after { display: none; }
+html:not(.android) .tabs .tab span { display: none !important; }
+html:not(.android) .tabs .tab .ico { display: none !important; }
+html:not(.android) .tabs .tab .ico-f { display: block; width: 24px; height: 24px; overflow: visible; }
+html:not(.android) .tabs .tab[data-view="timer"] { width: 100px; color: var(--lil); background: var(--sel); transition: color .3s, background .3s .18s, transform 0.28s var(--spring); }
+html:not(.android) .tabs .tab[data-view="timer"] .ico { display: block !important; width: 24px; height: 24px; stroke-width: 2.3; overflow: visible; }
+html:not(.android) .tabs .tab[data-view="timer"] .ico-f { display: none; }
+html:not(.android) .tabs.tm .tab[data-view="timer"] { background: transparent; color: var(--lil); }
+.nt { display: none; }
+html:not(.android) .tabs:not(.tm) .nt:not(:empty) { display: block; font-size: 16px; font-weight: 700; }
+html:not(.android) .liquid { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: var(--fill); transition: fill .4s, opacity .3s; }
+html:not(.android) .tabs.tm .liquid { fill: var(--sel); }
+html:not(.android) .tab[data-view="projects"] { order: 1; }
+html:not(.android) .tab[data-view="stats"] { order: 2; }
+html:not(.android) .tab[data-view="timer"] { order: 3; }
+html:not(.android) .tab[data-view="plan"] { order: 4; }
+html:not(.android) .tab[data-view="focus"] { order: 5; }
+html:not(.android) .tab[data-view="settings"] { order: 6; }
+html:not(.android):not(.simple) .tabs .tab[data-view="settings"] { position: fixed; left: 14px; top: 6px; width: 40px; height: 38px; border-radius: 12px; }
+html:not(.android):not(.simple) .tabs .tab[data-view="settings"] .ico-f { width: 22px; height: 22px; }
+html:not(.android):not(.simple) .tabs .tab[data-view="settings"]:is(:hover, .active) { background: var(--fill); }
+html:not(.android) .tab[data-view="focus"].on:not(.active)::before { content: ""; position: absolute; right: 13px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+/* ---- pages ---- */
+html:not(.android) .view { max-width: 560px; padding: 16px 46px 40px; }
+html:not(.android) .view.active { animation: pageIn .14s var(--ease); }
+@keyframes pageIn { from { opacity: 0; } }
+html:not(.android) h1, html:not(.android) #view-stats h1, html:not(.android) #view-settings h1 { font-size: 29px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 24px; }
+html:not(.android) .view .head-i { margin-bottom: 22px !important; }
+html:not(.android) h2 { font-size: 17px; font-weight: 600; color: var(--text-strong); }
+html:not(.android) .info-i { width: 20px; height: 20px; font-size: 12px; border-width: 1px; opacity: .8; }
+.sleepy .w { fill: #fff; } .sleepy .y { fill: #f8bb4b; }
+.sleepy .f { fill: none; stroke: #7a4b00; stroke-width: 2.4; stroke-linecap: round; }
+.sleepy text { font: 700 15px var(--font); fill: var(--text-2); opacity: .7; } .sleepy text + text { font-size: 11px; opacity: .45; }
+html[data-theme="light"] .sleepy { filter: drop-shadow(0 0 1px rgba(90, 60, 10, .4)) drop-shadow(0 3px 5px rgba(70, 48, 10, .12)); }
+.bloom { position: fixed; z-index: 5; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent), transparent 68%); }
+
+/* ---- the timer ---- */
+html:not(.android) #view-timer { position: relative; max-width: none; min-height: 100%; padding: 0 20px 18px; align-items: center; justify-content: center; }
+html:not(.android) #view-timer.active { display: flex; flex-direction: column; }
+html:not(.android) #view-timer > * { flex: none; }
+html:not(.android) .tline { order: 1; position: relative; z-index: 8; margin: auto 0 0; }
+html:not(.android) .tline .label-wrap { position: static; width: auto; margin: 0; }
+html:not(.android) .lw-in { position: relative; display: flex; justify-content: center; }
+html:not(.android) .label-input {
+  field-sizing: content; width: auto; min-width: 120px; max-width: min(400px, calc(100vw - 40px)); height: 42px; padding: 0 38px 0 16px; border-radius: 13px;
+  font-size: 20px; font-weight: 600; text-align: center; text-overflow: ellipsis; color: var(--text-strong); background: transparent; box-shadow: none;
+}
+html:not(.android) .label-input:is(:hover, :focus) { background: var(--fill); box-shadow: none; }
+html:not(.android) .label-input::placeholder { color: var(--text-2); font-weight: 600; }
+html:not(.android) .label-chev { position: absolute; right: 4px; top: 50%; width: 32px; height: 32px; margin-top: -16px; opacity: 1; color: var(--text-2); background: none; }
+html:not(.android) .label-chev svg { width: 17px; height: 17px; stroke-width: 3; }
+html:not(.android) .suggest { top: calc(100% + 8px); bottom: auto; left: 50%; right: auto; width: min(340px, calc(100vw - 32px)); margin-left: max(-170px, calc(16px - 50vw)); max-height: 330px; border: 0; border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); transform-origin: 50% 0; animation: sheetPop 0.33s var(--spring); }
+@keyframes sheetPop { from { opacity: 0; transform: translateY(-6px) scale(.98); } 45% { opacity: 1; } }
+html:not(.android) :is(.sug, .sug-create) { min-height: 44px; font-size: 15.5px; border-radius: 13px; }
+html:not(.android) .sug-meta { font-size: 14px; color: var(--text-2); }
+html:not(.android) .sug.cur { background: var(--sel); } html:not(.android) .sug.cur .sug-dot { background: var(--accent); }
+html:not(.android) .sug-plus-ico { border-radius: 50%; }
+html:not(.android) .label-meta { order: 6; min-height: 0; margin: 10px 0 0; font-size: 14px; } html:not(.android) .label-meta:empty { display: none; }
+html:not(.android) #view-timer .face { order: 2; display: block; width: auto; height: auto; margin: 12px 0 0; padding: 0; }
+html:not(.android) #view-timer .face :is(.ring, .bar, .phase-row) { display: none; }
+html:not(.android) #view-timer .time, html:not(.android) #view-timer .face.running .time {
+  display: flex; justify-content: center; font-size: 112px; font-weight: 700; letter-spacing: 0; line-height: 1; margin: 0; font-variant-numeric: normal; color: var(--clock);
+  background: none; -webkit-text-fill-color: currentColor; animation: none; text-shadow: none; transition: opacity .35s var(--ease);
+}
+html:not(.android) #view-timer .time::before, html:not(.android) #view-timer .time::after { display: none !important; }
+html:not(.android) #view-timer .time.long { font-size: 88px; }
+html:not(.android) #view-timer .time.paused { color: var(--clock); opacity: .55; }
+.time span { width: var(--dw, .62em); text-align: center; } .time .c { width: var(--cw, .3em); transform: translateY(var(--cy, -.04em)); }
+.under { order: 3; display: grid; place-items: center; width: 330px; max-width: 100%; height: 60px; margin-top: 24px; } .under > * { grid-area: 1/1; }
+html.android .under { display: none; }
+.prog { width: 100%; opacity: 0; transform: scaleX(.92); transition: opacity .25s, transform 0.39s var(--spring); }
+#view-timer:not(.idle) .prog { opacity: 1; transform: none; }
+.pbar { height: 12px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.pbar svg { display: block; width: 100%; height: 100%; fill: var(--accent); transition: fill .5s; } .prog.break svg { fill: var(--break); }
+.plab { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 15.5px; font-weight: 600; color: var(--text-strong); white-space: nowrap; } .plab span:last-child { color: var(--text-2); font-weight: 500; } .plab span:first-child { overflow: hidden; text-overflow: ellipsis; }
+html:not(.android) #view-timer .tchips { display: flex; margin: 0; transition: opacity .25s, transform 0.39s var(--spring); }
+html:not(.android) #view-timer:not(.idle) .tchips { opacity: 0; transform: scale(.96); pointer-events: none; visibility: hidden; transition: opacity .2s, transform .3s, visibility 0s .2s; }
+html:not(.android) :is(.tchip, .tchip.open) { height: 42px; min-height: 0; padding: 0 18px; border-radius: 13px; font-size: 16.5px; font-weight: 500; background: transparent; color: var(--text-2); box-shadow: none; white-space: nowrap; }
+html:not(.android) .tchip:is(:hover, .open) { background: var(--fill); color: var(--text-strong); }
+html:not(.android) .tchip.set::before { display: none; }
+html:not(.android) #view-timer .controls { order: 4; margin: 40px 0 0; gap: 34px; height: 108px; }
+html:not(.android) .c-side { width: 60px; height: 60px; flex: none; }
+html:not(.android) .c-side .icon-btn { width: 60px; height: 60px; background: var(--fill); color: var(--text-strong); box-shadow: none; transition: transform 0.33s var(--spring), opacity .25s, background .2s; }
+html:not(.android) .c-side .icon-btn:hover { background: var(--fill-2); } html:not(.android) .c-side .icon-btn:active { transform: scale(.95); }
+html:not(.android) .c-side .icon-btn svg { width: 25px; height: 25px; }
+html:not(.android) .c-side .icon-btn[hidden] { display: grid !important; opacity: 0; transform: scale(.85); pointer-events: none; }
+html:not(.android) #view-timer #btnStart, html:not(.android) #view-timer #btnStart:is(:hover, :active, .secondary) { position: relative; width: 108px; min-width: 0; height: 108px; padding: 0; border-radius: 50%; background: none; box-shadow: none; transform: none; filter: none; animation: none; overflow: visible; }
+html:not(.android) #btnStart::after { content: ""; display: block; position: absolute; z-index: -1; inset: 4px; border-radius: 50%; box-shadow: 0 2px 7px rgba(0, 0, 0, .1); } html:not(.android) #btnStart::before { content: ""; display: block; position: absolute; inset: -14px; border-radius: 50%; background: var(--plate); }
+html:not(.android) #btnStart svg { position: absolute; inset: -9px; width: 126px; height: 126px; overflow: visible; }
+html[data-theme="light"]:not(.android) #egWhite stop { stop-color: #fff; }
+html:not(.android) .simple-day { order: 5; width: auto; max-width: 100%; margin: auto 0 0; padding-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+html:not(.android) .simple-day .sd-bar { display: none; }
+html:not(.android) .simple-day .sd-top { order: 2; display: block; margin: 0; }
+html:not(.android) .simple-day .sd-done { font-size: 15px; font-weight: 500; color: var(--text-2); }
+html:not(.android) .simple-day .day-end { display: none; }
+html:not(.android) .ready { order: 0; z-index: 9; flex-wrap: wrap; max-width: 360px; margin: 0 auto; padding: 18px; border-radius: 24px; background: var(--paper); box-shadow: var(--shadow); animation: sheetPop 0.39s var(--spring); }
+html:not(.android) .ready-text { flex-basis: 100%; text-align: center; } html:not(.android) .ready-text b { font-size: 18px; } html:not(.android) .ready-text span { font-size: 14.5px; }
+html:not(.android) .ready button { flex: 1; height: 44px; border-radius: 99px; font-size: 15.5px; font-weight: 600; }
+html:not(.android) .ready-go { background: var(--accent); color: var(--on); } html:not(.android) .ready-no { background: var(--fill-2); color: var(--text-strong); }
+html:not(.android) .chip-pop { width: min(320px, calc(100vw - 32px)); padding: 12px 20px; border: 0; border-radius: 22px; background: var(--paper); box-shadow: var(--shadow); animation: sheetPop 0.33s var(--spring); transform-origin: 50% 0; }
+.cp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; font-size: 16px; font-weight: 500; color: var(--text-strong); } .cp-row[hidden] { display: none; }
+/* small windows: things get smaller first, then leave one by one */
+html:not(.android) #view-timer.fit-meta .label-meta { display: none; }
+html:not(.android) #view-timer.fit-t-md .face .time { font-size: 92px; } html:not(.android) #view-timer.fit-t-md .controls { margin-top: 18px; } html:not(.android) #view-timer.fit-t-md .under { margin-top: 16px; }
+html:not(.android) #view-timer.fit-brk .simple-day { display: none; }
+html:not(.android) #view-timer.fit-label .tline { display: none; }
+html:not(.android) #view-timer.fit-t-sm .face .time { font-size: 72px; } html:not(.android) #view-timer.fit-t-sm { padding-bottom: 8px; } html:not(.android) #view-timer.fit-t-sm .controls { margin-top: 14px; } html:not(.android) #view-timer.fit-t-sm :is(.controls, .under) { zoom: .78; }
+html:not(.android) #view-timer.fit-phase .under { display: none; }
+@media (max-width: 420px) { html:not(.android) #view-timer:not(.fit-t-sm) .face .time { font-size: 92px; } html:not(.android) .tabs { gap: 4px; } html:not(.android) .tabs .tab { width: 52px; } html:not(.android) .view { padding-left: 24px; padding-right: 24px; } }
+@media (min-height: 860px) and (min-width: 600px) { html:not(.android) #view-timer > :is(.face, .under, .controls) { zoom: 1.2; } }
+
+/* ---- keys, switches, fields ---- */
+html:not(.android) .ghost:not(.on):not(.keep) { font-size: 15px; font-weight: 600; padding: 8px 17px; border-radius: 99px; background: var(--fill); color: var(--text-strong); box-shadow: none; }
+html:not(.android) .ghost:not(.on):not(.keep):hover { background: var(--fill-2); }
+html:not(.android) .ghost.wide:not(.on) { border: 0; border-radius: 99px; padding: 11px 16px; margin-top: 14px; }
+html:not(.android) :is(.danger-btn.safe, .modal-btns .danger-btn.safe, .modal-btns .ghost.keep, .hc-go, .tp-ok.tp-go, #tsOk.tp-go, .banner-go, .sug-new-ok, .fz-save) { background: var(--accent); color: var(--on); border-radius: 99px; font-weight: 600; box-shadow: none; }
+html:not(.android) .modal-btns { gap: 10px; margin-top: 24px; } html:not(.android) .modal-btns :is(.ghost, .danger-btn) { border-radius: 99px; padding: 10px 20px; font-size: 15.5px; font-weight: 600; }
+html:not(.android) :is(.text-input, .fz-findbox, .search) { min-height: 46px; border: 0; border-radius: 15px; padding: 0 17px; font-size: 16px; background: var(--fill); color: var(--text-strong); box-shadow: none; transition: box-shadow .25s; }
+html:not(.android) :is(.text-input, .fz-findbox input, .search input)::placeholder { color: var(--text-2); }
+html:not(.android) :is(.text-input:focus, .fz-findbox:focus-within, .search:focus-within) { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+/* a switch: plain and soft */
+html:not(.android) .toggle { width: 52px; height: 31px; border-radius: 99px; background: var(--track); box-shadow: none; transition: background .3s; }
+html:not(.android) .toggle::after { top: 3px; left: 3px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); transition: transform 0.28s var(--spring), width .25s var(--ease); }
+html:not(.android) .toggle:active::after { width: 31px; }
+html:not(.android) .toggle.on { background: var(--accent); }
+html:not(.android) .toggle.on::after { transform: translateX(21px); } html:not(.android) .toggle.on:active::after { transform: translateX(15px); }
+html:not(.android) .seg { padding: 4px; border-radius: 14px; background: var(--track); } html:not(.android) .seg button { min-height: 32px; padding: 0 14px; border-radius: 11px; font-size: 14.5px; font-weight: 600; color: var(--text-2); }
+html:not(.android) .seg button.on { background: var(--paper); color: var(--text-strong); box-shadow: 0 1px 4px rgba(0, 0, 0, .16); } html[data-theme="dark"]:not(.android) .seg button.on { background: #55555b; }
+html:not(.android) .seg.small button { min-height: 28px; padding: 0 11px; font-size: 13.5px; } html:not(.android) .seg.icons svg { width: 17px; height: 17px; }
+html:not(.android) .stepper { gap: 0; } html:not(.android) .stepper button { width: 36px; height: 36px; border-radius: 50%; background: var(--fill); color: var(--text-strong); font-size: 20px; transition: transform 0.33s var(--bounce), background .2s; }
+html:not(.android) .stepper button:active:not(:disabled) { transform: scale(.93); transition-duration: .08s; }
+html:not(.android) .stepper .val { min-width: 82px; font-size: 16px; font-weight: 600; color: var(--text-strong); font-variant-numeric: normal; }
+html:not(.android) .stepper .inf { margin-left: 8px; } html:not(.android) .stepper .inf.on { background: var(--accent); color: var(--on); }
+
+/* ---- settings ---- */
+html:not(.android) .group-title { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--text-2); margin: 38px 0 4px; padding: 0 0 10px; border-bottom: 1px solid var(--sep); }
+html:not(.android) h1 + .group-title { margin-top: 0; }
+html:not(.android) .set, html:not(.android) :is(.group-title, :not(.set)) + .set { min-height: 62px; padding: 9px 0; gap: 18px; flex-wrap: nowrap; border-radius: 0; background: none; }
+html:not(.android) .set + .set::before { display: none; }
+html:not(.android) .set-name { font-size: 16.5px; font-weight: 500; } html:not(.android) .set-desc { font-size: 14px; line-height: 1.4; margin-top: 2px; color: var(--text-2); }
+html:not(.android) .set-ico { display: none !important; } html:not(.android) .set-sub { padding-left: 20px; }
+html:not(.android) .set:has(.btn-row) { flex-wrap: wrap; } html:not(.android) .set:has(.btn-row) .btn-row { justify-content: flex-start; }
+html:not(.android) #syncBox:not(:empty) { background: none; border-radius: 0; } html:not(.android) #syncBox :is(.sync-form, .sync-msg, .sync-actions) { padding-left: 0; padding-right: 0; }
+html:not(.android) #offerPrograms { margin: 4px 0 0; padding: 10px 0; background: none; } html:not(.android) #offerPrograms summary { font-size: 15px; color: var(--text-2); }
+.swatches { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 11px; padding: 5px; }
+.swatches :is(button, label) { position: relative; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--s); cursor: pointer; transition: transform 0.39s var(--bounce), box-shadow .25s; }
+.swatches :is(button, label):hover { transform: scale(1.06); } .swatches .on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--text-strong); }
+.swatches label { background: conic-gradient(#ff5f57, #ffbd2e, #3fcf6e, #38a5ee, #8b6cf0, #f0506e, #ff5f57); } .swatches input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+/* ---- projects ---- */
+html:not(.android) .add-row { margin-bottom: 18px; } html:not(.android) .add-row .add-btn:not(.on):not(.keep) { width: 46px; height: 46px; flex: none; padding: 0; border-radius: 50%; background: var(--sel); color: var(--lil); display: grid; place-items: center; transition: transform 0.39s var(--bounce); }
+html:not(.android) .add-row .add-btn:hover { background: color-mix(in srgb, var(--accent) 10%, var(--sel)); }
+html:not(.android) .proj, html:not(.android) .proj.current { position: relative; margin: 0 -18px; padding: 0 18px; border: 0; border-radius: 18px; background: transparent; box-shadow: none; cursor: pointer; transition: background .2s, box-shadow .4s, margin 0.39s var(--spring); }
+html:not(.android) .proj:not(.open):hover { background: var(--fill); box-shadow: none; }
+html:not(.android) .proj.open, html:not(.android) .proj.open:hover { margin: 12px -22px; padding: 0 22px; background: var(--paper); box-shadow: var(--shadow); }
+html:not(.android) .proj-top { min-height: 60px; gap: 15px; }
+html:not(.android) .proj-name { display: block; font-size: 17px; font-weight: 600; color: var(--text-strong); } html:not(.android) .proj-name small { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 400; color: var(--text-2); }
+html:not(.android) .proj-name small.soon { color: var(--warn); } html:not(.android) .proj-name small.over { color: var(--danger); }
+html:not(.android) .proj.current .pn::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 9px; border-radius: 50%; background: var(--accent); vertical-align: 2px; }
+html:not(.android) .proj-total { font-size: 16px; font-weight: 500; color: var(--text-2); }
+html:not(.android) .pcheck { width: 26px; height: 26px; border-width: 2px; border-color: var(--fill-2); transition: transform 0.39s var(--bounce), border-color .2s; } html:not(.android) .pcheck:hover { border-color: var(--accent); color: var(--accent); }
+html:not(.android) .proj.checking .pcheck { background: var(--accent); color: var(--on); }
+.popen { width: 28px; height: 28px; margin: 0 -6px 0 -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-3); display: grid; place-items: center; } .popen svg { width: 17px; height: 17px; transition: transform 0.44s var(--bounce); } .open .popen svg { transform: rotate(180deg); }
+.pmore { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s var(--spring); } .open .pmore { grid-template-rows: 1fr; }
+.pmore > div { overflow: hidden; visibility: hidden; transition: visibility .3s; } .open .pmore > div { visibility: visible; }
+.pnums { display: flex; gap: 34px; padding: 4px 0 18px 41px; } .pnum b { display: block; font-size: 19px; font-weight: 700; color: var(--text-strong); } .pnum i { font-style: normal; font-size: 13.5px; color: var(--text-2); }
+.pacts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 20px 41px; }
+.pbtn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border: 0; border-radius: 99px; background: var(--fill-2); color: var(--text-strong); font-size: 14.5px; font-weight: 600; transition: transform 0.33s var(--bounce), filter .2s; } .pbtn:hover { filter: brightness(1.08); } .pbtn:active { transform: scale(.96); transition-duration: .08s; } .pbtn svg { width: 17px; height: 17px; } .pbtn.main { background: var(--sel); color: var(--lil); }
+html[data-theme="light"] .pbtn:hover { filter: brightness(.96); }
+html:not(.android) .empty-state { padding: 34px 10px; font-size: 16px; color: var(--text-2); }
+
+/* ---- stats: today first ---- */
+html:not(.android) #view-stats.active { display: flex; flex-direction: column; } html:not(.android) #view-stats > * { flex: none; }
+html:not(.android) #view-stats > h1 { order: 0; margin-bottom: 8px; } html:not(.android) .day-line { order: 1; margin: 0 0 20px; font-size: 15px; }
+html:not(.android) #view-stats > .cards { order: 2; } html:not(.android) #view-stats > .goal { order: 3; } html:not(.android) #view-stats > .chart-head { order: 4; }
+html:not(.android) #view-stats > :is(.chart, .heat, .pv) { order: 5; } html:not(.android) #view-stats > :is(.hist-head) { order: 6; } html:not(.android) #view-stats > #history { order: 7; } html:not(.android) #view-stats > #btnHistAll { order: 8; } html:not(.android) .stat-apps { order: 9; }
+html:not(.android) .cards { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 38px; margin: 0; }
+html:not(.android) .cards .card, html:not(.android) .cards .card:hover { display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+html:not(.android) .cards .card:first-child { grid-column: 1 / -1; margin-bottom: 12px; }
+html:not(.android) .card-label { margin: 0; font-size: 14.5px; color: var(--text-2); } html:not(.android) .card-val { font-size: 20px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; }
+html:not(.android) .card:first-child .card-val { font-size: 25px; font-weight: 600; line-height: 1.12; letter-spacing: -.01em; color: var(--text-2); } html:not(.android) .card:first-child .card-val b { font-size: 60px; font-weight: 800; letter-spacing: -.025em; margin-right: 3px; color: var(--text-strong); font-variant-numeric: normal; } html:not(.android) .card:first-child .card-label { font-size: 16px; }
+html:not(.android) #view-stats .goal { margin: 28px 0 0; } html:not(.android) .goal-head { font-size: 15.5px; font-weight: 600; margin-bottom: 9px; } html:not(.android) .goal-head .muted { font-weight: 500; }
+html:not(.android) .goal .bar { height: 8px; border-radius: 99px; } html:not(.android) .goal .bar-fill { background: var(--accent); border-radius: 99px; transition: width 0.55s var(--spring); }
+html:not(.android) :is(.chart-head, .hist-head) { margin: 42px 0 18px; gap: 12px; } html:not(.android) .hist-head :is(#btnImport, #btnExport) { display: none; }
+html:not(.android) .hist-head .ghost { box-shadow: none; } html:not(.android) .day-end { height: 36px; padding: 0 15px; border-radius: 99px; font-size: 14.5px; font-weight: 600; background: var(--fill); box-shadow: none; flex: none; }
+html:not(.android) .chart { height: 190px; gap: 12px; } html:not(.android) .chart .b { border-radius: 10px; } html:not(.android) .chart .lbl { font-size: 14px; }
+html:not(.android) .chart .b:not(.zero) { background: var(--rest); opacity: 1; transition: background .2s, transform 0.39s var(--bounce); transform-origin: 50% 100%; }
+html:not(.android) .chart .col.today .b:not(.zero), html:not(.android) .chart .col:hover .b:not(.zero) { background: var(--accent); } html:not(.android) .chart .col:hover .b:not(.zero) { transform: none; }
+html:not(.android) .anim .chart .b:not(.zero) { animation: barUp 0.5s var(--spring) both; } @keyframes barUp { from { transform: scaleY(0); } }
+.anim .chart .col:nth-child(2) .b { animation-delay: .05s !important; } .anim .chart .col:nth-child(3) .b { animation-delay: .1s !important; } .anim .chart .col:nth-child(4) .b { animation-delay: .15s !important; } .anim .chart .col:nth-child(5) .b { animation-delay: .2s !important; } .anim .chart .col:nth-child(6) .b { animation-delay: .25s !important; } .anim .chart .col:nth-child(n+7) .b { animation-delay: .3s !important; }
+html:not(.android) .anim :is(.proj, .app) { animation: none; } html:not(.android) .chart .goal-line { border-top-color: var(--fill-2); }
+html:not(.android) .hs { min-height: 58px; margin: 0 -14px; padding: 8px 14px; border-radius: 15px; background: none; } html:not(.android) .hs:hover { background: var(--fill); }
+html:not(.android) .hs:not(.series) .hs-ico { display: none; } html:not(.android) .hs.series .hs-ico { width: 32px; height: 32px; background: var(--sel); color: var(--lil); }
+html:not(.android) .hs-title { font-size: 16.5px; font-weight: 600; } html:not(.android) .hs-sub { font-size: 14px; color: var(--text-2); } html:not(.android) .hs-dur { font-size: 16px; font-weight: 500; color: var(--text-2); } html:not(.android) .hs:not(:hover):not(:focus-within) .hs-del { display: none; }
+html:not(.android) .app { grid-template-columns: 38px 1fr auto; gap: 14px; margin: 0 -14px; padding: 11px 14px; border: 0; border-radius: 15px; background: none; box-shadow: none; } html:not(.android) .app:hover { background: var(--fill); box-shadow: none; }
+html:not(.android) .app .app-ico { width: 38px; height: 38px; border-radius: 11px; } html:not(.android) :is(.app-name, .app-total) { font-size: 16px; } html:not(.android) .app-name .dot { width: 8px; height: 8px; background: var(--accent); box-shadow: none; }
+html:not(.android) #btnAddApp { border: 0; box-shadow: none !important; }
+
+/* ---- plan ---- */
+html:not(.android) #view-plan .plan-box { gap: 0; }
+html:not(.android) .plan-next { margin: 4px 0 0; font-size: 16px; }
+.pl-cap { font-size: 15.5px; font-weight: 500; color: var(--text-2); } .pl-big { margin: 2px 0 4px -3px; font-size: 60px; line-height: 1.12; font-weight: 700; letter-spacing: -.04em; color: var(--text-strong); } .pl-sub { font-size: 16.5px; font-weight: 500; color: var(--text-2); }
+.pl-rest { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 0 6px; } .pl-rest b { margin-top: 20px; font-size: 21px; color: var(--text-strong); } .pl-rest span { margin-top: 5px; color: var(--text-2); } .sleepy { width: 112px; overflow: visible; }
+.pl-week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 36px -8px 32px; }
+.pl-day { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--text-2); } .pl-day i { font-style: normal; font-size: 13.5px; font-weight: 500; }
+.pl-day b { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; font-size: 17px; font-weight: 600; transition: transform 0.44s var(--bounce), background .25s; } .pl-day.has b { color: var(--text-strong); } .pl-day.today b { background: var(--accent); color: var(--on); }
+.pl-day:not(.today):hover b { background: var(--fill); } .pl-day:active b { transform: scale(.95); transition-duration: .08s; } .pl-day span { display: flex; gap: 4px; height: 5px; } .pl-day u { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+html:not(.android) .plan { position: relative; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 3px 18px; min-height: 104px; margin: 0 -18px; padding: 18px; border: 0; border-radius: 20px; background: none; box-shadow: none; cursor: pointer; transition: background .2s; }
+html:not(.android) .plan + .plan::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: var(--sep); } html:not(.android) .plan:hover { background: var(--fill); box-shadow: none; } html:not(.android) :is(.plan:hover, .plan:hover + .plan)::before { opacity: 0; }
+html:not(.android) .pl-main { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: 9px; } .pl-time { font-size: 27px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; color: var(--text-strong); } .pl-till { white-space: nowrap; font-size: 17px; font-weight: 500; color: var(--text-2); }
+html:not(.android) .pl-info { grid-column: 1; grid-row: 2; font-size: 15.5px; color: var(--text-2); } .pl-info span + span::before { content: "·"; margin: 0 7px; }
+html:not(.android) .plan-act { grid-area: 1 / 1 / -1 / -1; position: absolute; left: auto; right: 84px; top: 50%; margin: -18px 0 0; } html:not(.android) .plan-act .plan-skip { font-size: 13px; padding: 0 11px; text-decoration: none; box-shadow: 0 0 0 8px var(--fill); } html:not(.android) .plan:focus-within:not(:hover) .plan-act .plan-skip { box-shadow: 0 0 0 8px var(--bg); } html:not(.android) .plan > .toggle { grid-column: 3; grid-row: 1 / 3; position: relative; inset: auto; margin: 0; }
+html:not(.android) .plan-skip { height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--fill-2); color: var(--text-strong); font-size: 14px; font-weight: 600; opacity: 0; transform: translateX(10px); transition: opacity .2s, transform 0.39s var(--bounce); } html:not(.android) :is(.plan:hover, .plan:focus-within) .plan-skip, html:not(.android) .plan-skip.keep { opacity: 1; transform: none; }
+html:not(.android) .plan.off :is(.pl-main, .pl-info) { opacity: .45; } html:not(.android) .plan.off { opacity: 1; }
+html:not(.android) #view-plan .plan-add { align-self: center; width: auto; min-height: 46px; margin-top: 28px; padding: 0 26px; font-size: 16px; font-weight: 600; border-radius: 99px; background: var(--sel); color: var(--lil); box-shadow: none; transition: transform 0.39s var(--bounce); } html:not(.android) #view-plan .plan-add:hover { background: color-mix(in srgb, var(--accent) 10%, var(--sel)); } html:not(.android) #view-plan .plan-add:active { transform: scale(.97); transition-duration: .08s; }
+
+/* ---- focus ---- */
+html:not(.android) #view-focus { --fz: var(--accent); --fz-soft: var(--sel); --fz-line: transparent; }
+html:not(.android) #view-focus .fz-hero { margin: 0; padding: 0; column-gap: 18px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html:not(.android) .fz-badge { width: 60px; height: 60px; background: var(--fill); color: var(--text-2); transition: background .4s, color .4s, transform 0.5s var(--bounce); } html:not(.android) .fz-hero.on .fz-badge { background: var(--sel); color: var(--lil); } html:not(.android) .fz-badge svg { width: 32px; height: 32px; }
+html:not(.android) .fz-title { font-size: 21px; font-weight: 700; } html:not(.android) .fz-sub { font-size: 15px; margin-top: 2px; color: var(--text-2); }
+html:not(.android) .fz-acts { margin-top: 20px; gap: 10px; } html:not(.android) .fz-qL { flex-basis: 100%; margin: 10px 0 0; font-size: 15px; color: var(--text-2); }
+html:not(.android) :is(.fz-power, .fz-q, .fz-lift) { height: 42px; padding: 0 18px; border-radius: 99px; font-size: 15.5px; font-weight: 600; background: var(--fill); color: var(--text-strong); box-shadow: none; transition: transform 0.39s var(--bounce), background .2s; } html:not(.android) :is(.fz-power, .fz-q, .fz-lift):active { transform: scale(.98); }
+html:not(.android) .fz-power { margin: 0; flex: 1 1 100%; height: 50px; } html:not(.android) .fz-power.go { background: var(--sel); color: var(--lil); } html:not(.android) .fz-lift.ready { background: var(--danger); color: #fff; }
+html:not(.android) .fz-sites { gap: 10px; margin-top: 12px; } html:not(.android) .fz-chip { height: 44px; gap: 10px; padding: 0 17px 0 8px; font-size: 15.5px; font-weight: 500; border: 0; background: transparent; outline: 1px solid var(--sep); outline-offset: -1px; color: var(--text-2); box-shadow: none; transition: transform 0.39s var(--bounce), background .25s, color .25s; } html:not(.android) .fz-chip:active { transform: scale(.97); transition-duration: .08s; }
+html:not(.android) .fz-chip.on { background: var(--fill-2); color: var(--text-strong); font-weight: 600; } html:not(.android) .fz-chip:not(.on) .fz-ico { filter: grayscale(1); opacity: .65; } html:not(.android) .fz-ico { width: 28px; height: 28px; box-shadow: none; transition: filter .3s, opacity .3s; } html:not(.android) .fz-ico svg { width: 23px; height: 23px; }
+html:not(.android) .fz-chip.extra { padding-right: 7px; } html:not(.android) .fz-find { margin-top: 16px; } html:not(.android) .fz-findbox svg { width: 18px; height: 18px; } html:not(.android) .fz-findbox input { font-size: 16px; } html:not(.android) .fz-sug { border: 0; border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); } html:not(.android) .fz-sug-i { min-height: 44px; border-radius: 13px; font-size: 15.5px; }
+html:not(.android) :is(.fz-opt, .fz-win, .fz-addwin) { min-height: 62px; margin: 0 -14px; padding: 9px 14px; border: 0; border-radius: 17px; background: none; box-shadow: none; } html:not(.android) .fz-opt:hover { background: var(--fill); } html:not(.android) .fz-opt.on { background: var(--sel); }
+html:not(.android) .fz-oi { width: 38px; height: 38px; border-radius: 50%; } html:not(.android) .fz-oi svg { width: 20px; height: 20px; } html:not(.android) .fz-ot b { font-size: 16.5px; font-weight: 600; } html:not(.android) .fz-ot small { font-size: 14px; color: var(--text-2); } html:not(.android) .fz-addwin { font-size: 15.5px; }
+html:not(.android) :is(.fz-day, .fz-times input) { border-radius: 99px; }
+
+/* ---- cards, menus, messages ---- */
+html:not(.android) .modal { background: rgba(0, 0, 0, .46); -webkit-backdrop-filter: none; backdrop-filter: none; } html[data-theme="light"]:not(.android) .modal { background: rgba(30, 30, 35, .24); }
+html:not(.android) .modal-card { border: 0; border-radius: 28px; padding: 28px; background: var(--paper); box-shadow: var(--shadow); animation: cardIn 0.44s var(--spring); } @keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(.98); } 45% { opacity: 1; } }
+html:not(.android) .modal-card h3 { font-size: 21px; font-weight: 700; } html:not(.android) .popover { border: 0; border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+html:not(.android) .pe-card { max-width: 440px; } html:not(.android) .pe-card > * + * { margin-top: 0; } html:not(.android) .pe-hero { gap: 18px; } html:not(.android) :is(.pe-time, .pe-end) { font-size: 38px; font-weight: 700; letter-spacing: -.03em; border-radius: 16px; }
+html:not(.android) .at-row { min-height: 42px; margin: 0; gap: 12px; } html:not(.android) .at-l { min-width: 0; font-size: 16px; font-weight: 500; color: var(--text-strong); } html:not(.android) .at-step .val { min-width: 94px; } html:not(.android) .at-step button { width: 36px; height: 36px; }
+html:not(.android) #peDays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; } html:not(.android) .pe-day { min-width: 0; height: 42px; padding: 0; border-radius: 99px; font-size: 14.5px; font-weight: 600; transition: transform 0.39s var(--bounce), background .2s; } html:not(.android) .pe-day:active { transform: scale(.95); }
+html:not(.android) :is(.at-chip, .at-quick button) { min-height: 38px; border-radius: 99px; font-size: 14.5px; } html:not(.android) :is(.when-chip, .when-chip.set) { min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--fill); color: var(--text-strong); box-shadow: none; font-size: 15px; font-weight: 600; }
+html:not(.android) :is(.when-chip.set, .at-chip.on, .at-quick button.on, .pe-day.on, .sc-ico) { background: var(--sel); color: var(--lil); } html:not(.android) .plan-line { background: var(--fill-2); } html:not(.android) .plan-line::before, html:not(.android) .plan-line::after { background: var(--accent); }
+html:not(.android) .row { min-height: 44px; font-size: 15.5px; } html:not(.android) :is(.ad-bar i, .adc-bar .a, .lc-strip i.w) { background: var(--accent); } html:not(.android) .ad-main b { font-size: 38px; font-weight: 700; background: none; -webkit-text-fill-color: currentColor; color: var(--text-strong); } html:not(.android) .ad-card { --activity-on: var(--accent); --pv-surface: var(--paper); }
+html:not(.android) .toast { bottom: 96px; max-width: calc(100vw - 32px); font-size: 15.5px; } html:not(.android) .update { bottom: 96px; } html:not(.android) .lc-dot { background: var(--accent); }
+html:not(.android) .simple-day .plus-chip { top: -14px; background: var(--accent); color: var(--on); }
+/* on a floating card the soft keys are one step brighter, so they stand out from the paper */
+html:not(.android) :is(.modal-card, .popover, .suggest, .fz-sug, .ready) { --fill: #38383c; --fill-2: #46464b; --sel: oklch(from var(--pick, #f2b13e) .375 min(c, .018) calc(h - 10)); --hover: var(--fill); --active: var(--fill-2); --btn: var(--fill); --btn-h: var(--fill-2); --field: var(--fill); --track: #3f3f44; }
+html[data-theme="light"]:not(.android) :is(.modal-card, .popover, .suggest, .fz-sug, .ready) { --fill: #f3f3f5; --fill-2: #e7e7ea; --track: #e7e7ea; --sel: oklch(from var(--pick, #f2b13e) .955 min(c, .034) h); }
+.pbtn.ic { width: 38px; padding: 0; justify-content: center; } .pbtn.ic span { display: none; }
+/* a full, round moon */
+html:not(.android) :is(.day-end svg, .seg [data-val="dark"] svg) path { d: path("M19.2 14.4A7.9 7.9 0 1 1 9.6 4.8A6.6 6.6 0 0 0 19.2 14.4Z"); fill: currentColor; stroke-width: 3; }
+html:not(.android) .day-end svg { width: 17px; height: 17px; }
+/* pointing at a plan shows "skip"; the line under it makes room */
+html:not(.android) .pl-info { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(.android) .plan:has(.plan-skip):is(:hover, :focus-within) .pl-info { max-width: calc(100% - 156px); }
+html:not(.android), html[data-theme="light"]:not(.android) { --pc-none: var(--accent); }
+/* the day as one soft line */
+html:not(.android) .daywave { order: 6; margin: 48px 0 8px; } .daywave[hidden], html.android .daywave { display: none; }
+.dw-head { display: flex; align-items: center; gap: 6px; } .dw-text { flex: 1; min-width: 0; }
+.dw-title { font-size: 19px; font-weight: 650; line-height: 1.3; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-sub { margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dw-nav { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--text-2); cursor: pointer; } .dw-nav:hover { background: var(--fill); color: var(--text); } .dw-nav:disabled { opacity: .25; pointer-events: none; } .dw-nav svg { width: 18px; height: 18px; }
+.dw-plot { position: relative; height: 76px; margin-top: 38px; border-radius: 14px; outline: none; cursor: default; touch-action: pan-y; } .dw-plot::before { content: ""; position: absolute; inset: -34px 0 -26px; } .dw-plot:focus-visible { box-shadow: 0 0 0 2px var(--sel); }
+.dw-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .dw-thread { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--track); }
+.dw-all { transition: opacity .16s; } .daywave.on .dw-all { opacity: .3; } .dw-lit { opacity: 0; transition: opacity .16s, clip-path .2s cubic-bezier(.2, .9, .25, 1); } .daywave.on.hit .dw-lit { opacity: 1; }
+.dw-cur { position: absolute; left: 0; top: 0; bottom: 0; width: 0; opacity: 0; pointer-events: none; transition: opacity .12s; } .daywave.on .dw-cur { opacity: 1; } .dw-cur::after { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--text-2); }
+.dw-ico { position: absolute; left: -14px; top: -34px; width: 28px; height: 28px; transform: scale(.4); opacity: 0; transition: transform .2s cubic-bezier(.3, 1.5, .5, 1), opacity .12s; } .daywave.on.hit .dw-ico { transform: none; opacity: 1; } html:not(.android) .dw-ico .app-ico { width: 28px; height: 28px; border-radius: 9px; font-size: 13px; }
+.dw-axis { position: relative; height: 20px; margin-top: 8px; font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; pointer-events: none; } .dw-hours { transition: opacity .14s; } .dw-hours span { position: absolute; transform: translateX(-50%); } .dw-hours span:first-child { transform: none; } .daywave.on .dw-hours { opacity: .0; } .dw-hours span[style*="left:100"] { transform: translateX(-100%); }
+.dw-time { position: absolute; left: -22px; width: 44px; text-align: center; font-weight: 650; color: var(--text); opacity: 0; } .daywave.on .dw-time { opacity: 1; }
+.dw-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 14px; color: var(--text-2); } .dw-key span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; } .dw-key i { width: 9px; height: 9px; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .dw-lit, .dw-ico { transition: none; } }
+/* work and break at a glance: 25/5, their names are one click away */
+html:not(.android) :is(.tchip, .tchip.open) { font-size: 20px; font-weight: 600; padding: 0 20px; }
+html:not(.android) :is(.pnums, .pacts) { padding-left: 0; }
+@media (max-width: 420px) {
+  html:not(.android) .pe-card { padding: 20px 16px; max-width: calc(100vw - 20px); min-width: 0; }
+  html:not(.android) :is(.pe-time, .pe-end) { font-size: 33px; } html:not(.android) .pe-hero { gap: 10px; }
+  html:not(.android) .at-row:has(.seg) { flex-wrap: wrap; margin-bottom: 8px; } html:not(.android) .at-row .seg { flex: 1 1 100%; } html:not(.android) .at-row .seg button { flex: 1; }
+}
+html[data-theme="light"]:not(.android) #view-focus { --fz: var(--lil); --fz-soft: var(--sel); --fz-line: transparent; }
+/* a card taller than the window scrolls, so its last keys can always be reached */
+html:not(.android) .modal { overflow-y: auto; align-items: safe center; }
+/* room for words: nothing on a key breaks in two, and a number never touches its keys */
+html:not(.android) :is(.seg button, .ghost, .pbtn, .fz-q, .fz-power, .fz-lift, .fz-chip, .at-chip, .day-end, .stepper .val) { white-space: nowrap; }
+html:not(.android) .stepper { flex: none; } html:not(.android) .stepper .val { min-width: 92px; padding: 0 12px; }
+html:not(.android) .chip-pop { width: min(392px, calc(100vw - 24px)); padding: 14px 24px; border-radius: 24px; } html:not(.android) .cp-row { min-height: 58px; }
+html:not(.android) .chip-pop .stepper .val { min-width: 112px; } html:not(.android) .stepper .inf { margin-left: 12px; }
+html:not(.android) .set:has(#fzStrict) { flex-direction: column; align-items: stretch; gap: 14px; padding-top: 14px; }
+html:not(.android) .set:has(#fzStrict) .set-desc { margin: 0; font-size: 15px; }
+html:not(.android) #fzStrict { display: grid; grid-template-columns: repeat(3, 1fr); padding: 5px; border-radius: 17px; } html:not(.android) #fzStrict button { min-height: 44px; padding: 0 12px; border-radius: 13px; font-size: 15.5px; }
+html:not(.android) :is(.fz-opt, .fz-win, .fz-addwin) { width: calc(100% + 28px); } html:not(.android) .fz-opt { min-height: 70px; } html:not(.android) .fz-opt + .fz-opt { margin-top: 4px; }
+html:not(.android) .fz-findbox input { text-overflow: ellipsis; } html:not(.android) .fz-devnote { padding: 12px 0 0; }
+html:not(.android) .pe-day { font-size: 14px; letter-spacing: -.01em; } html:not(.android) .pe-card .at-step { gap: 0; } html:not(.android) .at-step .val { min-width: 104px; }
+@media (max-width: 420px) { html:not(.android) #peDays { gap: 4px; } html:not(.android) .pe-day { font-size: 12.5px; letter-spacing: -.02em; } html:not(.android) .pe-card .at-step .val { min-width: 104px; padding: 0 12px; } html:not(.android) .set .stepper .val { min-width: 72px; padding: 0 6px; } html:not(.android) .pe-card .seg button { padding: 0 9px; font-size: 13.5px; } html:not(.android) .chip-pop { padding: 10px 16px; } html:not(.android) .chip-pop .stepper .val { min-width: 106px; padding: 0 12px; } html:not(.android) .stepper .inf { margin-left: 6px; } html:not(.android) #fzStrict button { padding: 0 6px; font-size: 14.5px; } }
+/* ==== 4.0.2: more air, a calmer timer page, nothing trembles, simpler charts ==== */
+/* the top row: settings and the window keys keep their distance from the edges */
+html:not(.android) .titlebar { height: 60px; }
+html:not(.android) .win-btns { height: 60px; align-items: center; gap: 4px; padding-right: 14px; }
+html:not(.android) .win-btn { position: relative; width: 36px; height: 36px; border-radius: 12px; }
+html:not(.android) .win-btn::after { content: ""; position: absolute; inset: -12px -2px; } html:not(.android) .win-btn.close::after { right: -14px; }
+html:not(.android):not(.simple) .tabs .tab[data-view="settings"] { left: 18px; top: 10px; width: 40px; height: 40px; }
+/* the bottom row: lifted off the edge, no line, the page fades out above it */
+html:not(.android) main { margin-bottom: 98px; }
+html:not(.android) .tabs, html:not(.android).web .tabs { height: 98px; border-top: 0; align-items: flex-start; padding: 12px 0 0; }
+html:not(.android) .tabs::before { content: ""; display: block; position: absolute; left: 0; right: 10px; bottom: 100%; width: auto; height: 28px; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
+html:not(.android) .tabs .tab[data-view="timer"] { width: auto; min-width: 88px; padding: 0 14px; font-variant-numeric: tabular-nums; }
+html:not(.android) .toast, html:not(.android) .update { bottom: 116px; z-index: 40; }
+/* the timer page: the clock is the picture, everything else speaks quietly around it */
+html:not(.android) #view-timer { padding-bottom: 12px; }
+html:not(.android) .ready { margin-top: 8px; margin-bottom: 14px; }
+html:not(.android) .label-input { height: 38px; min-width: 100px; padding: 0 32px 0 32px; border-radius: 12px; font-size: 16px; font-weight: 500; color: var(--text-2); transition: color .2s, background .2s; }
+html:not(.android) .label-input:is(:hover, :focus) { color: var(--text-strong); } html:not(.android) .label-input::placeholder { font-weight: 500; }
+html:not(.android) .label-chev { width: 28px; height: 28px; margin-top: -14px; right: 3px; color: var(--text-3); background: none !important; } html:not(.android) .label-chev svg { width: 15px; height: 15px; stroke-width: 2.6; }
+html:not(.android) #view-timer .face { margin-top: 6px; }
+html:not(.android) #view-timer .time, html:not(.android) #view-timer .face.running .time { font-size: 128px; }
+html:not(.android) .under { margin-top: 12px; height: 56px; }
+html:not(.android) :is(.tchip, .tchip.open) { font-size: 18px; font-weight: 500; color: var(--text-2); }
+html:not(.android) #view-timer .controls { margin-top: 42px; }
+html:not(.android) .simple-day { padding-top: 34px; } html:not(.android) .simple-day .sd-done { font-size: 14.5px; font-weight: 400; }
+@media (max-width: 420px) { html:not(.android) #view-timer:not(.fit-t-sm) .face .time { font-size: 92px; } }
+@media (max-height: 620px) { html:not(.android) main { margin-bottom: 82px; } html:not(.android) .tabs, html:not(.android).web .tabs { height: 82px; } html:not(.android) .simple-day { padding-top: 24px; } }
+/* words never change size while something opens or is pressed: that is what trembled */
+@keyframes sheetPop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
+html:not(.android) .modal-card { animation: cardIn .24s cubic-bezier(.2, .8, .3, 1); }
+html:not(.android) :is(.suggest, .chip-pop, .ready, .popover) { animation: sheetPop .2s cubic-bezier(.2, .8, .3, 1); }
+html:not(.android) :is(.plan-add, .pbtn, .fz-power, .fz-q, .fz-lift, .fz-chip, .pe-day, .at-chip, .at-quick button, .tchip, .when-chip, .ghost, .danger-btn, .seg button, .sug, .ready button, .day-end, .plan-skip, .pl-day b):is(:hover, :active), html:not(.android) .pl-day:active b { transform: none !important; }
+html:not(.android) :is(.plan-add, .pbtn, .fz-power, .fz-q, .fz-lift, .fz-chip, .pe-day, .ready button):active { opacity: .75; }
+html:not(.android) .prog, html:not(.android) #view-timer:not(.idle) .tchips { transform: none; }
+/* a project opens under its own name: the name stays where it was */
+html:not(.android) .proj, html:not(.android) .proj.current { margin: 0 -22px; padding: 0 22px; transition: background .2s, box-shadow .3s; }
+html:not(.android) .proj.open, html:not(.android) .proj.open:hover { margin: 0 -22px; padding: 0 22px; }
+/* columns stay columns: the more days, the smaller the gaps */
+html:not(.android) .chart:has(.col:nth-child(8)) { gap: 8px; } html:not(.android) .chart:has(.col:nth-child(8)) .b:not(.zero) { border-radius: 7px; }
+html:not(.android) .chart:has(.col:nth-child(15)) { gap: 4px; } html:not(.android) .chart:has(.col:nth-child(15)) .b:not(.zero) { border-radius: 4px; }
+html:not(.android) .chart { border-bottom: 0; }
+/* the time of day: only the work itself, a few hours above, the rest on pointing */
+html:not(.android) :is(.ap-axis, .ap-body).quiet { grid-template-columns: 58px minmax(0, 1fr); } html:not(.android) .ap-body.quiet .ap-totals { display: none; }
+html:not(.android) .ap-axis { margin-bottom: 8px; font-size: 12.5px; color: var(--text-3); }
+html:not(.android) .ap-labels span { font-size: 13px; }
+html:not(.android) .ap-row:not(.unknown)::before { display: none; }
+html:not(.android) .ap-strips { position: absolute; inset: 0; z-index: 1; overflow: visible !important; pointer-events: none; }
+html:not(.android) .ap-row i, html:not(.android) .ap-body:not(.roomy) .ap-row i { box-shadow: none; min-width: 5px; border-radius: 6px; }
+html:not(.android) .ap-body:not(.roomy) .ap-row i { border-radius: 3px; } html:not(.android) .ap-body.gap .ap-row i { top: 1.5px; bottom: 1.5px; }
+html:not(.android) .ap-hover, html:not(.android) .ap-body:not(.roomy) .ap-hover { z-index: 0; left: -6px; right: -6px; border-radius: 9px; background: var(--fill); box-shadow: none; } html:not(.android) .ap-body:not(.roomy) .ap-hover { border-radius: 4px; background: var(--fill-2); }
+html:not(.android) .ap-totals .ap-total { color: var(--text-2); }
+html:not(.android) #timeline .pv-share { display: none; } html:not(.android) #timeline .pv-legend { margin-top: 0; } html:not(.android) #timeline .pv-legend i { width: 9px; height: 9px; border-radius: 50%; } html:not(.android) #timeline .pv-legend b { font-weight: 400; color: var(--text-2); }
+html:not(.android) .ap-sum { text-wrap: balance; }
+html:not(.android) .plab span:first-child { font-weight: 500; color: var(--text); }
+html:not(.android), html[data-theme="light"]:not(.android) { --pc-off: var(--rest); }
+html:not(.android) .view { overflow-x: clip; }
+html:not(.android) .plan:not(:hover) .plan-act .plan-skip.keep { box-shadow: 0 0 0 8px var(--bg); }
+html:not(.android) #view-timer.fit-t-md { padding-bottom: 20px; }
+html:not(.android) .tabs.tm::before { display: none; }
+html:not(.android) :is(.ap-axis, .ap-body):not(.quiet) { grid-template-columns: 82px minmax(0, 1fr) 48px; gap: 10px; } html:not(.android) .activity-day .ap-axis { grid-template-columns: minmax(0, 1fr); }
+html:not(.android) .chart .b.zero { width: 4px; height: 4px !important; border-radius: 50%; }
+@media (max-width: 420px) { html:not(.android) .chart:has(.col:nth-child(15)) { gap: 3px; } }
+html:not(.android) .ap-total { white-space: nowrap; }
+html:not(.android) .modal { scrollbar-width: none; } html:not(.android) .modal::-webkit-scrollbar { display: none; }
+/* ==== 4.1.0: one line everywhere, thin scrollbars, a tighter timer ==== */
+/* scrollbars: a thin rounded line, only while the pointer is over what scrolls; no arrows */
+html:not(.android) *::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+html:not(.android) *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+html:not(.android) :is(*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner) { background: transparent; }
+html:not(.android) *::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+html:not(.android) *::-webkit-scrollbar-corner { background: transparent; }
+html:not(.android) *::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 99px; background: transparent content-box; min-height: 36px; }
+html:not(.android) *:hover::-webkit-scrollbar-thumb { background: var(--rest) content-box; }
+html:not(.android) main::-webkit-scrollbar { width: 10px; } html:not(.android) main::-webkit-scrollbar-thumb { border: 3px solid transparent; background: transparent content-box; } html:not(.android) main:hover::-webkit-scrollbar-thumb { background: var(--rest) content-box; }
+html:not(.android) .cand-list::-webkit-scrollbar { width: 8px; } html:not(.android) .cand-list::-webkit-scrollbar-thumb { border: 2px solid transparent; background: transparent content-box; } html:not(.android) .cand-list:hover::-webkit-scrollbar-thumb { background: var(--rest) content-box; }
+html:not(.android) .sc-list { scrollbar-width: auto; }
+html:not(.android) .ad-card { padding-right: 20px; scrollbar-gutter: stable; } html:not(.android) .ad-card::-webkit-scrollbar-track { margin: 26px 0; }
+html:not(.android) :is(.tabs, .modal, .tp-col)::-webkit-scrollbar { display: none; }
+/* the program card: its periods on one line, the day as the same line as in Stats */
+html:not(.android) #adRange { width: 100%; display: grid; grid-template-columns: repeat(5, auto); flex-wrap: nowrap; }
+html:not(.android) #adRange button { min-width: 0; padding: 0 6px; font-size: clamp(11.5px, 3.1vw, 14.5px); letter-spacing: -.01em; }
+html:not(.android) .daywave.in-card { margin: 10px 0 0; } html:not(.android) .in-card .dw-nav { display: none; }
+html:not(.android) .in-card .dw-plot { margin-top: 26px; } html:not(.android) .in-card .dw-sub { white-space: normal; text-wrap: balance; min-height: 20px; }
+html:not(.android) .in-card .dw-ico { display: none; }
+.dw-key { grid-area: 1 / 1; } .dw-key b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; } .dw-key em { font-style: normal; color: var(--text-3); font-variant-numeric: tabular-nums; } .dw-key span { max-width: 100%; }
+/* a picked part of the line */
+.dw-foot { display: grid; align-items: start; min-height: 52px; } html:not(.android) .dw-key { transition: opacity .15s; }
+.dw-act { grid-area: 1 / 1; display: flex; gap: 8px; margin-top: 10px; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .16s, transform .2s cubic-bezier(.2, .8, .3, 1), visibility 0s .16s; }
+.daywave.picked .dw-act { opacity: 1; visibility: visible; transform: none; transition: opacity .16s, transform .2s cubic-bezier(.2, .8, .3, 1); } .daywave.picked .dw-key { opacity: 0; pointer-events: none; }
+.dw-act button { height: 40px; padding: 0 20px; border: 0; border-radius: 99px; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; background: var(--fill); color: var(--text-strong); cursor: pointer; transition: background .2s; } .dw-act button:hover { background: var(--fill-2); }
+.dw-act .dw-add { background: var(--accent); color: var(--on); } .dw-act .dw-add:hover { background: var(--accent-hover); } .dw-act [hidden] { display: none; }
+.dw-plot { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.dw-sel { position: absolute; top: -8px; bottom: -8px; } .dw-sel::before { content: ""; position: absolute; inset: 0; border-radius: 10px; background: var(--sel); } .dw-sel[hidden] { display: none; }
+.dw-grip { z-index: 2; position: absolute; top: 0; bottom: 0; width: 22px; padding: 0; border: 0; background: none; cursor: ew-resize; outline: none; touch-action: none; } .dw-grip[data-e="0"] { left: -11px; } .dw-grip[data-e="1"] { right: -11px; }
+.dw-grip::after { content: ""; position: absolute; left: 9px; top: 50%; width: 4px; height: 28px; margin-top: -14px; border-radius: 4px; background: var(--text-strong); box-shadow: 0 0 0 2px var(--sel); transition: height .15s, margin .15s; } .dw-grip:is(:hover, :focus-visible)::after { height: 40px; margin-top: -20px; }
+.daywave.picked .dw-all { opacity: .22; } .daywave.picked .dw-lit { opacity: 1; transition: none; }
+/* looking for programs */
+.cand-wait { display: flex; align-items: center; gap: 12px; padding: 16px 8px 12px; font-size: 15px; color: var(--text-2); }
+.spin { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--track); border-top-color: var(--accent); animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(1turn); } }
+.cand-ghost { display: flex; align-items: center; gap: 14px; height: 54px; padding: 0 8px; animation: ghost 1.2s ease-in-out infinite alternate; } .cand-ghost i { width: 34px; height: 34px; border-radius: 10px; background: var(--fill-2); } .cand-ghost b { width: 42%; height: 12px; border-radius: 6px; background: var(--fill-2); } .cand-ghost:nth-child(odd) b { width: 58%; } @keyframes ghost { from { opacity: .8; } to { opacity: .4; } }
+/* the timer: name, clock, lengths and button are one close group; the rest is empty */
+html:not(.android) #view-timer .time, html:not(.android) #view-timer .face.running .time { font-size: 100px; }
+html:not(.android) #view-timer .face { margin-top: 2px; }
+html:not(.android) .under { margin-top: 2px; height: 48px; width: 280px; }
+html:not(.android) .pbar { height: 8px; } html:not(.android) .plab { margin-top: 9px; font-size: 14.5px; }
+html:not(.android) :is(.tchip, .tchip.open) { height: 38px; font-size: 17px; padding: 0 16px; }
+html:not(.android) #view-timer .controls { margin-top: 34px; zoom: .84; }
+@media (min-height: 860px) and (min-width: 600px) { html:not(.android) #view-timer .controls { zoom: 1; } }
+@media (max-width: 420px) { html:not(.android) #view-timer:not(.fit-t-sm) .face .time { font-size: 84px; } }
+html:not(.android) #view-timer.fit-t-md .face .time { font-size: 84px; } html:not(.android) #view-timer.fit-t-sm .face .time { font-size: 68px; }
+.dw-hint { margin-top: 12px; font-size: 13.5px; color: var(--text-3); } .dw-hint[hidden], .in-card .dw-hint { display: none; }
+
+@media (max-width: 460px) { html:not(.android) .ad-card { padding-left: 20px; padding-right: 12px; } html:not(.android) #adRange button { padding: 0 2px; font-size: 13px; letter-spacing: -.02em; } .dw-act button { padding: 0 16px; font-size: 14.5px; } }
+
+/* ==== 4.1: the phone app wears the same design ==== */
+html.phone { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; } html.phone body { user-select: none; -webkit-user-select: none; } html.phone :is(input, textarea) { user-select: text; -webkit-user-select: text; }
+html.phone :is(button, .tab) { touch-action: manipulation; }
+html.phone .set[data-android] { display: flex !important; } html.phone .splash[data-android] { display: grid !important; }
+html.phone .set:has([data-key="popup"]) { display: flex !important; }
+html.phone .set:has([data-key="zoom"]), html.phone #appOfferRow, html.phone #offerPrograms { display: none !important; }
+/* no title bar here, only the settings key: the page starts below it */
+html:not(.android).web main { margin-top: 56px; padding-top: 4px; }
+/* narrow windows and phones: the five keys share the width, none is cut */
+@media (max-width: 420px) { html:not(.android) .tabs, html:not(.android).web .tabs { gap: 0; justify-content: space-evenly; } html:not(.android) .tabs .tab:not([data-view="settings"], [data-view="timer"]), html:not(.android) .tabs.icons .tab:not([data-view="settings"], [data-view="timer"]) { width: 52px; min-width: 0; padding: 0; } html:not(.android) .tabs .tab[data-view="timer"] { min-width: 84px; padding: 0 10px; } }
+/* engines from before relative colours (macOS before Safari 16.4, old Android System WebView): the plain picked colour */
+@supports not (color: oklch(from red l c h)) {
+  html:not(.android), html:not(.android) :is(.modal-card, .popover, .suggest, .fz-sug, .ready) { --accent: var(--pick, #f2b13e); --lil: var(--pick, #f2b13e); --sel: #3a3329; }
+  html[data-theme="light"]:not(.android), html[data-theme="light"]:not(.android) :is(.modal-card, .popover, .suggest, .fz-sug, .ready) { --lil: #7a5200; --sel: #fdefd9; }
+}
+/* macOS draws its own window buttons at the top left: ours go, and the settings key moves to the free corner */
+html.mac .win-btns { display: none; }
+html.mac:not(.android):not(.simple) .tabs .tab[data-view="settings"] { left: auto; right: 18px; }
+/* Opening on the phone: the white spreads on the plate, the yolk drops in, its dial goes round once, and the
+   egg glides to where the start key is while the page appears around it (openEgg in app.js) */
+.splash { position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; pointer-events: none; }
+.splash::before { content: ""; position: absolute; inset: 0; background: var(--bg); transition: opacity .26s ease-out .06s; }
+.splash svg { position: relative; width: 200px; height: 200px; overflow: visible; transition: transform .4s cubic-bezier(.3, 1, .4, 1), opacity .12s linear .32s; }
+.splash.go::before, .splash.go svg { opacity: 0; }
+.sp-plate { fill: var(--plate); animation: spPlate .36s var(--spring, ease-out) both; }
+.sp-white { fill: #fff; animation: spWhite .46s cubic-bezier(.3, 1.35, .5, 1) .06s both; }
+.sp-yolk { fill: #f7b544; animation: spYolk .34s cubic-bezier(.3, 1.4, .5, 1) .24s both; }
+.sp-dial { fill: none; stroke: #ffdf9b; stroke-width: 16; stroke-dasharray: 100 100; stroke-dashoffset: 100; transform: rotate(-90deg); animation: spDial .36s cubic-bezier(.5, 0, .3, 1) .4s forwards, spDialOut .12s linear .74s forwards; }
+@keyframes spPlate { from { transform: scale(.6); opacity: 0; } }
+@keyframes spWhite { from { transform: scale(.1) rotate(-50deg); opacity: 0; } 30% { opacity: 1; } }
+@keyframes spYolk { from { transform: translateY(-46px) scale(.5); opacity: 0; } 40% { opacity: 1; } }
+@keyframes spDial { to { stroke-dashoffset: 0; } }
+@keyframes spDialOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .splash, html.phone .splash[data-android] { display: none !important; } }
+/* plan rows: "skip today" lives on its own line where nothing can hover, or where the row is too narrow to share */
+html.phone .plan-act { position: static; grid-area: 3 / 1 / 4 / 3; justify-self: start; margin: 8px 0 0; }
+html.phone .plan-act .plan-skip, html.phone .plan:is(:hover, :focus-within, :not(:hover)) .plan-act .plan-skip { height: 34px; opacity: 1; transform: none; box-shadow: none; background: var(--fill); color: var(--text-2); }
+html.phone .plan:has(.plan-skip):is(:hover, :focus-within) .pl-info { max-width: none; }
+@media (max-width: 420px) {
+  html:not(.android) .plan-act:has(.keep) { position: static; grid-area: 3 / 1 / 4 / 3; justify-self: start; margin: 8px 0 0; }
+  html:not(.android) .plan .plan-act .plan-skip.keep, html:not(.android) .plan:not(:hover) .plan-act .plan-skip.keep { box-shadow: none; }
+}
+/* 4.2: which time the program numbers show. One quiet word with a menu, and a line saying what it means */
+.time-pick { margin: 0; flex: none; white-space: nowrap; }
+.time-pick svg { opacity: .55; transform: none; }
+.time-note { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-3); }
+#statApps .chart-head { align-items: center; } #statApps .head-i { margin-bottom: 0 !important; }
+#appsNote { margin: 6px 0 14px; }
+#appsNote[hidden] { display: none; }
+#appsNote .time-pick { margin: 0 0 2px -8px; }
+#appsNote > span { display: block; }
+.ad-main { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
+.ad-main .time-pick { font-size: 15px; }
+.ad-main .time-pick span { font-size: inherit; color: inherit; }
+#adNote { margin-top: -6px; }
+#menu { z-index: 75; } /* also over a program's card */
+.menu-i:has(small) { white-space: normal; }
+.menu-i small { display: block; max-width: 230px; margin-top: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--text-3); }
+.menu-i:has(small) svg { flex: none; }
+.dw-head:has(.time-pick) { flex-wrap: wrap; } .dw-head:has(.time-pick) .dw-text { flex: 1 1 calc(100% - 110px); }
+.dw-head .time-pick { order: 3; margin: -2px 0 0 -8px; }
+/* 4.3: zoom on the graphs. A thin bar for the part on screen, one quiet line on how */
+.zm-bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: -35px; height: 4px; border-radius: 4px; background: var(--track); opacity: 0; pointer-events: none; transition: opacity .15s; touch-action: none; }
+.zm-bar.on { opacity: 1; pointer-events: auto; cursor: grab; } .zm-bar.on:active { cursor: grabbing; }
+.zm-bar::before { content: ""; position: absolute; inset: -7px 0; }
+.zm-bar i { position: absolute; top: 0; bottom: 0; min-width: 14px; border-radius: 4px; background: var(--text-3); transition: background .15s; } .zm-bar:hover i { background: var(--text-2); }
+.ap-plot .zm-bar { bottom: -11px; }
+.zm-note { display: flex; align-items: center; gap: 12px; min-height: 26px; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--text-3); }
+.zm-note button { flex: none; margin-left: auto; padding: 3px 11px; border: 0; border-radius: 99px; background: var(--fill); color: var(--text-2); font: inherit; font-weight: 550; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .15s, background .15s; }
+.zm-note.on button { opacity: 1; visibility: visible; } .zm-note button:hover { background: var(--fill-2); color: var(--text); }
+.daywave.empty .zm-note, .empty > .zm-note { display: none; }
+.dw-grip[hidden] { display: none; }
+html .zoomed .ap-body .ap-plot .ap-strips { overflow: hidden !important; border-radius: 6px; }
+.ap-plot { touch-action: pan-y; }
+.dw-hours span:first-child { transform: translateX(-50%); }
+.dw-foot { margin-top: 8px; } .dw-act { margin-top: 13px; }
+.ap-body + .zm-note { margin: 16px 0 14px; }
+.ad-main .time-pick { margin-left: -8px; } .ad-main { column-gap: 14px; }

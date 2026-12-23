@@ -45,17 +45,24 @@ function nudge() {
   c.classList.add('nudge');
 }
 
-window.showAlert = (data) => {
+// Tells the host that this reminder is really on the screen: two frames later its text has been drawn
+let seq = 0;
+window.alive = () => { const n = seq; requestAnimationFrame(() => requestAnimationFrame(() => window.alertApi.alive(n))); };
+
+window.showAlert = (data, n) => {
   d = data || {};
+  seq = n || 0;
   document.documentElement.dataset.theme = d.theme || 'dark';
+  if (/^#[0-9a-f]{6}$/i.test(d.accent || '')) document.documentElement.style.setProperty('--pick', d.accent);
   $('title').textContent = d.title || '';
   $('body').textContent = d.body || '';
   $('go').textContent = d.goLabel || 'OK';
-  $('ok').textContent = d.okLabel || '×';
+  $('ok').textContent = d.noLabel || d.okLabel || '×';
   const offer = !!d.offerId;
   $('card').classList.toggle('offer', offer);
+  $('card').classList.toggle('plan', offer && !!d.noLabel);
   $('icons').hidden = !offer;
-  $('ok').hidden = offer;
+  $('ok').hidden = offer && !d.noLabel; // an offer has one button, or two when "no" is an answer of its own
   $('set').title = d.setLabel || '';
   $('x').title = d.okLabel || '';
   $('dot').classList.toggle('break', isBreak());
@@ -78,6 +85,7 @@ window.showAlert = (data) => {
   if (d.repeatSec !== 0) nagTimer = setInterval(() => { chime(); nudge(); }, every);
   if (d.offerId) offerExpiry = setTimeout(() => act('expire'), Number(d.autoHide) || 120000);
   sinceTimer = setInterval(since, 5000);
+  window.alive();
 };
 
 window.hideAlert = () => {
@@ -89,7 +97,7 @@ window.hideAlert = () => {
 
 const act = choice => window.alertApi.act(d.offerId ? `offer:${d.offerId}:${choice}` : choice);
 $('go').addEventListener('click', () => act('start'));
-$('ok').addEventListener('click', () => act('dismiss'));
+$('ok').addEventListener('click', () => act(d.noLabel ? 'no' : 'dismiss'));
 $('x').addEventListener('click', () => act('dismiss'));
 $('set').addEventListener('click', () => act('settings'));
 window.alertApi.ready();

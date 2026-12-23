@@ -65,9 +65,9 @@ public class MainActivity extends Activity {
         pendingAuth = authFrom(getIntent());
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF0E0E0F);
+        root.setBackgroundColor(0xFF1C1C1E);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0E0E0F);
+        web.setBackgroundColor(0xFF1C1C1E);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -122,6 +122,7 @@ public class MainActivity extends Activity {
     private String pageHtml() {
         String html = asset("index.html");
         html = html.replaceAll("(?i)<meta http-equiv=\"Content-Security-Policy\"[^>]*>", "");
+        html = html.replace("<link rel=\"stylesheet\" href=\"style.css\">", "<link rel=\"stylesheet\" href=\"font.css\"><link rel=\"stylesheet\" href=\"style.css\">");
         return html.replace("<script src=\"sync.js\"></script>", "<script src=\"bridge.js\"></script><script src=\"sync.js\"></script>");
     }
 
@@ -160,7 +161,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void applyTheme() {
         boolean dark = "dark".equals(theme) || ("system".equals(theme) && systemDark());
-        int bg = dark ? 0xFF0E0E0F : 0xFFF5F5F7;
+        int bg = dark ? 0xFF1C1C1E : 0xFFFFFFFF;
         root.setBackgroundColor(bg);
         web.setBackgroundColor(bg);
         Window w = getWindow();
@@ -498,11 +499,6 @@ public class MainActivity extends Activity {
                             .put("phoneUntil", Focus.phoneUntil(this, System.currentTimeMillis())));
                 } catch (Exception e) { reply(id, null); }
                 break;
-            case "askAuto": { // the page saw a run start by itself: the host asks in a minute
-                JSONObject q = args.optJSONObject(0);
-                if (q != null) Host.scheduleAsk(this, q.optString("id"), q.optLong("start"), q.optLong("work"));
-                break;
-            }
             case "closeAsk":
                 Host.cancelAsk(this, args.optString(0));
                 break;

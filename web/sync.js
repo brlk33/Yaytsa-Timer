@@ -231,7 +231,7 @@ function syncReset() {
   settingsRetryAt = 0;
   clearTimeout(settingsPollT);
   tSent = ''; tU = 0;
-  appsReady = false; appsSent = ''; appsSentAt = 0; appsSentU = 0;
+  appsReady = false; appsSent = ''; appsSentAt = 0; appsSentU = 0; programSources = {}; followed = new Set();
 }
 
 function syncLogout() {
@@ -313,7 +313,7 @@ function applyAt(seg, v, full) {
   }
   const [kind, key, ...rest] = seg;
   if (kind === 't') { if (!key) applyRemoteTimer(v); else syncConnect(); return; }
-  if (kind === 'apps') { if (seg.length > 1 && PC_APPS()) return; applyRemoteApps(seg.length === 1 ? v : null); return; }
+  if (kind === 'apps') { if (seg.length === 1) applyRemoteApps(v); return; } // always written whole
   if (!['s', 'p', 'set'].includes(kind)) return;
   if (kind === 'set') {
     if (!key) applySettings(v);
@@ -332,7 +332,7 @@ function mergeAll(d) {
   Object.entries(p).forEach(([k, v]) => applyItem('p', k, v));
   if (d.set) applySettings(d.set);
   if (d.t) applyRemoteTimer(d.t);
-  if (d.apps || PC_APPS()) applyRemoteApps(d.apps || null);
+  applyRemoteApps(d.apps || null);
   for (const x of sessions) if (!s[dbKey(x.id)]) delete syncSent.s[x.id];
   for (const k of Object.keys(projects)) if (!p[dbKey(k)]) delete syncSent.p[k];
   if (!d.set) syncSent.set = '';
@@ -626,7 +626,7 @@ async function pollTimer() {
     const r = await fetch(`${SYNC.db}/timer/${account.uid}/t.json?auth=${encodeURIComponent(tok)}`);
     if (!r.ok) return;
     const v = await r.json();
-    if (!v || (Number(v.u) || 0) <= tU) return;
+    if (!v || (Number(v.u) || 0) <= tU || unattended(v.series)) return;
     applyRemoteTimer(v);
     // the stream missed it, so it is not to be trusted: open it again (it reloads the rest too)
     syncLog('stream', `missed a timer change, reconnecting`);
@@ -653,7 +653,7 @@ function checkCloudBeforePlanPrompt() {
 function applyRemoteTimer(v) {
   if (!v || typeof v !== 'object' || (Number(v.u) || 0) <= tU) return;
   if (v.phase !== 'work' && v.phase !== 'break') return;
-  if (v.series?.auto && !v.series.ack && typeof isSkippedRun === 'function' && isSkippedRun(v.series.id)) return;
+  if (unattended(v.series)) return; // an older version started it with nobody there
   const now = Date.now();
   // A phase that ran out long ago (the other device was closed): its end is not news.
   if (v.running && v.endAt < now - 60000 && !v.series) return;
@@ -670,6 +670,7 @@ function applyRemoteTimer(v) {
     const same = series && ((series.id && series.id === v.series.id) || (series.start === v.series.start && series.count === v.series.count));
     series = { ...v.series, label: v.series.label || (typeof v.label === 'string' ? v.label : ''), logged: same ? series.logged : 0 };
     seriesPos = '';
+    if (Math.abs(series.start - v.u) < 5000) begunElsewhere = series.start;
     applySeries(true); // a session the other device already logged is the same entry (series + start), never a second one
   } else if (series) { series = null; seriesPos = ''; }
   if (!series) {
@@ -686,84 +687,221 @@ function applyRemoteTimer(v) {
   render();
 }
 
-/* ---------- programs: tracked on every PC, one list for the account, shown on the phone too ----------
-   A PC first takes in what the cloud holds (the host merges it into its own file: programs, history,
-   removals) and only then sends the merged list. So a PC with an empty list, like a freshly installed
-   Windows, receives the programs instead of wiping them for everybody. */
-let appsRemote = null, appsSent = '', appsSentAt = 0;
-let appsReady = false, appsSentU = 0; // the cloud's copy is merged; the time stamp of our last one
+/* ---------- programs: counted on every computer, shown together everywhere ----------
+   Each computer keeps its own copy in the cloud, apps/sources/<id>: 'pc' is the Windows list (every PC
+   merges it into its own file, see apps_sync.go), a Mac has its own id. A device only ever replaces its
+   own copy, so nobody wipes anybody. What you see is all copies added up by program (programs.js), so
+   Premiere on Windows and on a Mac, of any year, is one row. apps/list holds the same sum for versions
+   before 2.25. Removing a program leaves a dated mark in apps/removed that hides it everywhere. */
+let ownPrograms = [];      // counted on this computer, as the host gives them
+let programSources = {};   // copies of the other computers (and our last one)
+let programsGone = {};     // program -> when it was removed, ms
+let appsReady = false, appsSent = '', appsSentAt = 0, appsSentU = 0, appsBusy = false, appsDevice = '', followed = new Set();
 const PC_APPS = () => !ANDROID && !api.web && !!api.appsImport;
-const cloudIcons = {}; // a program not installed on this PC has no icon here: the one from the cloud stays
-const withCloudIcons = list => (list || []).map(a => (a.icon || !cloudIcons[a.exe] ? a : { ...a, icon: cloudIcons[a.exe] }));
+const TRACKS = () => !ANDROID && !api.web;
+const asList = v => (Array.isArray(v) ? v : Object.values(v || {})).filter(a => a && typeof a === 'object' && a.exe);
+const PROGRAMS_CACHE = 'yaytsa-programs'; // the other computers' numbers while offline (where the page has storage)
 
-async function importRemoteApps(v) {
-  if (!PC_APPS()) return;
-  if (v && v.u && v.u === appsSentU) return; // our own copy coming back
-  const user = account, list = (Array.isArray(v?.list) ? v.list : Object.values(v?.list || {})).filter(a => a && a.exe);
-  const removed = {};
-  for (const r of Object.values(v?.removed || {})) if (r && r.exe && Number(r.at)) removed[r.exe] = Number(r.at);
-  for (const a of list) if (a.icon) cloudIcons[a.exe] = a.icon;
+async function thisDevice() {
+  if (!appsDevice) appsDevice = PC_APPS() ? 'pc' : ((await api.appsLocal()) || {}).device || '';
+  return appsDevice;
+}
+// The cloud's copies by computer; a record from before "sources" is the Windows list (or an old Mac's)
+function sourcesOf(v) {
+  const out = {};
+  if (v?.sources) {
+    for (const [id, s] of Object.entries(v.sources)) if (s && asList(s.list).length) out[id] = { u: Number(s.u) || 0, list: asList(s.list) };
+    return out;
+  }
+  const all = asList(v?.list), pc = all.filter(a => /\.exe$/i.test(a.exe)), other = all.filter(a => !/\.exe$/i.test(a.exe));
+  if (pc.length) out.pc = { u: Number(v.u) || 0, list: pc };
+  else if (other.length) out.legacy = { u: Number(v.u) || 0, list: other };
+  return out;
+}
+
+/* Adding up: a program becomes days first, then days of every copy are joined. Time that overlaps is
+   counted once; a day known to one copy only is passed on untouched. */
+function programDays(a) {
+  const days = new Map();
+  for (const d of a.recent || []) if (d?.day && (d.run > 0 || d.active > 0)) days.set(d.day, { ...d });
+  for (const d of a.activityHistory || []) if (d?.day) days.set(d.day, { ...days.get(d.day), ...d });
+  const day = a.activityDay || a.hoursDay;
+  if (day && (a.today?.run > 0 || a.today?.active > 0)) {
+    const { activity, activitySince, hoursActive, slotsActive, hoursRun, slotsRun, open, openRough } = a;
+    days.set(day, { ...days.get(day), day, run: a.today.run || 0, active: a.today.active || 0, activity, activitySince, hoursActive, slotsActive, hoursRun, slotsRun, ...(open ? { open, openRough } : {}) });
+  }
+  return days;
+}
+function joinDay(a, b) {
+  if (!a) return b;
+  const x = dayActivity(a).ranges, y = dayActivity(b).ranges, all = mergeActivity([...x, ...y]);
+  const twice = (p, q, both) => activitySecondsOf(p) + activitySecondsOf(q) - activitySecondsOf(both);
+  const sum = (k, less) => Math.min(86400, Math.max(a[k] || 0, b[k] || 0, (a[k] || 0) + (b[k] || 0) - less));
+  const active = sum('active', twice(x, y, all)), p = dayOpen(a), q = dayOpen(b), open = mergeActivity([...p.ranges, ...q.ranges]);
+  return { day: a.day, active, run: Math.max(active, sum('run', twice(p.ranges, q.ranges, open))), activity: all, activitySince: 0, open, openRough: p.estimated || q.estimated };
+}
+function combinePrograms(lists) {
+  const groups = new Map();
+  for (const { list, own } of lists) {
+    for (const a of list) {
+      const f = family(a.exe, a.name);
+      let g = groups.get(f.exe);
+      if (!g) groups.set(f.exe, g = { ...f, icon: '', running: false, added: 0, own: [], days: new Map(), extra: { run: 0, active: 0 } });
+      if (own) { g.own.push(a.exe); g.running ||= !!a.running; if (a.icon) g.icon = a.icon; }
+      g.icon ||= a.icon || '';
+      g.added = Math.max(g.added, Number(a.added) || 0);
+      const days = programDays(a), left = { run: a.total?.run || 0, active: a.total?.active || 0 };
+      for (const [key, d] of days) {
+        left.run -= d.run || 0; left.active -= d.active || 0;
+        g.days.set(key, joinDay(g.days.get(key), d));
+      }
+      g.extra.run += Math.max(0, left.run); g.extra.active += Math.max(0, left.active); // older than the days we have
+    }
+  }
+  const today = dayKey(Date.now()), from = n => dayKey(addDays(startOfDay(), 1 - n));
+  const out = [];
+  for (const { days, extra, ...g } of groups.values()) {
+    if ((programsGone[g.exe] || 0) > g.added) continue;
+    const since = n => {
+      const k0 = n ? from(n) : '', s = { run: n ? 0 : extra.run, active: n ? 0 : extra.active };
+      for (const [k, d] of days) if (k >= k0 && k <= today) { s.run += d.run || 0; s.active += d.active || 0; }
+      return s;
+    };
+    const t = days.get(today) || {};
+    out.push({
+      ...g, today: since(1), week: since(7), month: since(30), quarter: since(90), total: since(0),
+      recent: Array.from({ length: 90 }, (_, i) => { const day = from(90 - i), d = days.get(day) || {}; return { day, run: d.run || 0, active: d.active || 0 }; }),
+      activityHistory: [...days].filter(([k, d]) => k !== today && (d.active > 0 || d.run > 0)).sort((a, b) => (a[0] < b[0] ? -1 : 1))
+        .map(([day, d]) => ({ day, active: d.active || 0, run: d.run || 0, ...(d.open?.length ? { open: d.open, openRough: !!d.openRough } : {}), activity: d.activity || [], ...(d.activitySince != null ? { activitySince: d.activitySince } : {}),
+          ...(d.hoursActive?.length ? { hoursActive: d.hoursActive } : {}), ...(d.slotsActive?.length ? { slotsActive: d.slotsActive } : {}) })),
+      ...(t.open?.length ? { open: t.open, openRough: !!t.openRough } : {}),
+      activityDay: today, hoursDay: today, activity: t.activity || [], ...(t.activitySince != null ? { activitySince: t.activitySince } : {}),
+      hoursRun: t.hoursRun || [], hoursActive: t.hoursActive || [], slotsRun: t.slotsRun || [], slotsActive: t.slotsActive || [],
+    });
+  }
+  return out;
+}
+function showPrograms() {
+  const lists = Object.entries(programSources).filter(([id]) => !appsDevice || id !== appsDevice).map(([, s]) => ({ list: s.list }));
+  appStats = combinePrograms([{ list: ownPrograms, own: true }, ...lists]);
+  renderApps();
+}
+// Fresh numbers from this computer; a host that failed to answer keeps the last ones on screen
+async function refreshPrograms(list) {
+  if (TRACKS()) {
+    await thisDevice();
+    const now = list || await api.appsStats();
+    if (Array.isArray(now)) ownPrograms = now;
+  }
+  showPrograms();
+}
+const trackedHere = () => new Set(ownPrograms.map(a => family(a.exe, a.name).exe));
+
+function mergeGone(list) {
+  let changed = false;
+  for (const r of Object.values(list || {})) {
+    const at = Number(r?.at);
+    if (!r?.exe || !at) continue;
+    const key = r.exe.startsWith('app:') ? r.exe : family(r.exe, '').exe;
+    if (at > (programsGone[key] || 0)) { programsGone[key] = at; changed = true; }
+  }
+  if (changed) { settings.appsGone = programsGone; persist(); }
+}
+
+async function applyRemoteApps(v) {
+  const user = account;
+  if (!user) return;
+  programSources = sourcesOf(v);
+  try { localStorage.setItem(PROGRAMS_CACHE, JSON.stringify({ uid: user.uid, sources: programSources })); } catch {}
+  mergeGone(v?.removed);
+  if (!TRACKS()) { showPrograms(); return; }
+  await thisDevice();
   let added = 0;
-  if (list.length || Object.keys(removed).length) {
-    try { added = await api.appsImport(list.map(({ icon, ...a }) => a), removed); }
-    catch (e) { syncLog('apps', `import failed: ${e && e.message || e}`); return; }
+  if (PC_APPS() && !(v && v.u && v.u === appsSentU)) { // the Windows list, unless it is our own copy coming back
+    const removed = {}, list = programSources.pc?.list || [];
+    for (const r of Object.values(v?.removed || {})) if (/\.exe$/i.test(r?.exe || '') && Number(r.at)) removed[r.exe] = Number(r.at);
+    if (list.length || Object.keys(removed).length) {
+      try { added = await api.appsImport(list.map(({ icon, ...a }) => a), removed); }
+      catch (e) { syncLog('apps', `import failed: ${e && e.message || e}`); return; }
+    }
   }
   if (account !== user) return;
   appsReady = true;
-  syncLog('apps', `cloud holds ${list.length} programs, ${added} new here`);
-  appStats = withCloudIcons(await api.appsStats());
-  renderApps();
+  syncLog('apps', `cloud holds ${Object.entries(programSources).map(([id, s]) => `${id.slice(0, 8)}: ${s.list.length}`).join(', ') || 'no programs'}, ${added || 0} new here`);
+  await refreshPrograms();
+  await followPrograms();
   if (added) toast(st('appsGot')(added));
-  syncApps(appStats);
+  syncApps();
 }
-
-async function syncApps(list) {
-  if (!PC_APPS() || !account || !syncLoaded || !appsReady || !Array.isArray(list)) return;
-  const removed = Object.entries((await api.appsRemoved()) || {}).map(([exe, at]) => ({ exe, at }));
-  if (!list.length && !removed.length) return; // nothing to say
-  const today = dayKey(Date.now());
-  const g = sig([removed, ...list.map(a => [a.exe, a.name, Math.round(a.total.run / 60), Math.round(a.total.active / 60), (a.icon || '').length, a.activity, a.activityHistory?.length, today])]);
-  if (g === appsSent || Date.now() - appsSentAt < 60000) return; // at most once a minute, only when it changed
-  appsSent = g;
-  appsSentAt = appsSentU = Date.now();
-  const body = { u: appsSentU, list: list.map(a => ({
-    exe: a.exe, name: a.name, icon: a.icon || '', today: a.today, week: a.week, month: a.month,
-    quarter: a.quarter, total: a.total, recent: a.recent || [], activityHistory: a.activityHistory || [],
-    hoursRun: a.hoursRun || [], hoursActive: a.hoursActive || [],
-    slotsRun: a.slotsRun || [], slotsActive: a.slotsActive || [], activity: a.activity || [],
-    ...(a.activitySince != null ? { activitySince: a.activitySince } : {}),
-    activityDay: a.activityDay || today, hoursDay: a.activityDay || today,
-  })) };
-  // when it was added or removed: new in 2.24, so if the server turns it down the list goes without it
-  const full = { ...body, list: body.list.map((x, i) => ({ ...x, ...(list[i].added ? { added: list[i].added } : {}) })), ...(removed.length ? { removed } : {}) };
-  try {
-    const url = `${SYNC.db}/timer/${account.uid}/apps.json?auth=${encodeURIComponent(await idToken())}`;
-    const put = x => fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x) });
-    let r = await put(full);
-    if (r.status >= 400 && r.status < 500 && sig(full) !== sig(body)) r = await put(body);
-    syncLog('apps push', r.ok ? 'ok' : `HTTP ${r.status}`);
-    if (!r.ok && appsSent === g) appsSent = '';
-  } catch { if (appsSent === g) appsSent = ''; }
-}
-function applyRemoteApps(v) {
-  if (!ANDROID && !api.web) { importRemoteApps(v); return; } // the phone and the web app only show the list
-  appsRemote = v && Array.isArray(v.list) ? v.list : [];
-  // "today" and "7 days" were counted on the PC when it sent them; recount from the days if that was another day
-  const today = dayKey(Date.now());
-  appsRemote.forEach(a => {
-    const rec = Array.isArray(a.recent) ? a.recent : [];
-    const sum = n => rec.slice(-n).reduce((o, d) => ({ run: o.run + (d.run || 0), active: o.active + (d.active || 0) }), { run: 0, active: 0 });
-    if (rec.length && rec[rec.length - 1].day !== today) {
-      const idx = rec.findIndex(d => d.day === today);
-      a.today = idx >= 0 ? rec[idx] : { run: 0, active: 0 };
+// A program you follow on one computer is counted on this one too, if it is installed here;
+// one removed on another computer stops being counted here
+async function followPrograms() {
+  let list = null;
+  for (const a of [...ownPrograms]) {
+    if ((programsGone[family(a.exe, a.name).exe] || 0) > (Number(a.added) || 0)) list = await api.appsUntrack(a.exe) || list;
+  }
+  const here = trackedHere(), want = new Set(appStats.map(a => a.exe).filter(k => !here.has(k) && !followed.has(k)));
+  if (want.size) {
+    want.forEach(k => followed.add(k));
+    for (const c of await api.appsInstalled() || []) {
+      const key = family(c.exe, c.name).exe;
+      if (!want.delete(key)) continue;
+      list = await api.appsTrack({ exe: c.exe, name: c.name, path: c.path }) || list;
     }
-    a.week = a.week || sum(7);
-    a.month = a.month || sum(30);
-  });
-  appStats = appsRemote;
-  if (typeof renderApps === 'function') renderApps();
+  }
+  if (list) await refreshPrograms(list);
+}
+async function addProgram(c) {
+  const key = family(c.exe, c.name).exe;
+  delete programsGone[key];
+  settings.appsGone = programsGone;
+  await refreshPrograms(await api.appsTrack(c));
+  appsSentAt = 0; // your own click does not wait for the once-a-minute limit
+  syncApps();
+}
+async function removeProgram(key) {
+  let list = null;
+  for (const exe of appStats.find(a => a.exe === key)?.own || []) list = await api.appsUntrack(exe) || list;
+  programsGone[key] = Date.now();
+  settings.appsGone = programsGone;
+  persist();
+  await refreshPrograms(list);
+  appsSentAt = 0; // your own click does not wait for the once-a-minute limit
+  syncApps();
 }
 
+async function syncApps() {
+  if (!TRACKS() || !account || !syncLoaded || !appsReady || appsBusy) return;
+  const me = await thisDevice(), own = ownPrograms, user = account;
+  if (!me) return;
+  const exes = PC_APPS() ? Object.entries((await api.appsRemoved()) || {}) : [];
+  const removed = [...Object.entries(programsGone), ...exes].map(([exe, at]) => ({ exe, at }));
+  if (!own.length && !removed.length) return; // nothing to say
+  const g = sig([removed, dayKey(Date.now()), ...own.map(a => [a.exe, a.name, a.added, Math.round(a.total.run / 60), Math.round(a.total.active / 60), (a.icon || '').length, a.activity, a.activityHistory?.length])]);
+  if ((g === appsSent && (programSources[me] || !own.length)) || Date.now() - appsSentAt < 60000) return; // at most once a minute, only when it changed
+  appsBusy = true;
+  appsSentAt = Date.now();
+  try {
+    const url = `${SYNC.db}/timer/${user.uid}/apps.json?auth=${encodeURIComponent(await idToken())}`;
+    const got = await fetch(url, { cache: 'no-store' }); // the others' copies as they are right now
+    if (!got.ok || account !== user) return;
+    const prev = await got.json(), sources = sourcesOf(prev);
+    mergeGone(prev?.removed);
+    const u = Date.now();
+    const mine = own.map(({ path, owner, running, days, own: _, icon, ...a }) => ({ ...a, icon: icon || programSources[me]?.list.find(x => x.exe === a.exe)?.icon || '' }));
+    if (mine.length) sources[me] = { u, list: mine };
+    programSources = sources;
+    showPrograms();
+    const sum = appStats.map(({ own: _, running, ...a }) => a);
+    const put = body => fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    appsSentU = u;
+    let r = await put({ u, list: sum, sources, ...(removed.length ? { removed } : {}) });
+    // a database that does not know "sources" still takes the Windows list the way 2.23 sent it
+    if (r.status >= 400 && r.status < 500 && me === 'pc' && mine.length) r = await put({ u, list: mine.map(({ added, ...a }) => a) });
+    syncLog('apps push', r.ok ? 'ok' : `HTTP ${r.status}`);
+    if (r.ok) appsSent = g;
+  } catch (e) { syncLog('apps push', 'offline'); } finally { appsBusy = false; }
+}
 /* ---------- settings UI ---------- */
 function renderSync() {
   const box = $('#syncBox');
@@ -871,6 +1009,8 @@ const syncSnapshot = () => ({ account, sent: syncSent });
 function syncInit(data) {
   const d = data.sync || {};
   if (d.account && d.account.uid && d.account.rt) account = d.account;
+  if (settings.appsGone && typeof settings.appsGone === 'object') programsGone = { ...settings.appsGone };
+  try { const c = JSON.parse(localStorage.getItem(PROGRAMS_CACHE)); if (account && c?.uid === account.uid) programSources = c.sources || {}; } catch {}
   if (d.sent && typeof d.sent === 'object') syncSent = { s: d.sent.s || {}, p: d.sent.p || {}, set: d.sent.set || '', sv: d.sent.sv || {} };
   bindSync();
   bindBanner();
@@ -888,9 +1028,9 @@ function syncInit(data) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) watch(); });
   if (api.onWindowVisible) api.onWindowVisible(v => { if (v) watch(); });
   else setTimeout(maybeNag, ANDROID ? 2600 : 1500); // after the launch animation
-  // the PC sends its program stats every few minutes, so the phone sees them without opening Apps here
-  if (!ANDROID && !api.web && api.appsStats) {
-    const push = async () => { if (account && syncLoaded) syncApps(withCloudIcons(await api.appsStats())); };
+  // a computer sends its program stats every few minutes, so the others see them without opening Stats here
+  if (TRACKS()) {
+    const push = async () => { if (account && syncLoaded) { await refreshPrograms(); syncApps(); } };
     setTimeout(push, 20000);
     setInterval(push, 5 * 60000);
   }

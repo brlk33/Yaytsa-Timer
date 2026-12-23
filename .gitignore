@@ -4,3 +4,7 @@ dist/
 build/
 *.jks
 *.jks.pass
+release/
+design/
+.claude/
+YaytsaTimer-Mac-Installer.zip

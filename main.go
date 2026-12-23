@@ -6,6 +6,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -44,7 +45,12 @@ var (
 	mainWeb, alertWeb   *edge.Chromium
 	alertReady          bool
 	alertCreating       bool
-	pendingAlert        string
+	alertData           string // what the reminder says now; empty when there is none
+	alertSeq            int    // each reminder has its number, so a late answer about an old one is ignored
+	alertSeen           bool   // its page has drawn it, the window may be seen
+	alertRebuilt        bool   // the window was already made anew and has not drawn since
+	alertMisses         int    // checks in a row the page has not answered
+	alertEmbedding      bool   // the web view is being created right now
 	quitting            bool
 	theme               = "dark"
 	closeToTray         = true
@@ -183,9 +189,9 @@ type palette struct{ bg, text, border uint32 }
 
 func pal() palette {
 	if resolvedTheme() == "light" {
-		return palette{bg: 0xFFFFFF, text: 0x37352F, border: 0xE9E9E7}
+		return palette{bg: 0xFFFFFF, text: 0x1C1B22, border: 0xE4DFF2}
 	}
-	return palette{bg: 0x191919, text: 0xD4D4D4, border: 0x2F2F2F}
+	return palette{bg: 0x1D1C21, text: 0xE6E4EA, border: 0x302F36}
 }
 
 func applyWindowTheme(h uintptr, alert bool) {
@@ -196,7 +202,7 @@ func applyWindowTheme(h uintptr, alert bool) {
 	}
 	dwmSet(h, 20, dark) // DWMWA_USE_IMMERSIVE_DARK_MODE
 	if alert {
-		bg := uint32(0x202020)
+		bg := uint32(0x2A2A2D)
 		if dark == 0 {
 			bg = 0xFFFFFF
 		}
@@ -237,7 +243,7 @@ func applyTheme() {
 		if resolvedTheme() == "light" {
 			setWebBackground(alertWeb, 0xFFFFFF)
 		} else {
-			setWebBackground(alertWeb, 0x202020)
+			setWebBackground(alertWeb, 0x2A2A2D)
 		}
 	}
 }
@@ -407,7 +413,8 @@ func onMainMessage(s string) {
 	case "appsStats":
 		result = appsStats()
 	case "appsCandidates":
-		result = withIcons(appCandidates())
+		inBackground(r.ID, func() any { return appCandidates() })
+		return
 	case "appsTrack":
 		trackApp(arg[appInfo](r, 0))
 		result = appsStats()
@@ -415,7 +422,12 @@ func onMainMessage(s string) {
 		untrackApp(arg[string](r, 0))
 		result = appsStats()
 	case "appsInstalled":
-		result = withIcons(refreshInstalled())
+		inBackground(r.ID, func() any { return refreshInstalled() })
+		return
+	case "appsIcons":
+		paths := arg[[]string](r, 0)
+		inBackground(r.ID, func() any { return iconsOf(paths) })
+		return
 	case "appsImport": // what the account holds about tracked programs (see apps_sync.go)
 		result = importApps(arg[[]cloudApp](r, 0), arg[map[string]int64](r, 1))
 	case "appsRemoved":
@@ -438,6 +450,8 @@ func onMainMessage(s string) {
 		result = isZoomed(mainHwnd)
 	case "zoom":
 		setZoom(arg[float64](r, 0))
+	case "growWindow":
+		growWindow(arg[float64](r, 0))
 	case "progress":
 		setTaskbarProgress(arg[float64](r, 0), arg[bool](r, 1))
 	case "schedule":
@@ -451,6 +465,20 @@ func onMainMessage(s string) {
 		result = nil
 	}
 	reply(r.ID, result)
+}
+
+// inBackground does slow work (reading programs and their icons from disk) away from the window's
+// thread, so the timer keeps drawing and answering, and sends the answer when it is ready.
+func inBackground(id int, work func() any) {
+	go func() {
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		if windows.CoInitializeEx(0, windows.COINIT_APARTMENTTHREADED) == nil {
+			defer windows.CoUninitialize()
+		}
+		result := work()
+		dispatch(func() { reply(id, result) })
+	}()
 }
 
 func reply(id int, result any) {
@@ -505,13 +533,41 @@ func toggleMain() {
 	}
 }
 
+// windowLook marks bounds saved by the 4.0 window; older ones are sized for the previous design.
+const windowLook = 4
+
 func saveBounds() {
 	if mainHwnd == 0 || isIconic(mainHwnd) || !isVisible(mainHwnd) {
 		return
 	}
 	r := windowRect(mainHwnd)
-	b, _ := json.Marshal(map[string]int32{"x": r.Left, "y": r.Top, "width": r.Right - r.Left, "height": r.Bottom - r.Top})
+	b, _ := json.Marshal(map[string]int32{"look": windowLook, "x": r.Left, "y": r.Top, "width": r.Right - r.Left, "height": r.Bottom - r.Top})
 	mergeData(map[string]json.RawMessage{"nativeWindow": b})
+}
+
+// growWindow resizes the window together with the interface scale, so a bigger scale
+// really shows bigger things instead of squeezing the page into the same window.
+func growWindow(k float64) {
+	if mainHwnd == 0 || k <= 0 || isZoomed(mainHwnd) || isIconic(mainHwnd) {
+		return
+	}
+	r := windowRect(mainHwnd)
+	s := dpiFor(mainHwnd)
+	n := scaledRect(r, workAreaAt(point{(r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2}), k, int32(340*s), int32(320*s))
+	setWindowPos(mainHwnd, 0, n.Left, n.Top, n.Right-n.Left, n.Bottom-n.Top, swpNoZOrder|swpNoActivate)
+	saveBounds()
+}
+
+// scaledRect multiplies r by k around its centre, never below the minimum and never past the work area.
+func scaledRect(r, wa rect, k float64, minW, minH int32) rect {
+	fit := func(a, b, lo, hi, least int32) (int32, int32) {
+		size := min(max(int32(math.Round(float64(b-a)*k)), least), hi-lo)
+		pos := min(max((a+b-size)/2, lo), hi-size)
+		return pos, pos + size
+	}
+	r.Left, r.Right = fit(r.Left, r.Right, wa.Left, wa.Right, minW)
+	r.Top, r.Bottom = fit(r.Top, r.Bottom, wa.Top, wa.Bottom, minH)
+	return r
 }
 
 func quitApp() {
@@ -653,8 +709,8 @@ func alertProc(hwnd, msg, wp, lp uintptr) uintptr {
 			_ = alertWeb.NotifyParentWindowPositionChanged()
 		}
 	case wmTimer:
-		if wp == timerTop && isVisible(hwnd) {
-			setWindowPos(hwnd, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate|swpShowWindow)
+		if wp == timerTop && hwnd == alertHwnd {
+			alertTick()
 		}
 		return 0
 	}
@@ -669,11 +725,21 @@ func onAlertMessage(s string) {
 	}
 	switch r.Cmd {
 	case "ready":
-		alertReady = true
-		if pendingAlert != "" {
-			d := pendingAlert
-			pendingAlert = ""
-			showAlert(d)
+		alertReady, alertCreating, alertMisses = true, false, 0
+		if alertData != "" {
+			showAlert(alertData)
+		} else {
+			hideAlert() // taken back while the window was being made
+		}
+	case "alive": // the page has just drawn a frame of reminder number N
+		if alertData == "" || arg[int](r, 0) != alertSeq {
+			return
+		}
+		alertMisses, alertRebuilt = 0, false
+		if !alertSeen {
+			alertSeen = true
+			cloak(alertHwnd, false)
+			logf("alert shown")
 		}
 	case "act":
 		hideAlert()
@@ -690,7 +756,69 @@ func alertRect(height int) (int32, int32, int32, int32) {
 	return wa.Right - w - margin, wa.Bottom - h - margin, w, h
 }
 
+// The reminder window is never seen empty: it is kept cloaked (there, drawn, but not on the
+// screen) until its page reports that the text has been drawn, and it is made anew when the
+// page stops answering (a graphics driver restart, a page that ran out of memory).
+func cloak(h uintptr, on bool) {
+	v := uint32(0)
+	if on {
+		v = 1
+	}
+	dwmSet(h, 13, v) // DWMWA_CLOAK
+}
+
+const (
+	alertMissMax   = 4  // checks (1.5 s each) without an answer before the window is made anew
+	alertCreateMax = 20 // the same while it is still being created: a busy PC needs a while
+)
+
+func alertTick() {
+	if alertData == "" || alertEmbedding {
+		return
+	}
+	alertMisses++
+	limit := alertMissMax
+	if alertCreating {
+		limit = alertCreateMax
+	}
+	if alertMisses > limit {
+		// silent: take it off the screen, and make a new one once. After that just wait: on a
+		// locked or sleeping PC nothing is drawn, and it answers by itself when you are back.
+		alertSeen = false
+		cloak(alertHwnd, true)
+		if !alertRebuilt {
+			alertRebuilt = true
+			logf("alert page is silent, making the window anew")
+			dispatch(rebuildAlert)
+			return
+		}
+	}
+	if !alertReady {
+		return
+	}
+	setWindowPos(alertHwnd, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate|swpShowWindow)
+	alertWeb.Eval("window.alive&&window.alive()")
+}
+
+func rebuildAlert() {
+	if alertData == "" || alertEmbedding {
+		return
+	}
+	old := alertHwnd
+	alertHwnd, alertWeb, alertReady, alertCreating = 0, nil, false, true
+	if old != 0 {
+		pKillTimer.Call(old, timerTop)
+		pDestroyWindow.Call(old)
+	}
+	createAlertWindow()
+}
+
 func createAlertWindow() {
+	if alertData == "" { // taken back before the window was made
+		alertCreating = false
+		return
+	}
+	alertMisses, alertSeen = 0, false
 	x, y, w, h := alertRect(alertH)
 	alertHwnd, _, _ = pCreateWindowExW.Call(
 		wsExTopmost|wsExToolWindow,
@@ -699,24 +827,30 @@ func createAlertWindow() {
 		wsPopup,
 		uintptr(x), uintptr(y), uintptr(w), uintptr(h), 0, 0, moduleHandle(), 0)
 	applyWindowTheme(alertHwnd, true)
+	cloak(alertHwnd, true)
 	showWindow(alertHwnd, swShowNoActivate) // the web view must be created in a visible window
-	bg := uint32(0x202020)
+	pSetTimer.Call(alertHwnd, timerTop, 1500, 0)
+	bg := uint32(0x2A2A2D)
 	if resolvedTheme() == "light" {
 		bg = 0xFFFFFF
 	}
 	var ok bool
+	alertEmbedding = true
 	alertWeb, ok = newWeb(alertHwnd, bg, onAlertMessage)
+	alertEmbedding = false
 	if !ok {
 		logf("alert webview failed")
-		return
+		alertWeb = nil
+		return // still cloaked; alertTick tries once more
 	}
+	alertWeb.Init(fontJS())
 	alertWeb.Init(alertBootJS)
 	alertWeb.NavigateToString(alertHTML())
 }
 
 func showAlert(dataJSON string) {
+	alertData = dataJSON
 	if !alertReady {
-		pendingAlert = dataJSON
 		if !alertCreating {
 			alertCreating = true
 			// Not from inside a WebView2 event handler: creating a web view pumps messages.
@@ -737,9 +871,12 @@ func showAlert(dataJSON string) {
 			height = 84 // a note with no button ("YouTube is closed")
 		}
 	}
+	alertSeq++
+	alertSeen, alertMisses = false, 0
+	cloak(alertHwnd, true)
 	x, y, w, h := alertRect(height)
 	setWindowPos(alertHwnd, hwndTopmost, x, y, w, h, swpNoActivate)
-	alertWeb.Eval("window.showAlert(" + dataJSON + ")")
+	alertWeb.Eval(fmt.Sprintf("window.showAlert(%s,%d)", dataJSON, alertSeq))
 	showWindow(alertHwnd, swShowNoActivate)
 	setWindowPos(alertHwnd, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate|swpShowWindow)
 	wake(alertWeb)
@@ -747,7 +884,6 @@ func showAlert(dataJSON string) {
 	if !isForeground() {
 		flashWindow(mainHwnd, true)
 	}
-	logf("alert shown")
 }
 
 func dpiForPoint() float64 {
@@ -766,9 +902,14 @@ func dpiForPoint() float64 {
 }
 
 func hideAlert() {
-	pendingAlert = ""
+	alertData = ""
+	alertSeen, alertRebuilt, alertMisses = false, false, 0
 	if alertHwnd == 0 {
 		return
+	}
+	cloak(alertHwnd, true)
+	if !alertReady {
+		return // still being made: it hides when ready
 	}
 	pKillTimer.Call(alertHwnd, timerTop)
 	if alertWeb != nil {
@@ -817,11 +958,15 @@ func loadSettings() {
 
 func initialBounds() (int32, int32, int32, int32) {
 	s := dpiFor(0)
-	w, h := int32(480*s), int32(760*s)
+	w, h := int32(500*s), int32(720*s)
 	m := readData()
 	if raw, ok := m["nativeWindow"]; ok {
-		var b struct{ X, Y, Width, Height int32 }
+		var b struct{ X, Y, Width, Height, Look int32 }
 		if json.Unmarshal(raw, &b) == nil && b.Width > 200 && b.Height > 200 {
+			if b.Look < windowLook {
+				// first start of the new design: its own size, in the middle of where the window was
+				b.X, b.Y, b.Width, b.Height = b.X+(b.Width-w)/2, b.Y+(b.Height-h)/2, w, h
+			}
 			if rectOnScreen(rect{b.X, b.Y, b.X + b.Width, b.Y + b.Height}) {
 				return b.X, b.Y, b.Width, b.Height
 			}
@@ -877,7 +1022,7 @@ func main() {
 	p := pal()
 	bgBrush, _, _ = pCreateSolidBrush.Call(uintptr(colorref(p.bg)))
 	registerClass(mainClass, mainProc, bgBrush)
-	alertBrush, _, _ := pCreateSolidBrush.Call(uintptr(colorref(0x202020)))
+	alertBrush, _, _ := pCreateSolidBrush.Call(uintptr(colorref(0x2A2A2D)))
 	registerClass(alertClass, alertProc, alertBrush)
 	taskbarCreatedMsg = func() uint32 {
 		r, _, _ := pRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(u16("TaskbarCreated"))))
@@ -910,6 +1055,7 @@ func main() {
 		}
 		return
 	}
+	mainWeb.Init(fontJS())
 	mainWeb.Init(mainBootJS)
 	mainWeb.NavigateToString(mainHTML())
 

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status bar icon: white egg with the clock sector cut out -->
+<!-- Status bar icon: the egg in one colour, a quarter on its dial -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="256" android:viewportHeight="256">
-    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
-        android:pathData="M128,24 C78,24 46,100 46,148 C46,196 82,230 128,230 C174,230 210,196 210,148 C210,100 178,24 128,24 Z M128,152 L128,108 A44,44 0 1,1 86.65,167.05 Z" />
+    android:viewportWidth="1024" android:viewportHeight="1024">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M977.8,512C977.8,551.8 969.8,593.7 957.4,631.3C945,669 925.1,705.5 903.2,737.8C881.2,770.2 854,799.6 825.5,825.5C797,851.4 765.2,874.2 732,893C698.8,911.9 662.9,927.9 626.3,938.4C589.6,948.9 550.2,955.8 512,956.2C473.8,956.7 433.7,951.7 397,941.2C360.3,930.6 323.9,913.5 292,893.1C260,872.7 230.7,846.3 205.4,818.6C180,791 158.3,759.4 139.7,727C121,694.5 105.6,659.9 93.6,624.1C81.6,588.3 72,550.5 67.9,512C63.8,473.5 62.8,432.5 68.9,393.3C75.1,354.1 86.7,312.8 105,277C123.2,241.2 149.1,205.9 178.4,178.4C207.8,150.9 244.7,127.9 281.1,112.1C317.6,96.2 358.6,87.6 397.1,83.3C435.6,78.9 474.9,81.6 512,86.1C549.1,90.6 584.8,99.7 619.6,110.3C654.5,120.9 688.3,133.6 721.1,149.8C754,165.9 787.1,184.1 816.9,207.1C846.8,230.1 876.7,256.9 900.2,287.9C923.7,318.8 944.9,355.2 957.8,392.5C970.7,429.9 977.9,472.2 977.8,512zM506,270a236,236 0,1 1,0 472a236,236 0,1 1,0 -472z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M506,506V334A172,172 0,0 1,678 506Z" />
 </vector>

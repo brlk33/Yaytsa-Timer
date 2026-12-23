@@ -100,7 +100,7 @@ function boot(){
  fm.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(dir,true,$(),null)
  data=load('data.json',{});crash=load('running.json',null)
  stats=load('apps.json',{tracked:[],days:{}})
- if(stats.format!==2){if(stats.tracked.length)save('apps-before-2.23.1.json',stats);migrateStats(stats);dirty=true}
+ if(stats.format!==3){if(stats.tracked.length)save('apps-before-2.25.json',stats);migrateStats(stats);dirty=true}
  if(!stats.device){stats.device=unwrap($.NSUUID.UUID.UUIDString);dirty=true}
  flushStats()
  receiver=$.EggHandler.alloc.init

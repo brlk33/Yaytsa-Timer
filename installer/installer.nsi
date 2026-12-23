@@ -95,7 +95,7 @@ Section "Install"
   WriteRegStr HKCU "${REGKEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKCU "${REGKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${REGKEY}" "NoRepair" 1
-  WriteRegDWORD HKCU "${REGKEY}" "EstimatedSize" 3200
+  WriteRegDWORD HKCU "${REGKEY}" "EstimatedSize" 8900
 SectionEnd
 
 ; Silent install = self-update: start the new version right away.

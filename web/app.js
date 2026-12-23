@@ -19,7 +19,7 @@ const I18N = {
     autoStart: 'Автозапуск', autoStartDesc: 'Сразу начинать следующий этап',
     goalSet: 'Цель на день', goalDesc: 'Часов работы в день',
     sound: 'Звук', notifications: 'Уведомления', notifDesc: 'Системное уведомление в конце этапа',
-    language: 'Язык', theme: 'Тема', dark: 'Тёмная', light: 'Светлая', system: 'Системная',
+    language: 'Язык', uiSize: 'Размер интерфейса', accentL: 'Цвет', anyColour: 'Любой цвет', tintL: 'Подкрасить фон', tintDesc: 'Немного вашего цвета во всём окне', sessionsL: 'сессий всего', deadlineL: 'Изменить срок', addTimeS: 'Добавить время', inTime: s => `через ${s}`, ofMin: (a, b) => `${a} из ${b} мин`, planIdle: (n, w, b) => `${n} × ${w} мин, перерыв ${b} мин`, planEnd: (w, b) => `${w} мин, перерыв ${b} мин`, uiSizeDesc: 'Ctrl + и Ctrl −, окно меняется вместе с ним', theme: 'Тема', dark: 'Тёмная', light: 'Светлая', system: 'Системная',
     onTop: 'Поверх всех окон',
     dataName: 'Учёт времени', dataDesc: 'Экспорт и импорт истории в CSV или папка с данными',
     openFolder: 'Открыть папку',
@@ -63,8 +63,8 @@ const I18N = {
     dlOver: n => `просрочен на ${n} ${plural(n, 'день', 'дня', 'дней')}`,
     workOn: 'Работать над этим', rename: 'Переименовать', hide: 'Скрыть', unhide: 'Вернуть',
     hiddenN: n => `Скрытые проекты (${n})`, hideHidden: 'Свернуть скрытые', current: 'сейчас',
-    appsLead: 'Как в Steam: время идёт, пока программа открыта. «Активно» — когда её окно на переднем плане, а вы за компьютером.',
-    appsAdd: '+ Добавить программу', appsPick: 'Открыты сейчас', appsNone: 'Пока ничего не отслеживается',
+    appsLead: 'Активное время идёт, когда окно программы впереди, а вы за компьютером. Открытое — всё время, пока программа запущена, даже в фоне. Записываются оба, переключить можно в любой момент.',
+    appsAdd: '+ Добавить программу', appsPick: 'Открыты сейчас', appsNone: 'Пока ничего не отслеживается', appsNoneOut: 'Войдите в аккаунт, и здесь появятся программы с других ваших компьютеров', signIn: 'Войти',
     appsNoCand: 'Откройте нужную программу, и она появится в этом списке', running: 'запущена',
     aToday: 'Сегодня', aWeek: '7 дней', aTotal: 'Всего', aActive: 'активно', aOf: 'из', stopTrack: 'Не отслеживать',
     gSystem: 'Система', launchAtStart: 'Запускать вместе с Windows', launchAtStartDesc: 'Стартует свёрнутой в трей',
@@ -76,7 +76,7 @@ scale: 'Масштаб', appsPickTitle: 'Добавить программу', a
     simpleL: 'Просто таймер', simpleDesc: 'Только время, кнопка и прогресс дня. Проекты, программы и план прячутся, данные остаются',
     modeQ: 'Как будете пользоваться?', modeText: 'Просто таймер — время, кнопка и прогресс дня, ничего лишнего. Или всё сразу: проекты, программы, план, подробная статистика. Поменять можно в любой момент в настройках.',
     modeSimple: 'Просто таймер', modeFull: 'Всё и сразу', nudgeQ: 'Включить полный режим?', nudgeText: 'Похоже, вам интересна статистика. В полном режиме есть проекты, время в программах и план — всё, что вы уже записали, останется.',
-    nudgeYes: 'Включить', nudgeNo: 'Не сейчас', sdGoal: (d, g) => `${d} из ${g}`, sdToday: d => `Сегодня ${d}`, sdStreak: n => `${n} ${plural(n, 'день', 'дня', 'дней')} подряд`, goalHit: 'Цель дня выполнена!',
+    nudgeYes: 'Включить', nudgeNo: 'Не сейчас', sdGoal: (d, g) => `${d} из ${g}`, sdGoalDay: (d, g) => `${d} из ${g} сегодня`, sdToday: d => `Сегодня ${d}`, sdStreak: n => `${n} ${plural(n, 'день', 'дня', 'дней')} подряд`, goalHit: 'Цель дня выполнена!',
     stopHint: 'Стоп — заход от 10 минут сохранится', goalWeek: 'Цель на неделю', goalWeekDesc: 'Часов работы за неделю (с понедельника)', goalWeekL: 'Цель на неделю',
     pWeekL7: '7 дней', editEntry: 'Изменить запись', saveL: 'Сохранить', edited: 'Запись изменена', newProjOnly: 'Такого проекта нет. Откройте список ▾ и нажмите «Создать новый проект»', newProjBtn: 'Создать новый проект', createNamed: n => `Создать «${n}»`, newProjPh: 'Название нового проекта', projCreated: n => `Проект «${n}» создан`,
     adPerHour: 'активных минут в каждые 10 минут', adPerDay: 'активных часов в день', adToHist: 'В историю', adAddQ: (d, a, b) => `Добавить ${d} работы (${a}–${b}) в историю?`, adAdded: d => `Добавлено: ${d}`,
@@ -89,15 +89,13 @@ scale: 'Масштаб', appsPickTitle: 'Добавить программу', a
     offerMute: 'Не предлагать для этой программы', offerSetHere: 'Настроить для этой программы', offerPrograms: 'Подсказки по программам',
     offerNoPrograms: 'Сначала добавьте программу: «Статистика» → «Программы».',
     offerTodayOff: 'Закрыть',
-    planSkipNext: 'Пропустить ближайший', untilShort: 'до', taQ: 'Над чем вы сейчас работаете?', taSub: tm => `Таймер идёт по плану с ${tm}. Выберите задачу — она запишется ко всем заходам этой серии.`, taNewPh: 'Или новая задача', taLater: 'Позже', quickOff: 'Убрать', schedL: 'Весь план…', taSet: n => `Задача: ${n}`, scTaskL: 'Задача', scNameQ: 'Как назвать эту серию?', scNameSub: 'Название запишется ко всем её заходам.', skipToday: 'пропустить сегодня', planRemove: 'удалить', offerTitle: n => `Работаете в ${n}?`, offerBody: 'Уже 5 минут, а таймер не идёт. Запустить его?', offerGo: 'Запустить таймер', offerLater: 'Не сейчас', offerSet: 'Предлагать запустить таймер', offerSetDesc: 'После 5 минут работы, не чаще раза в день для каждой программы', peLater: 'Выберу в тот день', pePh: 'Или впишите задачу', startAtGo: tm => `Запустить в ${tm}`, clashQ: 'Время занято', clashCur: w => `В это время уже идёт серия (${w}). Два таймера сразу не запустить — выберите другое время.`, clashPlan: (w, d) => `Пересекается с планом ${w} (${d.toLowerCase()}). Два таймера сразу не запустить — выберите другое время или измените тот план.`, autoTellQ: w => `Таймер запустится сам ${w}`, autoTellText: 'Даже если вас не будет рядом: в это время он нажмёт «Старт» на любом включённом устройстве. Если вас не было, потом спросит, работали ли вы.', autoQ: tm => `Таймер запустился сам в ${tm}`, autoText: 'Вы работаете с тех пор? Если нет, ничего не засчитается, а план на сегодня отменится.', autoTextDone: 'Вы работали в это время? Если нет, эти заходы не попадут в историю, а план на сегодня отменится.', autoYes: 'Да, работаю', autoNo: 'Нет, отменить', autoCancelled: 'Заход по плану отменён: ничего не засчитано, на сегодня план снят', autoConfirmed: 'Хорошо, заход засчитывается', undone: 'Отменено', redone: 'Возвращено', undoNone: 'Нечего отменять', redoNone: 'Нечего возвращать', hintLong: 'Можно включить длинный перерыв: каждый 4-й перерыв будет длиннее, как в помодоро', hintLongAct: 'Настроить', hintRange: 'Забыли включить таймер? Выделите участок на графике — его можно записать как работу', hintTrack: 'Выберите программы, в которых вы работаете, — таймер покажет, сколько времени вы в них проводите', hintTrackAct: 'Выбрать', skipTomorrow: 'пропустить завтра', skipDay: d => `пропустить в ${d.toLowerCase()}`, skippedToday: 'сегодня пропущено · вернуть', adPerHourH: 'активных минут в каждом часе', adPickHint: 'Проведите по графику с зажатой кнопкой мыши — выделенный участок можно записать в историю как работу (удобно, если забыли включить таймер). Нажатие на участок берёт весь блок работы вокруг. Колесо мыши приближает и отдаляет, Shift + колесо листает.', adNothing: 'В этом промежутке нет активной работы',
-    tabPlan: 'План', planLead: 'Таймер сам запустится в нужное время — на компьютере и на телефоне. Откроете позже — время уже будет идти с начала.',
+    planSkipNext: 'Пропустить ближайший', untilShort: 'до', taQ: 'Над чем вы сейчас работаете?', taSub: tm => `Таймер идёт по плану с ${tm}. Выберите задачу — она запишется ко всем заходам этой серии.`, taNewPh: 'Или новая задача', taLater: 'Позже', quickOff: 'Убрать', schedL: 'Весь план…', taSet: n => `Задача: ${n}`, scTaskL: 'Задача', scNameQ: 'Как назвать эту серию?', scNameSub: 'Название запишется ко всем её заходам.', skipToday: 'пропустить сегодня', planRemove: 'удалить', offerTitle: n => `Работаете в ${n}?`, offerBody: 'Уже 5 минут, а таймер не идёт. Запустить его?', offerGo: 'Запустить таймер', offerLater: 'Не сейчас', offerSet: 'Предлагать запустить таймер', offerSetDesc: 'После 5 минут работы, не чаще раза в день для каждой программы', peLater: 'Выберу в тот день', pePh: 'Или впишите задачу', startAtGo: tm => `Запустить в ${tm}`, clashQ: 'Время занято', clashCur: w => `В это время уже идёт серия (${w}). Два таймера сразу не запустить — выберите другое время.`, clashPlan: (w, d) => `Пересекается с планом ${w} (${d.toLowerCase()}). Два таймера сразу не запустить — выберите другое время или измените тот план.`, autoTellQ: w => `Спрошу вас ${w}`, autoTellText: 'Сам таймер не запустится. Когда придёт время и вы будете рядом, Яйцетаймер спросит, готовы ли вы. Если вас нет, он молча подождёт, а телефон не будет вибрировать.', autoQ: tm => `Таймер запустился сам в ${tm}`, autoText: 'Вы работаете с тех пор? Если нет, ничего не засчитается, а план на сегодня отменится.', autoTextDone: 'Вы работали в это время? Если нет, эти заходы не попадут в историю, а план на сегодня отменится.', autoYes: 'Да, работаю', autoNo: 'Нет, отменить', autoCancelled: 'Заход по плану отменён: ничего не засчитано, на сегодня план снят', autoConfirmed: 'Хорошо, заход засчитывается', undone: 'Отменено', redone: 'Возвращено', undoNone: 'Нечего отменять', redoNone: 'Нечего возвращать', hintLong: 'Можно включить длинный перерыв: каждый 4-й перерыв будет длиннее, как в помодоро', hintLongAct: 'Настроить', hintRange: 'Забыли включить таймер? Выделите участок на графике — его можно записать как работу', hintTrack: 'Выберите программы, в которых вы работаете, — таймер покажет, сколько времени вы в них проводите', hintTrackAct: 'Выбрать', skipTomorrow: 'пропустить завтра', skipDay: d => `пропустить в ${d.toLowerCase()}`, skippedToday: 'сегодня пропущено · вернуть', adPerHourH: 'активных минут в каждом часе', adPickHint: 'Проведите по графику с зажатой кнопкой мыши — выделенный участок можно записать в историю как работу (удобно, если забыли включить таймер). Нажатие на участок берёт весь блок работы вокруг. Колесо мыши приближает и отдаляет, Shift + колесо листает.', adNothing: 'В этом промежутке нет активной работы',
+    tabPlan: 'План', planLead: 'В нужное время Яйцетаймер спросит, готовы ли вы, и запустится только после вашего «Начать». Если вас нет, он молча подождёт: без звука и вибрации.',
     planAdd: '+ Добавить время', planNextL: 'Следующий старт:', planNone: 'Ничего не запланировано', planEmpty: 'Например: по будням в 7:30 — два захода',
     planOnOff: 'Включить или выключить', planNew: 'Новое время', planEditT: 'Время старта', peTimeL: 'Во сколько', peRepeatL: 'Повтор',
-    peWeekly: 'По дням', peOnce: 'Один раз', planSave: 'Сохранить', planSaved: w => `Таймер запустится ${w}`, planSkipped: w => `Пропущено: ${w}`,
-    planBusy: tm => `Старт по плану в ${tm} пропущен — таймер был занят`, planLate: tm => `Таймер идёт по плану с ${tm}`,
-    planGoTitle: 'Пора работать', planGoBody: (n, l) => `Начался запланированный старт: ${n}${l ? ` · ${l}` : ''}.`,
-    planMissedQ: 'Засчитать запланированную работу?', planMissedText: (tm, n, d) => `По плану в ${tm}: ${n}. Таймер в это время нигде не был открыт. Засчитать ${d} в историю?`,
-    planMissedYes: 'Засчитать', planMissedNo: 'Нет', tomorrowL: 'завтра', atTime: tm => `в ${tm}`, endlessL: 'без конца',
+    peWeekly: 'По дням', peOnce: 'Один раз', planSave: 'Сохранить', planSaved: w => `Напомню ${w}`, planSkipped: w => `Пропущено: ${w}`,
+    readyQ: 'Готовы работать?', readySub: (tm, n, l) => `По плану в ${tm} · ${n}${l ? ` · ${l}` : ''}`, readyGo: 'Начать', readyNo: 'Не сегодня', readyLater: 'Позже', readySet: 'Открыть план', readyOff: 'План на сегодня снят', readyOn: 'Таймер идёт',
+    tomorrowL: 'завтра', atTime: tm => `в ${tm}`, endlessL: 'без конца',
     everyDay: 'Каждый день', weekdays: 'По будням', weekends: 'По выходным', planTotal: d => `всего ${d}`, untilL: tm => `до ${tm}`,
     crashTitle: 'В прошлый раз Яйцетаймер закрылся неожиданно', crashAt: at => `Это случилось около ${at}. Всё сохраняется по ходу работы, так что прогресс на месте.`,
     crashRun: (d, all) => `Заход продолжается: прошло ${d} из ${all}.`, crashPaused: (d, all) => `Заход на паузе: сохранено ${d} из ${all}.`,
@@ -110,7 +108,7 @@ scale: 'Масштаб', appsPickTitle: 'Добавить программу', a
     archive: 'Архив', archiveN: n => `Архив · ${n}`, archived: 'Проект выполнен и в архиве', markDone: 'Выполнено', restore: 'Вернуть из архива',
     archEmpty: 'Здесь будут выполненные проекты', doneOn: d => `выполнен ${d}`, newProj: n => `Новый проект «${n}»`, pickProj: 'Выбрать проект',
     startAt: 'Начать позже', clearStart: 'Начать сейчас',
-    dayEnd: 'Закончить день', dayReopen: 'Вернуть день', dayStartL: 'Новый день начинается в', dayNow: d => `Рабочий день: ${d}`, dayNight: (d, till) => `Идёт рабочий день: ${d}. Ночная работа до ${till} засчитывается в него`,
+    dayEnd: 'Закончить день', dayReopen: 'Вернуть день', dayStartL: 'Начало нового дня', dayNow: d => `Рабочий день: ${d}`, dayNight: (d, till) => `Идёт рабочий день: ${d}. Ночная работа до ${till} засчитывается в него`,
     dayDone: (d, at) => `${d}: день закончен в ${at}`, dayEndQ: 'Закончить рабочий день?', dayEndText: (d, dur) => `${d} — ${dur} работы. Всё, что начнёте после этого, даже ночью, пойдёт в следующий день.`,
     dayEndRun: 'Таймер остановится.', dayEnded: (d, dur) => `${d}: ${dur}. Хорошего отдыха!`, dayReopened: 'День продолжается',
     modeTime: 'По времени суток', pvOff: 'Без таймера', pvNone: 'Без проекта', pvOther: 'Другие проекты', pvBarHint: 'Столбик — сколько минут из каждых 30 вы работали. Полоса ниже — точное время.',
@@ -132,7 +130,7 @@ scale: 'Масштаб', appsPickTitle: 'Добавить программу', a
     autoStart: 'Auto-start', autoStartDesc: 'Start the next phase automatically',
     goalSet: 'Daily goal', goalDesc: 'Hours of focus per day',
     sound: 'Sound', notifications: 'Notifications', notifDesc: 'System notification when a phase ends',
-    language: 'Language', theme: 'Theme', dark: 'Dark', light: 'Light', system: 'System',
+    language: 'Language', uiSize: 'Interface size', accentL: 'Colour', anyColour: 'Any colour', tintL: 'Tint the background', tintDesc: 'A little of your colour across the window', sessionsL: 'sessions in all', deadlineL: 'Change the date', addTimeS: 'Add time', inTime: s => `in ${s}`, ofMin: (a, b) => `${a} of ${b} min`, planIdle: (n, w, b) => `${n} × ${w} min, ${b} min break`, planEnd: (w, b) => `${w} min, ${b} min break`, uiSizeDesc: 'Ctrl + and Ctrl −; the window changes with it', theme: 'Theme', dark: 'Dark', light: 'Light', system: 'System',
     onTop: 'Always on top',
     dataName: 'Time log', dataDesc: 'Export and import history as CSV, or open the data folder',
     openFolder: 'Open folder',
@@ -176,8 +174,8 @@ scale: 'Масштаб', appsPickTitle: 'Добавить программу', a
     dlOver: n => `${n} day${n === 1 ? '' : 's'} overdue`,
     workOn: 'Work on this', rename: 'Rename', hide: 'Hide', unhide: 'Restore',
     hiddenN: n => `Hidden projects (${n})`, hideHidden: 'Collapse hidden', current: 'now',
-    appsLead: 'Like Steam: time counts while the program is open. “Active” is when its window is in front and you’re at the PC.',
-    appsAdd: '+ Add a program', appsPick: 'Open right now', appsNone: 'Nothing is tracked yet',
+    appsLead: 'Active time counts while the program’s window is in front and you’re at the computer. Open time is all the time the program is running, even in the background. Both are always recorded, so you can switch at any moment.',
+    appsAdd: '+ Add a program', appsPick: 'Open right now', appsNone: 'Nothing is tracked yet', appsNoneOut: 'Sign in to see the programs from your other computers here', signIn: 'Sign in',
     appsNoCand: 'Open the program you want and it will show up here', running: 'running',
     aToday: 'Today', aWeek: '7 days', aTotal: 'Total', aActive: 'active', aOf: 'of', stopTrack: 'Stop tracking',
     gSystem: 'System', launchAtStart: 'Launch with Windows', launchAtStartDesc: 'Starts hidden in the tray',
@@ -189,7 +187,7 @@ scale: 'Zoom', appsPickTitle: 'Add a program', appsSearchPh: 'Search programs on
     simpleL: 'Just a timer', simpleDesc: 'Only the time, the key and the day’s progress. Projects, apps and plan step aside; your data stays',
     modeQ: 'How will you use it?', modeText: 'Just a timer: the time, the key and the day’s progress, nothing else. Or everything: projects, apps, a plan and detailed stats. You can switch any time in Settings.',
     modeSimple: 'Just a timer', modeFull: 'Everything', nudgeQ: 'Turn on the full mode?', nudgeText: 'Looks like you like the stats. The full mode adds projects, time in apps and a plan; everything you have recorded stays.',
-    nudgeYes: 'Turn on', nudgeNo: 'Not now', sdGoal: (d, g) => `${d} of ${g}`, sdToday: d => `Today ${d}`, sdStreak: n => `${n}-day streak`, goalHit: 'Daily goal reached!',
+    nudgeYes: 'Turn on', nudgeNo: 'Not now', sdGoal: (d, g) => `${d} of ${g}`, sdGoalDay: (d, g) => `${d} of ${g} today`, sdToday: d => `Today ${d}`, sdStreak: n => `${n}-day streak`, goalHit: 'Daily goal reached!',
     stopHint: 'Stop: a session of 10 minutes or more is kept', goalWeek: 'Weekly goal', goalWeekDesc: 'Hours of work per week (from Monday)', goalWeekL: 'This week’s goal',
     pWeekL7: '7 days', editEntry: 'Edit entry', saveL: 'Save', edited: 'Entry changed', newProjOnly: 'No such project. Open the list ▾ and press “Create a new project”', newProjBtn: 'Create a new project', createNamed: n => `Create “${n}”`, newProjPh: 'New project name', projCreated: n => `Project “${n}” created`,
     adPerHour: 'active minutes in every 10 minutes', adPerDay: 'active hours per day', adToHist: 'To history', adAddQ: (d, a, b) => `Add ${d} of work (${a}–${b}) to your history?`, adAdded: d => `Added: ${d}`,
@@ -201,15 +199,13 @@ scale: 'Zoom', appsPickTitle: 'Add a program', appsSearchPh: 'Search programs on
     activitySelection: d => `To add · ${d}`,
     offerMute: 'Never suggest for this program', offerSetHere: 'Settings for this program', offerPrograms: 'Suggestions by program',
     offerNoPrograms: 'Add a program first: Stats → Apps.', offerTodayOff: 'Close',
-    planSkipNext: 'Skip the next one', untilShort: 'to', taQ: 'What are you working on?', taSub: tm => `The timer has been running as planned since ${tm}. Pick a task: it goes to every session of this run.`, taNewPh: 'Or a new task', taLater: 'Later', quickOff: 'Remove', schedL: 'Full plan…', taSet: n => `Task: ${n}`, scTaskL: 'Task', scNameQ: 'Name this series', scNameSub: 'The name goes to all its sessions.', skipToday: 'skip today', planRemove: 'remove', offerTitle: n => `Working in ${n}?`, offerBody: 'Five minutes in, and the timer isn’t running. Start it?', offerGo: 'Start the timer', offerLater: 'Not now', offerSet: 'Offer to start the timer', offerSetDesc: 'After five minutes of work, once a day per program', peLater: 'Pick on the day', pePh: 'Or type a task', startAtGo: tm => `Start at ${tm}`, clashQ: 'That time is taken', clashCur: w => `A run is already going then (${w}). Two timers can’t run at once: pick another time.`, clashPlan: (w, d) => `It overlaps the plan ${w} (${d}). Two timers can’t run at once: pick another time or change that plan.`, autoTellQ: w => `The timer will start by itself ${w}`, autoTellText: 'Even if you are away: at that time it presses Start on any device that is on. If you weren’t there, it will ask later whether you worked.', autoQ: tm => `The timer started by itself at ${tm}`, autoText: 'Have you been working since then? If not, nothing counts and today’s plan is called off.', autoTextDone: 'Were you working then? If not, those sessions stay out of your history and today’s plan is called off.', autoYes: 'Yes, I am', autoNo: 'No, cancel', autoCancelled: 'Planned run cancelled: nothing counted, today’s plan is off', autoConfirmed: 'Fine, the run counts', undone: 'Undone', redone: 'Redone', undoNone: 'Nothing to undo', redoNone: 'Nothing to redo', hintLong: 'You can turn on a long break: every 4th break gets longer, pomodoro style', hintLongAct: 'Set up', hintRange: 'Forgot the timer? Mark a stretch on the chart and log it as work', hintTrack: 'Pick the programs you work in, and the timer will show how much time you spend in them', hintTrackAct: 'Pick', skipTomorrow: 'skip tomorrow', skipDay: d => `skip ${d}`, skippedToday: 'skipped today · undo', adPerHourH: 'active minutes in each hour', adPickHint: 'Drag across the chart to mark a stretch and add it to your history as work (handy if you forgot the timer). A click takes the whole block of work around it. The mouse wheel zooms, Shift + wheel moves along.', adNothing: 'No active work in this stretch',
-    tabPlan: 'Plan', planLead: 'The timer starts by itself at the time you set, on the PC and on the phone. Open it later and the time is already running from the start.',
+    planSkipNext: 'Skip the next one', untilShort: 'to', taQ: 'What are you working on?', taSub: tm => `The timer has been running as planned since ${tm}. Pick a task: it goes to every session of this run.`, taNewPh: 'Or a new task', taLater: 'Later', quickOff: 'Remove', schedL: 'Full plan…', taSet: n => `Task: ${n}`, scTaskL: 'Task', scNameQ: 'Name this series', scNameSub: 'The name goes to all its sessions.', skipToday: 'skip today', planRemove: 'remove', offerTitle: n => `Working in ${n}?`, offerBody: 'Five minutes in, and the timer isn’t running. Start it?', offerGo: 'Start the timer', offerLater: 'Not now', offerSet: 'Offer to start the timer', offerSetDesc: 'After five minutes of work, once a day per program', peLater: 'Pick on the day', pePh: 'Or type a task', startAtGo: tm => `Start at ${tm}`, clashQ: 'That time is taken', clashCur: w => `A run is already going then (${w}). Two timers can’t run at once: pick another time.`, clashPlan: (w, d) => `It overlaps the plan ${w} (${d}). Two timers can’t run at once: pick another time or change that plan.`, autoTellQ: w => `I’ll ask you ${w}`, autoTellText: 'The timer won’t start by itself. When the time comes and you are here, Яйцетаймер asks if you are ready. If you are away it waits quietly, and the phone doesn’t vibrate.', autoQ: tm => `The timer started by itself at ${tm}`, autoText: 'Have you been working since then? If not, nothing counts and today’s plan is called off.', autoTextDone: 'Were you working then? If not, those sessions stay out of your history and today’s plan is called off.', autoYes: 'Yes, I am', autoNo: 'No, cancel', autoCancelled: 'Planned run cancelled: nothing counted, today’s plan is off', autoConfirmed: 'Fine, the run counts', undone: 'Undone', redone: 'Redone', undoNone: 'Nothing to undo', redoNone: 'Nothing to redo', hintLong: 'You can turn on a long break: every 4th break gets longer, pomodoro style', hintLongAct: 'Set up', hintRange: 'Forgot the timer? Mark a stretch on the chart and log it as work', hintTrack: 'Pick the programs you work in, and the timer will show how much time you spend in them', hintTrackAct: 'Pick', skipTomorrow: 'skip tomorrow', skipDay: d => `skip ${d}`, skippedToday: 'skipped today · undo', adPerHourH: 'active minutes in each hour', adPickHint: 'Drag across the chart to mark a stretch and add it to your history as work (handy if you forgot the timer). A click takes the whole block of work around it. The mouse wheel zooms, Shift + wheel moves along.', adNothing: 'No active work in this stretch',
+    tabPlan: 'Plan', planLead: 'At the time you set, Яйцетаймер asks if you are ready and starts only when you press Start. If you are away it waits quietly: no sound, no vibration.',
     planAdd: '+ Add a time', planNextL: 'Next start:', planNone: 'Nothing planned', planEmpty: 'For example: weekdays at 7:30, two sessions',
     planOnOff: 'Turn on or off', planNew: 'New time', planEditT: 'Start time', peTimeL: 'At', peRepeatL: 'Repeat',
-    peWeekly: 'On days', peOnce: 'Once', planSave: 'Save', planSaved: w => `The timer will start ${w}`, planSkipped: w => `Skipped: ${w}`,
-    planBusy: tm => `The planned start at ${tm} was skipped: the timer was busy`, planLate: tm => `The timer is running as planned since ${tm}`,
-    planGoTitle: 'Time to work', planGoBody: (n, l) => `Your planned start has begun: ${n}${l ? ` · ${l}` : ''}.`,
-    planMissedQ: 'Count the planned work?', planMissedText: (tm, n, d) => `Planned at ${tm}: ${n}. The timer wasn’t open anywhere then. Add ${d} to your history?`,
-    planMissedYes: 'Add it', planMissedNo: 'No', tomorrowL: 'tomorrow', atTime: tm => `at ${tm}`, endlessL: 'no end',
+    peWeekly: 'On days', peOnce: 'Once', planSave: 'Save', planSaved: w => `I’ll ask you ${w}`, planSkipped: w => `Skipped: ${w}`,
+    readyQ: 'Ready to work?', readySub: (tm, n, l) => `Planned for ${tm} · ${n}${l ? ` · ${l}` : ''}`, readyGo: 'Start', readyNo: 'Not today', readyLater: 'Later', readySet: 'Open the plan', readyOff: 'Today’s plan is off', readyOn: 'The timer is running',
+    tomorrowL: 'tomorrow', atTime: tm => `at ${tm}`, endlessL: 'no end',
     everyDay: 'Every day', weekdays: 'Weekdays', weekends: 'Weekends', planTotal: d => `${d} in all`, untilL: tm => `till ${tm}`,
     crashTitle: 'Яйцетаймер closed unexpectedly last time', crashAt: at => `It happened around ${at}. Everything is saved as you go, so your progress is still here.`,
     crashRun: (d, all) => `The session goes on: ${d} of ${all} done.`, crashPaused: (d, all) => `The session is paused: ${d} of ${all} saved.`,
@@ -240,10 +236,12 @@ function plural(n, one, few, many) {
 /* ================= State ================= */
 const api = window.focusApi;
 const ANDROID = !!api.android;
+const CLASSIC = false; // the phone's look before 4.1; it has the same design as the computer now
+if (!CLASSIC) Object.assign(I18N.ru, { ad90: '3 мес.', adAll: 'Всё' }); // five periods on one line
 const DEFAULTS = {
   work: 25, brk: 5, autoStart: false, sound: true, notify: true,
   lang: 'ru', theme: 'dark', goal: 4, alwaysOnTop: false, popup: true, closeToTray: true,
-  dayStart: 5, zoom: 1, chartMode: 'bars', heatRange: 13, seriesCount: 0, appsRange: 1, goalWeek: 0, simple: false, modeAsked: 0, appOffer: true, longOn: false, longBrk: 15, longEvery: 4,
+  dayStart: 5, zoom: 1, chartMode: 'bars', heatRange: 13, seriesCount: 0, appsRange: 1, appsTime: 'active', goalWeek: 0, simple: false, modeAsked: 0, appOffer: true, accent: '#f2b13e', tint: false, longOn: false, longBrk: 15, longEvery: 4,
 };
 const MIN_SAVE_SEC = 10 * 60; // a session stopped by hand is kept only from 10 minutes on
 const ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
@@ -254,6 +252,7 @@ const LIMITS = {
   goalWeek: { min: 0, max: 80, step: 1 },
   longBrk: { min: 5, max: 60, step: 5 },
   longEvery: { min: 2, max: 8, step: 1 },
+  zoom: ZOOM,
   dayStart: { min: 0, max: 10, step: 1 }, // the hour a new workday begins
   seriesCount: { min: 0, max: 12, step: 1 }, // 0 = endless
 };
@@ -406,7 +405,7 @@ function renderDayLine() {
     set(b.querySelector('span'), st.closed ? t('dayReopen') : t('dayEnd'));
   });
   set($('#dayNow'), st.closed ? t('dayDone')(dayLong(st.closed), hm(st.at))
-    : night ? t('dayNight')(dayLong(st.d0), `${pad(settings.dayStart)}:00`) : t('dayNow')(dayLong(st.d0)));
+    : night ? t('dayNight')(dayLong(st.d0), `${pad(settings.dayStart)}:00`) : CLASSIC ? t('dayNow')(dayLong(st.d0)) : dayLong(st.d0));
 }
 function afterDayChange() {
   persistNow();
@@ -607,6 +606,7 @@ async function stopEarly() {
 let alertIsTest = false;
 let brkMinNow = 0; // minutes of the break that just began (a long one is longer than settings.brk)
 function alertTexts(finished, test, forceAuto) {
+  const workMin = series ? Math.round(series.work / 60000) : settings.work; // a run has its own length
   if (finished === 'work' && !test && !forceAuto && !series) {
     return { next: 'break', auto: true, single: true, title: t('singleDoneTitle'), body: t('singleDoneBody')(settings.work), goLabel: '', okLabel: t('gotIt') };
   }
@@ -616,7 +616,7 @@ function alertTexts(finished, test, forceAuto) {
     next, auto,
     title: test ? t('testTitle') : (next === 'break' ? t('nBreakTitle') : t('nWorkTitle')),
     body: auto
-      ? (next === 'break' ? t('aBreakAuto')(brkMinNow || settings.brk) : t('aWorkAuto')(settings.work))
+      ? (next === 'break' ? t('aBreakAuto')(brkMinNow || settings.brk) : t('aWorkAuto')(workMin))
       : (next === 'break' ? t('aBreakBody')(settings.work, brkMinNow || settings.brk) : t('aWorkBody')(settings.work)),
     goLabel: next === 'break' ? t('goBreak') : t('goWork'),
     okLabel: auto ? t('gotIt') : t('later'),
@@ -638,7 +638,7 @@ function alertPhaseEnd(finished, test, forceAuto) {
   } else {
     chime(next);
     if (settings.notify) {
-      api.notify(title, single ? body : next === 'break' ? t('nBreakBody')(brkMinNow || settings.brk) : t('nWorkBody')(settings.work));
+      api.notify(title, single ? body : next === 'break' ? t('nBreakBody')(brkMinNow || settings.brk) : t('nWorkBody')(series ? Math.round(series.work / 60000) : settings.work));
     }
   }
 }
@@ -757,6 +757,7 @@ const seriesWorksDone = (s, at) => {
 
 // Brings the timer in line with the schedule; logs work sessions that ended meanwhile.
 // Returns true when the phase changed since the last call.
+let begunElsewhere = 0; // a run somebody just started on another device: a clock a second behind must not announce it here
 function applySeries(quiet) {
   const s = series;
   if (!s) return false;
@@ -792,7 +793,7 @@ function applySeries(quiet) {
   timer.running = !p.waiting && !s.pausedAt;
   timer.endAt = timer.running ? p.end : 0;
   timer.remaining = p.waiting ? timer.total : Math.max(0, p.end - at);
-  if (changed && !quiet && prev && now - p.start < 4000) {
+  if (changed && !quiet && prev && now - p.start < 4000 && p.start !== begunElsewhere) {
     // a new phase began while we watched: the same alert as a normal phase end, already running
     if (p.phase === 'break') celebrate(s.work);
     brkMinNow = p.phase === 'break' ? Math.round((p.end - p.start) / 60000) : 0; // a long break says how long it is
@@ -900,6 +901,7 @@ function syncHost() {
 }
 function applyHostTimer(s) {
   if (!s || (s.phase !== 'work' && s.phase !== 'break') || !(s.total > 0)) return false;
+  if (unattended(s.series)) return false;
   if (validSeries(s.series)) { series = { logged: 0, pausedAt: 0, ...(series || {}), ...s.series }; seriesPos = ''; applySeries(true); return true; }
   if (series && !s.series) { series = null; seriesPos = ''; }
   TIMER_KEYS.forEach(k => { if (k in s) timer[k] = s[k]; });
@@ -932,7 +934,7 @@ function renderTimer() {
   const isWork = timer.phase === 'work';
   const touched = !isUntouched();
 
-  $('#time').textContent = fmtClock(rem);
+  if (CLASSIC) $('#time').textContent = fmtClock(rem); else MO.clock(fmtClock(rem), timer.running);
   $('#time').classList.toggle('paused', touched && !timer.running);
 
   const tag = $('#phaseTag');
@@ -940,7 +942,7 @@ function renderTimer() {
   tag.textContent = isWork ? t('work') : longNow ? t('longBreakL') : t('break');
   tag.classList.toggle('break', !isWork);
 
-  const endless = isEndless();
+  const endless = isEndless(), run0 = !!series && !seriesPos.startsWith('wait');
   let info = series
     ? (seriesPos.startsWith('wait') ? seriesWaitText()
       : endless ? t('session')(seriesAt(series, series.pausedAt || Date.now()).idx + 1)
@@ -957,6 +959,19 @@ function renderTimer() {
   ring.style.strokeDashoffset = String(289.03 * (1 - ratio));
   ring.classList.toggle('break', !isWork);
   ring.classList.toggle('empty', ratio <= 0);
+  if (!CLASSIC) {
+    // this session at a glance: how much of it is done, which one it is, minutes on the right
+    const waits = !!series && seriesPos.startsWith('wait'), tot = Math.round(timer.total / 60000);
+    MO.fill(touched || series ? Math.min(1, Math.max(0, ratio)) : 0);
+    $('#prog').classList.toggle('break', !isWork);
+    $('#prog').setAttribute('aria-valuenow', Math.round(ratio * 100));
+    const l = isWork || waits ? info : `${tag.textContent}${touched && !timer.running ? ` · ${t('paused')}` : ''}`, r = waits ? '' : t('ofMin')(Math.floor(ratio * tot + 1e-6), tot);
+    if ($('#progL').textContent !== l) $('#progL').textContent = l;
+    if ($('#progR').textContent !== r) $('#progR').textContent = r;
+    const nt = touched || run0 ? fmtClock(rem) : '';
+    if ($('#navTime').textContent !== nt) $('#navTime').textContent = nt;
+  }
+  $('#time').classList.toggle('long', $('#time').textContent.length > 5);
   $('#face').classList.toggle('break', !isWork);
   $('#face').classList.toggle('running', timer.running);
 
@@ -972,8 +987,9 @@ function renderTimer() {
   const idleNow = !series && isUntouched() && timer.phase === 'work';
   $('#btnSkip').hidden = run ? timer.phase !== 'break' : (!!series || timer.phase !== 'break');
   $('#btnReset').hidden = seriesOn ? true : run ? false : (!series && !(timer.phase === 'work' && touched));
+  if (!CLASSIC) { $('#btnSkip').disabled = $('#btnSkip').hidden; $('#btnReset').disabled = $('#btnReset').hidden; } // shown pale, not pressable
   $('#btnReset').title = run ? t('endStop') : series ? t('reset') : t('stopHint');
-  if (ANDROID) {
+  if (CLASSIC) {
     // phone: a triangle that flows into two bars, or into a stop square
     // and the word next to it, as on the PC: one key, one look
     if (!btn.dataset.ico) { btn.dataset.ico = '1'; btn.innerHTML = PLAY_PAUSE_SVG + '<span class="bs-l"></span>'; }
@@ -982,18 +998,22 @@ function renderTimer() {
     const bl = btn.querySelector('.bs-l');
     if (bl && bl.textContent !== btnText) bl.textContent = btnText;
     btn.setAttribute('aria-label', btnText);
-  } else btn.textContent = btnText; // PC: the word, as before
+  } else {
+    // PC: the yolk is the sign, the word is its name
+    MO.setSign(seriesOn ? 'stop' : timer.running ? 'pause' : 'play');
+    if (btn.title !== btnText) { btn.title = btnText; btn.setAttribute('aria-label', btnText); }
+  }
   btn.classList.toggle('secondary', timer.running);
 
   const goalH = settings.goal;
   const tSec = todaySec();
   $('#todayVal').textContent = goalH > 0 ? `${fmtDur(tSec)} / ${fmtHours(goalH)}` : fmtDur(tSec);
-  if (ANDROID) $('#faceToday').textContent = series ? info : $('#todayVal').textContent;
+  if (CLASSIC) $('#faceToday').textContent = series ? info : $('#todayVal').textContent;
   // idle (nothing started): the phone shows the setup wheels instead of the ring
   const idle = !series && isUntouched() && timer.phase === 'work';
   const wasIdle = $('#view-timer').classList.contains('idle');
   $('#view-timer').classList.toggle('idle', idle);
-  if (ANDROID && wasIdle !== idle && lastTick) kick(idle ? $('.dials') : $('#face'), 'appear');
+  if (CLASSIC && wasIdle !== idle && lastTick) kick(idle ? $('.dials') : $('#face'), 'appear');
   $('#view-timer').classList.toggle('in-series', !!series);
   $('#view-timer').classList.toggle('no-brk', !series && !settings.simple && settings.seriesCount === 1);
   renderWhen();
@@ -1015,35 +1035,43 @@ function renderTimer() {
 }
 
 
-/* ---------- PC timer page: the settings of a run as a row of chips ----------
-   "💼 25 min · ☕ 5 min · ↻ ∞ · 🕗" instead of a column of steppers; a chip opens its own small
-   control (the start time opens the quick start). Shown only before a run starts. */
+/* ---------- PC timer page: the settings of a run behind one button ----------
+   "25 / 5 min"; it opens a small card with work, break, sessions and a later start.
+   Shown only before a run starts. */
 function renderChips() {
   const box = $('#tChips');
-  if (!box || ANDROID) return;
-  const set = (k, txt) => { const s = box.querySelector(`[data-chip="${k}"] span`); if (s && s.textContent !== txt) s.textContent = txt; };
-  set('work', fmtMinutes(settings.work));
-  set('brk', fmtMinutes(settings.brk));
-  set('seriesCount', settings.seriesCount > 0 ? t('seriesN')(settings.seriesCount) : '∞');
-  const n = nextPlan();
-  set('when', n ? (startOfDay(n.at) === startOfDay() ? hm(n.at) : `${hm(n.at)} +1`) : t('startAt'));
-  box.querySelector('[data-chip="when"]').classList.toggle('set', !!n);
-  box.querySelector('[data-chip="brk"]').hidden = !settings.simple && settings.seriesCount === 1; // one session has no break
+  if (!box || CLASSIC) return;
+  const hasBrk = !!settings.simple || settings.seriesCount !== 1; // one session has no break
+  const n = settings.simple ? null : nextPlan();
+  const cnt = settings.simple ? 0 : settings.seriesCount;
+  const txt = !hasBrk ? fmtMinutes(settings.work) : settings.work + ' / ' + settings.brk;
+  box.title = !hasBrk ? '' : cnt > 1 ? t('planIdle')(cnt, settings.work, settings.brk) : t('planEnd')(settings.work, settings.brk);
+  const chip = box.querySelector('.tchip'), s = chip.querySelector('span');
+  if (s.textContent !== txt) s.textContent = txt;
+  chip.classList.toggle('set', !!n);
+  if (!chipKey) return;
+  const r = $('#chipPop [data-r="brk"]');
+  if (r) r.hidden = !hasBrk;
+  const w = $('#chipPop .cp-when');
+  if (w) w.textContent = n ? (startOfDay(n.at) === startOfDay() ? hm(n.at) : `${hm(n.at)} +1`) : t('startAt');
 }
 let chipKey = '';
 function openChip(btn) {
-  const key = btn.dataset.chip, pop = $('#chipPop');
-  if (key === 'when') { closeChip(); quickStart(btn); return; }
-  if (chipKey === key) { closeChip(); return; }
-  chipKey = key;
-  const title = { work: t('work'), brk: t('break'), seriesCount: t('seriesCountL') }[key];
-  pop.innerHTML = `<div class="cp-title">${esc(title)}</div><div class="stepper" data-key="${key}"></div>`;
+  const pop = $('#chipPop');
+  if (chipKey) { closeChip(); return; }
+  chipKey = btn.dataset.chip;
+  const row = (key, name) => `<div class="cp-row" data-r="${key}"><span>${esc(name)}</span><div class="stepper" data-key="${key}"></div></div>`;
+  pop.innerHTML = row('work', t('work')) + row('brk', t('break'))
+    + (settings.simple ? '' : row('seriesCount', t('seriesCountL')) + `<div class="cp-row"><span>${esc(t('seriesStart'))}</span><button class="ghost cp-when" type="button"></button></div>`);
   pop.hidden = false;
   renderSteppers();
+  renderChips();
+  const later = pop.querySelector('.cp-when');
+  if (later) later.addEventListener('click', () => { closeChip(); quickStart(btn); });
   const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
   pop.style.left = `${Math.min(Math.max(10, r.left + r.width / 2 - w / 2), innerWidth - w - 10)}px`;
-  pop.style.top = `${r.bottom + 8 + h > innerHeight - 10 ? r.top - h - 8 : r.bottom + 8}px`;
-  $$('#tChips .tchip').forEach(b => b.classList.toggle('open', b === btn));
+  pop.style.top = `${Math.max(10, Math.min(r.bottom + 6, innerHeight - h - 10))}px`;
+  btn.classList.add('open');
 }
 function closeChip() {
   chipKey = '';
@@ -1051,21 +1079,31 @@ function closeChip() {
   $$('#tChips .tchip').forEach(b => b.classList.remove('open'));
 }
 function bindChips() {
-  if (ANDROID) return;
+  if (CLASSIC) return;
+  // the task and the lengths share one row on the computer
+  const line = document.createElement('div'), lw = $('.label-wrap'), inner = document.createElement('div');
+  line.className = 'tline';
+  inner.className = 'lw-in';
+  lw.before(line);
+  inner.append($('#label'), $('#labelChev'));
+  lw.prepend(inner);
+  line.append(lw);
+  $('#under').append($('#tChips'));
+  if ($('#labelMeta')) line.after($('#labelMeta'));
   $('#tChips').addEventListener('click', e => { const b = e.target.closest('.tchip'); if (b) openChip(b); });
   document.addEventListener('mousedown', e => { if (chipKey && !e.target.closest('#chipPop') && !e.target.closest('.tchip')) closeChip(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && chipKey) closeChip(); });
   addEventListener('resize', () => { if (chipKey) closeChip(); });
 }
 function renderSteppers() {
-  if (ANDROID) renderDials();
+  if (CLASSIC) renderDials();
   $$('.stepper[data-key]').forEach(el => {
     const key = el.dataset.key;
     const lim = LIMITS[key];
     const v = settings[key];
     const cnt = key === 'seriesCount', endless = cnt && !(v > 0);
     const label = key === 'goal' || key === 'goalWeek' ? fmtHours(v) : cnt ? (endless ? t('endless') : t('seriesN')(v))
-      : key === 'longEvery' ? t('everyN')(v) : key === 'dayStart' ? `${pad(v)}:00` : fmtMinutes(v);
+      : key === 'longEvery' ? t('everyN')(v) : key === 'zoom' ? `${Math.round(v * 100)}%` : key === 'dayStart' ? `${pad(v)}:00` : fmtMinutes(v);
     if (!el.firstChild) {
       // the number of sessions: − 2 + and a separate ∞ switch next to it (on = endless)
       el.innerHTML = '<button class="dec" aria-label="−">−</button><span class="val"></span><button class="inc" aria-label="+">+</button>'
@@ -1143,7 +1181,7 @@ function applyMode() {
   document.documentElement.classList.toggle('simple', !!settings.simple);
   if (settings.simple && SIMPLE_HIDDEN.includes(view)) $('.tab[data-view="timer"]').click();
   fitTabs();
-  if (ANDROID && typeof setPager === 'function') setPager(false);
+  if (CLASSIC && typeof setPager === 'function') setPager(false);
 }
 // First start of a new user: which way to use it (old users keep everything, without a question)
 function maybeAskMode() {
@@ -1180,7 +1218,7 @@ function dayStreak() {
 }
 function renderSimpleDay() {
   const done = todaySec(), goal = settings.goal * 3600;
-  const txt = goal > 0 ? t('sdGoal')(fmtDur(done), fmtHours(settings.goal)) : t('sdToday')(fmtDur(done));
+  const txt = goal > 0 ? t(CLASSIC ? 'sdGoal' : 'sdGoalDay')(fmtDur(done), fmtHours(settings.goal)) : t('sdToday')(fmtDur(done));
   if ($('#sdDone').textContent !== txt) $('#sdDone').textContent = txt;
   const st = ''; // no streak here: the day is enough (2.19.2)
   if ($('#sdStreak').textContent !== st) $('#sdStreak').textContent = st;
@@ -1194,11 +1232,12 @@ function renderSimpleDay() {
     persist();
     kick($('#simpleDay'), 'win');
     toast(t('goalHit'));
+    if (!CLASSIC) MO.bloom($('#simpleDay'), 260);
   }
 }
 // PC tab bar: six tabs must fit any window and language — tighter spacing first, then icons only
 function fitTabs() {
-  if (ANDROID) return;
+  if (CLASSIC) return;
   const bar = $('.tabs');
   if (!bar) return;
   const steps = ['tight', 'tighter', 'icons'];
@@ -1224,6 +1263,7 @@ function effectiveTheme() {
 }
 function applyTheme() {
   document.documentElement.dataset.theme = effectiveTheme();
+  applyAccent();
   api.theme(settings.theme);
 }
 
@@ -1236,7 +1276,7 @@ function renderStats() {
   const live = liveWorkSec();
   const since = n => { const from = dayBegin(addDays(today0, -n)); return secondsSince(from) + liveSince(from); };
   renderDayLine();
-  swapText($('#stToday'), fmtDur(since(0)));
+  if (CLASSIC) swapText($('#stToday'), fmtDur(since(0))); else setHTML($('#stToday'), fmtDur(since(0)).replace(/\d+/g, '<b>$&</b>'));
   swapText($('#stWeek'), fmtDur(since(6)));
   swapText($('#stMonth'), fmtDur(since(29)));
 
@@ -1302,7 +1342,7 @@ function renderHeat() {
   // The squares always fill the width: columns are whole weeks (a multiple of 7, so weekdays line
   // up), as many as fit at a comfortable size. Rows go down in time, newest on top, so a longer
   // range only adds rows at the bottom and the page grows downwards.
-  const gap = ANDROID ? 3 : 4;
+  const gap = CLASSIC ? 3 : 4;
   const labelW = 0; // just squares: no weekday or month labels
   // width only decides how many weeks share a row; the columns themselves stretch to fit (a scrollbar
   // appearing later can never push the last one out)
@@ -1580,7 +1620,7 @@ function renderProjects() {
   const all = projectList();
   const vis = all.filter(p => !p.hidden);
   const arch = all.filter(p => p.hidden);
-  setHTML($('#projList'), vis.length ? vis.map(projRow).join('') : `<div class="empty-state">${t('projEmpty')}</div>`);
+  setHTML($('#projList'), vis.length ? vis.map(CLASSIC ? projRow : projSheet).join('') : `<div class="empty-state">${t('projEmpty')}</div>`);
   $('#btnArchive').parentElement.hidden = !arch.length;
   $('#btnArchive span').textContent = t('archiveN')(arch.length);
   if (!$('#archive').hidden) renderArchive();
@@ -1674,7 +1714,14 @@ function startRename(row) {
 }
 
 async function onProjectClick(e) {
-  const btn = e.target.closest('[data-act]');
+  let btn = e.target.closest('[data-act]');
+  if (!CLASSIC && (!btn || btn.dataset.act === 'open')) { // a line opens like a sheet of paper
+    const line = e.target.closest('.proj');
+    if (!line || e.target.closest('input, .pmore')) return;
+    projOpen = projOpen === line.dataset.key ? '' : line.dataset.key;
+    renderProjects();
+    return;
+  }
   if (!btn) return;
   const row = btn.closest('.proj');
   const key = row.dataset.key;
@@ -1685,6 +1732,7 @@ async function onProjectClick(e) {
       if (row.classList.contains('checking')) return;
       row.style.height = `${row.offsetHeight}px`;
       row.classList.add('checking');
+      if (!CLASSIC) MO.bloom(btn, 120);
       setTimeout(() => {
         const m = meta(key, name);
         m.hidden = true;
@@ -1937,7 +1985,7 @@ function bindLabelSuggest() {
   $('#labelChev').addEventListener('mousedown', e => {
     e.preventDefault();
     if (sugOpen) { setSuggest(false); return; }
-    if (document.activeElement !== input && !document.documentElement.classList.contains('android')) input.focus();
+    if (document.activeElement !== input && !ANDROID) input.focus();
     setSuggest(true);
   });
   // (composedPath: the pressed row may already be gone from the page when this runs)
@@ -2075,6 +2123,24 @@ function blobStep(now) {
   });
   const done = Math.abs(blob.tl - blob.l) < 0.3 && Math.abs(blob.tr - blob.r) < 0.3 && Math.abs(blob.vl) < 4 && Math.abs(blob.vr) < 4;
   blob.raf = done ? 0 : requestAnimationFrame(blobStep);
+}
+
+// The phone: a quick sideways flick opens the next tab. Whatever moves under the finger itself
+// (the day line, the charts, cards, fields) keeps the gesture.
+function bindTabSwipe() {
+  const own = '.daywave, .chart, .heat, .pv, .stepper, .seg, .swatches, .popover, .suggest, input, .modal, .sheet-wrap';
+  let x0 = 0, y0 = 0, at = 0;
+  const main = $('main');
+  main.addEventListener('touchstart', e => {
+    at = e.touches.length === 1 && !e.target.closest(own) ? performance.now() : 0;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  main.addEventListener('touchend', e => {
+    const p = e.changedTouches[0], dx = p.clientX - x0, dy = p.clientY - y0;
+    if (!at || performance.now() - at > 600 || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    const tabs = $$('.tab').filter(b => b.dataset.view !== 'settings' && b.getClientRects().length).sort((a, b) => a.offsetLeft - b.offsetLeft), i = tabs.findIndex(b => b.dataset.view === view);
+    if (i >= 0) tabs[i + (dx < 0 ? 1 : -1)]?.click();
+  }, { passive: true });
 }
 
 function bindSwipe() {
@@ -2278,7 +2344,7 @@ const PLAY_PAUSE_SVG = '<svg class="pp" viewBox="0 0 24 24"><defs><linearGradien
    askTime(anchor, {h, m}, onPick, {now}) calls onPick({h, m}), or onPick(null) for "Now" when offered. */
 let tpState = null;
 function askTime(anchor, init, onPick, opts = {}) {
-  if (ANDROID) { openTimeSheet(init, onPick, opts); return; }
+  if (CLASSIC) { openTimeSheet(init, onPick, opts); return; }
   if (tpState) { closeTimePicker(); return; }
   openTimePicker(anchor, init, onPick, opts);
 }
@@ -2429,7 +2495,12 @@ function renderAppDetail() {
 
   const today0 = workDay(), days = appDays(app), index = spanIndex(workSpans());
   const editing = adRange === 1 || !!adDay, shown = adDay || dayKey(today0);
-  swapText($('#adActive'), fmtLong(editing ? days.get(shown)?.sec || 0 : appActive(app, adRange)));
+  const secs = (open, of) => editing ? of.get(shown)?.sec || 0 : appActive(app, adRange, open), open = openTime();
+  swapText($('#adActive'), fmtLong(secs(open, days)));
+  const other = fmtLong(secs(!open, editing ? appDays(app, shown, !open) : null)).replace(/ /g, '\u00a0');
+  $('#adNote').textContent = open ? waveWord(`Всё время, пока программа открыта, даже в фоне. Активно:\u00a0${other}.`, `All the time it was open, even in the background. Active:\u00a0${other}.`)
+    : waveWord(`Только пока вы работаете в её окне. Всего открыта:\u00a0${other}.`, `Only while you work in its window. Open in total:\u00a0${other}.`);
+  paintTimeNotes();
   for (const [key, d] of days) d.segs = paintRanges(d.ranges, parseDay(key), index);
 
   const overview = $('#adChart');
@@ -2442,7 +2513,7 @@ function renderAppDetail() {
   } else {
     const first = [...days].reduce((m, [key, d]) => (d.sec > 0 && (!m || key < m) ? key : m), '');
     const span = adRange || Math.max(1, Math.round((today0 - parseDay(first || dayKey(today0))) / 86400000) + 1);
-    renderTimeline(overview, { id: adExe, span, today0, days, onOpen: key => { adDay = key; renderAppDetail(); $('#adDayBack').focus(); } });
+    renderTimeline(overview, { id: adExe, open: openTime(), span, today0, days, onOpen: key => { adDay = key; renderAppDetail(); $('#adDayBack').focus(); } });
   }
 }
 
@@ -2503,13 +2574,24 @@ function joinSegs(segs, gap) {
   }
   return out;
 }
+/* Two ways to count a program: "active" — its window is in front and you are at the computer,
+   "open" — it is running at all. Both are always recorded; settings.appsTime says which one is shown. */
+const openTime = () => settings.appsTime === 'open';
+// The same picture as dayActivity, for the time the program was open
+function dayOpen(d = {}) {
+  const act = dayActivity(d), known = Array.isArray(d.open) ? d : openRanges(d.slotsRun, d.hoursRun);
+  const open = known.open.filter(r => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite)).map(([a, b]) => [Math.max(0, a), Math.min(ACTIVITY_DAY_END, b)]);
+  const ranges = mergeActivity([...act.ranges, ...open]);
+  return { ranges, estimated: open.length ? !!known.openRough : ranges.length > 0, unknown: !ranges.length && d.run > 0 };
+}
 // A program's days re-cut into workdays: night activity moves to the day it belongs to
-function appDays(app, from = '') {
+function appDays(app, from = '', open = openTime()) {
   const raw = new Map((app.recent || []).map(d => [d.day, d]));
-  for (const d of app.activityHistory || []) raw.set(d.day, d);
+  for (const d of app.activityHistory || []) raw.set(d.day, { ...raw.get(d.day), ...d });
   const snapshot = app.activityDay || app.hoursDay || dayKey(Date.now());
   raw.set(snapshot, {
-    active: raw.get(snapshot)?.active ?? app.today?.active,
+    active: raw.get(snapshot)?.active ?? app.today?.active, run: raw.get(snapshot)?.run ?? app.today?.run,
+    open: app.open, openRough: app.openRough, slotsRun: app.slotsRun, hoursRun: app.hoursRun,
     activity: app.activity, activitySince: app.activitySince, slotsActive: app.slotsActive, hoursActive: app.hoursActive,
   });
   const out = new Map();
@@ -2523,7 +2605,7 @@ function appDays(app, from = '') {
   };
   for (const [key, d] of raw) {
     if (key < from) continue;
-    const act = dayActivity(d), total = d.active || activitySecondsOf(act.ranges);
+    const act = open ? dayOpen(d) : dayActivity(d), total = (open ? Math.max(d.run || 0, d.active || 0) : d.active) || activitySecondsOf(act.ranges);
     if (!total) continue;
     const day0 = parseDay(key), cut = secOfDay(dayBegin(day0), day0);
     const night = [], own = [];
@@ -2627,18 +2709,26 @@ function renderTimeline(chart, o) {
     else rows.push({ day0, keys: [key], sec: d.sec, list: [d.segs], worked: Number(d.sec >= 60), unknown: !byWeek && d.unknown });
     if (byWeek && new Date(day0).getDay() === 1) rows.at(-1).closed = true; // a week strip runs Monday to Sunday
   }
-  const n = rows.length, rowH = Math.max(2, Math.min(34, Math.floor(ACTIVITY_PLOT_H / n)));
+  // on the computer only the days with work: empty rows say nothing
+  if (!CLASSIC && !byWeek) rows.splice(0, rows.length, ...rows.filter(r => r.worked || r.unknown));
+  const n = rows.length, rowH = Math.max(2, Math.min(34, Math.floor((CLASSIC ? ACTIVITY_PLOT_H : 300) / n)));
   const roomy = rowH >= 16, gap = !roomy && rowH >= 5, max = Math.max(...rows.map(r => r.sec), 1);
-  const lists = rows.flatMap(r => r.list), win = dayWindow(lists);
+  const lists = rows.flatMap(r => r.list), base = CLASSIC ? dayWindow(lists) : closeWindow(lists), quiet = !CLASSIC && n > 14;
+  const zoom = chart._z ||= makeZoom({ full: () => chart._full, paint: () => renderTimeline(chart, chart._o), all: () => waveWord('Все часы', 'All hours') });
+  chart._o = o; chart._full = [base.from, base.to];
+  zoom.at(`${o.id}|${o.span}|${!!o.open}`);
+  const view = zoom.within(chart._full), win = view ? { from: view[0], to: view[1], at: sec => (sec - view[0]) / (view[1] - view[0]) * 100 } : base;
+  // closer up, shorter pauses are worth a gap
+  const near = view ? (view[1] - view[0]) / (base.to - base.from) : 1, seen = segs => view ? segs.filter(s => s[1] > win.from && s[0] < win.to) : segs;
   const totals = o.totals || segTotals(lists), colors = projectColors(totals), nameOf = projectNamer();
-  for (const r of rows) r.blocks = byWeek ? [] : joinSegs(r.list[0], roomy ? 360 : 900);
+  for (const r of rows) r.blocks = byWeek ? [] : joinSegs(r.list[0], !CLASSIC ? 1200 * near : roomy ? 360 : 900);
 
-  const dayFmt = fmt(roomy ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
+  const dayFmt = fmt(roomy && !quiet ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
   const monthFmt = fmt({ month: 'short' });
   // thin strips get sparse labels: every Monday (days) or the first week of each month (weeks)
   // (or the 1st of each month when even Mondays would crowd), never closer than a line apart
   const monthly = byWeek || rowH * 7 < 18;
-  const candidate = (r, i) => { const d = new Date(r.day0); return roomy || i === 0 || (byWeek ? d.getDate() <= 7 : monthly ? d.getDate() === 1 : d.getDay() === 1); };
+  const candidate = (r, i) => { const d = new Date(r.day0); return (roomy && !quiet) || i === 0 || (!CLASSIC && !byWeek ? newSpan(r, rows[i - 1], monthly) : byWeek ? d.getDate() <= 7 : monthly ? d.getDate() === 1 : d.getDay() === 1); };
   const labels = [], strips = [], sums = [];
   let lastLabel = -99;
   rows.forEach((r, i) => {
@@ -2648,19 +2738,19 @@ function renderTimeline(chart, o) {
       labels.push(`<span style="top:${top + rowH / 2}px">${esc((monthly && (i || byWeek) ? monthFmt : dayFmt).format(r.day0))}</span>`);
     }
     const inner = byWeek
-      ? r.list.map(segs => joinSegs(segs.map(([a, b]) => [a, b, '']), 900).map(([a, b]) =>
+      ? r.list.map(segs => seen(joinSegs(segs.map(([a, b]) => [a, b, '']), 900 * near)).map(([a, b]) =>
         `<i class="pc-none" style="left:${win.at(a).toFixed(3)}%;width:${((b - a) / (win.to - win.from) * 100).toFixed(3)}%;opacity:${Math.min(1, 1.6 / r.list.length).toFixed(2)}"></i>`).join('')).join('')
-      : segsHTML(r.blocks, win, colors);
+      : segsHTML(seen(r.blocks), win, colors);
     strips.push(`<div class="ap-row${r.unknown ? ' unknown' : ''}" style="top:${top}px;height:${rowH}px">${inner}</div>`);
     sums.push(`<div class="ap-total" style="top:${top}px;height:${rowH}px">${roomy
-      ? (r.sec >= 60 ? esc(fmtShort(r.sec)) : '<em>—</em>')
+      ? (r.sec >= 60 ? esc(fmtShort(r.sec)) : !CLASSIC ? '' : '<em>—</em>')
       : `<i style="width:${Math.round(r.sec / max * 100)}%"></i>`}</div>`);
   });
 
   // the gist in one line: an average working day and the hours you usually work (the middle 80% of it)
-  const bins = new Array(Math.ceil((win.to - win.from) / 900)).fill(0);
+  const bins = new Array(Math.ceil((base.to - base.from) / 900)).fill(0);
   for (const segs of lists) for (const [a, b] of segs) {
-    for (let k = Math.floor((a - win.from) / 900); win.from + k * 900 < b; k++) bins[k] += Math.min(b, win.from + (k + 1) * 900) - Math.max(a, win.from + k * 900);
+    for (let k = Math.floor((a - base.from) / 900); base.from + k * 900 < b; k++) bins[k] += Math.min(b, base.from + (k + 1) * 900) - Math.max(a, base.from + k * 900);
   }
   const all = bins.reduce((x, y) => x + y, 0);
   let lo = 0, hi = bins.length, acc = 0;
@@ -2668,20 +2758,25 @@ function renderTimeline(chart, o) {
   acc = 0;
   for (let k = bins.length - 1; k >= 0; k--) { acc += bins[k]; if (acc >= all * 0.1) { hi = k + 1; break; } }
   const total = rows.reduce((x, r) => x + r.sec, 0), worked = rows.reduce((x, r) => x + r.worked, 0);
-  const sum = !worked ? t('apNone') : t('apSummary')(fmtShort(total / worked), worked,
-    all ? `${activityClock(win.from + lo * 900)}–${activityClock(win.from + hi * 900)}` : '');
+  const usual = all ? `${activityClock(base.from + lo * 900)}–${activityClock(base.from + hi * 900)}` : '', avg = worked && fmtShort(total / worked);
+  const sum = !o.open ? (worked ? t('apSummary')(avg, worked, usual) : t('apNone'))
+    : !worked ? waveWord('За это время программу не открывали', 'Not opened in this period')
+      : waveWord(`В среднем открыта ${avg} в день · ${worked} ${plural(worked, 'день', 'дня', 'дней')}${usual && ' · обычно ' + usual}`, `Open ${avg} a day on average · ${worked} day${worked === 1 ? '' : 's'}${usual && ' · usually ' + usual}`);
 
-  const key = [o.id, o.span, settings.lang, rowH, win.from, win.to, !!o.onOpen].join('|');
+  const axis = CLASSIC ? axisHTML(win) : quietAxis(win, quiet, axisStep(chart, win, quiet), n), key = [o.id, o.span, CLASSIC ? 0 : n, settings.lang, rowH, base.from, base.to, !!o.onOpen].join('|');
   if (chart._periodKey !== key) {
     chart._periodKey = key;
-    chart.innerHTML = `${axisHTML(win)}
-      <div class="ap-body${roomy ? ' roomy' : ''}${gap ? ' gap' : ''}" style="height:${n * rowH}px">
+    chart._axis = axis;
+    chart.innerHTML = `${axis}
+      <div class="ap-body${quiet ? ' quiet' : ''}${roomy ? ' roomy' : ''}${gap ? ' gap' : ''}" style="height:${n * rowH}px">
         <div class="ap-labels" aria-hidden="true"></div>
-        <div class="ap-plot${byWeek || !o.onOpen ? ' still' : ''}" tabindex="0" role="img"><div class="ap-strips"></div>${gridHTML(win)}<i class="ap-hover" hidden></i><div class="ap-tip" hidden></div></div>
+        <div class="ap-plot${byWeek || !o.onOpen ? ' still' : ''}" tabindex="0" role="img"><div class="ap-strips"></div>${CLASSIC ? gridHTML(win) : ''}<i class="ap-hover" hidden></i><div class="ap-tip" hidden></div>${ZOOM_BAR}</div>
         <div class="ap-totals" aria-hidden="true"></div>
       </div>
+      ${ZOOM_NOTE}
       <div class="pv-foot"></div>
       <div class="ap-sum"></div>`;
+    zoom.attach(chart.querySelector('.ap-plot'), chart.querySelector('.zm-note'));
     const plot = chart.querySelector('.ap-plot'), tip = chart.querySelector('.ap-tip'), hover = chart.querySelector('.ap-hover');
     let at = -1;
     const show = (i, x = -1) => {
@@ -2694,7 +2789,7 @@ function renderTimeline(chart, o) {
       const w = plot.clientWidth, perPx = (st.win.to - st.win.from) / w;
       const seg = x >= 0 ? segAt(r.blocks, st.win.from + x * perPx, 4 * perPx) : null;
       const day = st.byWeek ? `${fmt({ day: 'numeric', month: 'short' }).format(r.day0)} – ${fmt({ day: 'numeric', month: 'short' }).format(parseDay(r.keys[0]))}` : dayLong(r.day0);
-      const dayLine = `${day} · ${r.sec >= 60 ? fmtShort(r.sec) : t('apIdle')}`;
+      const dayLine = `${day} · ${r.sec >= 60 ? fmtShort(r.sec) : st.open ? waveWord('не открывалась', 'not opened') : t('apIdle')}`;
       if (seg) placeTip(tip, st.nameOf(seg[2]), `${activityClock(seg[0])}–${activityClock(seg[1])} · ${activityDuration(seg[3])}`, x, w);
       else {
         const ends = r.blocks.length ? `${activityClock(r.blocks[0][0])}–${activityClock(Math.max(...r.blocks.map(b => b[1])))}` : '';
@@ -2716,7 +2811,12 @@ function renderTimeline(chart, o) {
     });
     plot.addEventListener('blur', () => show(-1));
   }
-  chart._ap = { rows, rowH, byWeek, win, nameOf, onOpen: o.onOpen };
+  if (chart._axis !== axis) { chart._axis = axis; chart.querySelector('.ap-axis').outerHTML = axis; }
+  chart.classList.toggle('zoomed', !!view);
+  chart.classList.toggle('empty', !n);
+  if (view) chart.querySelector('.ap-tip').hidden = true;
+  zoom.tell();
+  chart._ap = { open: o.open, rows, rowH, byWeek, win, nameOf, onOpen: o.onOpen };
   chart.querySelector('.ap-plot').setAttribute('aria-label', sum);
   setHTML(chart.querySelector('.ap-labels'), labels.join(''));
   setHTML(chart.querySelector('.ap-strips'), strips.join(''));
@@ -2816,6 +2916,7 @@ function dayBarsHTML(segs, win, colors) {
     `<i class="${colors.get(k)}" style="height:${Math.min(100, sec / DAY_BIN * 100).toFixed(1)}%"></i>`).join('')}</span>`).join('');
 }
 function renderActivityDay(chart, app, day, activity) {
+  if (!CLASSIC) { renderCardWave(chart, app, day, activity); return; }
   const win = dayWindow([activity.segs]), key = `${app.exe}|${day}|${settings.lang}|${win.from}|${win.to}`;
   const totals = segTotals([activity.segs]), colors = projectColors(totals), nameOf = projectNamer();
   chart._activity = activity;
@@ -2955,7 +3056,7 @@ function bindAppDetail() {
     if (e.target.closest('#adUntrack') && adExe) {
       const exe = adExe;
       closeAppDetail();
-      api.appsUntrack(exe).then(list => { appStats = list ? withCloudIcons(list) : appStats; renderApps(); syncApps(appStats); });
+      removeProgram(exe);
       return;
     }
     const r = e.target.closest('#adRange button');
@@ -3054,17 +3155,17 @@ function openHistory() {
 }
 function closeHistory() { $('#histAll').hidden = true; }
 
-/* ================= Plan: the timer starts by itself at the times you set =================
+/* ================= Plan: at the times you set the timer asks, and starts when you say so =================
    A plan is a start time with a number of sessions, either for one date or for days of the week.
    Plans live in the synced settings (settings.plans, a map by id; "v" keeps it from ever being
    empty in the cloud), so every device knows them.
-   Starting is a matter of arithmetic, not of an event: a series is a schedule, so whichever device
-   is awake at (or after) the planned time starts the series *from the planned time*. Opened twenty
-   minutes late, twenty minutes have already passed. Every device builds the same series id for a
-   plan's day, so two devices never make two series. A whole block that went by while every device
-   was off is not counted silently: the app asks. The PC wakes itself for the start (phase-due), the
-   phone gets an alarm through the host (state.plan). */
-const PLAN_ENDLESS_MS = 3 * 3600000; // an endless plan opened later than this is not started backwards
+   Nothing starts without you (2.25). From the planned time until the planned end the start is "due":
+   the timer page shows "Ready to work?" with Start / Not today. A computer also shows a small window, but
+   only once you are at it (keyboard or mouse used within the last minute). The phone puts up a silent
+   notification (Host.java). Start begins the run from that moment. Either answer travels through the
+   cloud (the running timer, or the skipped day), and the question disappears on the other devices.
+   Unanswered, it lapses at the planned end and nothing is counted. */
+const PLAN_ENDLESS_MS = 3 * 3600000; // how long an endless plan stays due
 const planList = () => Object.values(settings.plans || {}).filter(p => p && typeof p === 'object' && p.id && /^\d\d:\d\d$/.test(p.time || ''))
   .sort((a, b) => a.time.localeCompare(b.time));
 const planDow = key => new Date(parseDay(key)).getDay(); // 0 = Sunday
@@ -3126,6 +3227,8 @@ function planStart(p, key) {
   d.setHours(h, m, 0, 0);
   return d.getTime();
 }
+// started or answered already: that day's mark, the run itself, or the sessions it left
+const planHandled = (p, key) => (p.last || '') >= key || series?.id === planSeriesId(p, key) || sessions.some(s => s.series === planSeriesId(p, key));
 const planWork = p => (p.work || settings.work) * 60000, planBrk = p => (p.brk || settings.brk) * 60000;
 const planCount = p => (Number(p.count) >= 0 ? Number(p.count) : 2);
 const planBlock = p => (planCount(p) > 0 ? seriesWorkStart({ start: 0, work: planWork(p), brk: planBrk(p), ...longOf() }, planCount(p) - 1) + planWork(p) : PLAN_ENDLESS_MS);
@@ -3161,7 +3264,7 @@ function nextPlan(now = Date.now()) {
   for (let d = 0; d < 8; d++) {
     const key = dayKey(addDays(startOfDay(now), d));
     for (const p of planList()) {
-      if (!planOccurs(p, key) || p.last === key) continue;
+      if (!planOccurs(p, key) || planHandled(p, key)) continue;
       const at = planStart(p, key);
       if (at > now && (!best || at < best.at)) best = { p, key, at };
     }
@@ -3174,8 +3277,21 @@ function planWhenText(n) {
 }
 const planCountText = p => (planCount(p) > 0 ? t('seriesN')(planCount(p)) : t('endlessL'));
 
-// Called from tick (about every 2 s), at start and after sync: starts what is due
-let planChecked = 0, planArmed = 0, planArmedSent = 0, planAsked = false;
+// The planned start that waits for an answer now (a late one may have begun before midnight)
+function duePlan(now = Date.now()) {
+  if (series || !isUntouched() || timer.phase !== 'work') return null;
+  let best = null;
+  for (const key of [dayKey(addDays(startOfDay(now), -1)), dayKey(now)]) {
+    for (const p of planList()) {
+      if (!planOccurs(p, key) || planHandled(p, key)) continue;
+      const at = planStart(p, key);
+      if (at <= now && now < at + planBlock(p) && (!best || at > best.at)) best = { p, key, at, id: planSeriesId(p, key), until: at + planBlock(p) };
+    }
+  }
+  return best;
+}
+// Called from tick (about every 2 s), at start and after sync
+let planChecked = 0, planArmed = 0, planArmedSent = 0;
 const waitForPlanSyncUntil = Date.now() + 12000;
 function planTick(force) {
   const now = Date.now();
@@ -3184,96 +3300,100 @@ function planTick(force) {
   if (account && !syncLoaded && now < waitForPlanSyncUntil) return;
   const today = dayKey(now);
   let changed = false;
-  const missed = [];
   for (const p of planList()) {
-    if (!planOccurs(p, today) || p.last === today) continue;
-    const at = planStart(p, today);
-    if (at > now) continue;
-    const id = planSeriesId(p, today);
-    p.last = today;
-    changed = true;
-    if (series && series.id === id) continue; // another device started it already
-    if (now < at + planBlock(p)) {
-      const idle = !series && isUntouched() && timer.phase === 'work';
-      if (!idle) { toast(t('planBusy')(p.time)); continue; } // the timer is in use: never cut into it
-      startPlan(p, at, id, now - at < 90000);
-    } else if (planCount(p) > 0) missed.push({ p, at, id });
-    if (p.date) delete settings.plans[p.id]; // a one-off plan has done its job
+    const at = planStart(p, p.date || today);
+    // you were working at the planned time anyway, or this very run has begun: nothing to ask today
+    if (planOccurs(p, today) && at <= now && now < at + planBlock(p) && (p.last || '') < today && (timer.running || planHandled(p, today))) { p.last = today; changed = true; }
+    if (p.date && (now >= at + planBlock(p) || (p.last || '') >= p.date)) { delete settings.plans[p.id]; changed = true; } // a one-off plan has had its time
   }
   if (changed) { savePlans(); renderPlans(); }
-  if (missed.length && !planAsked) askMissed(missed);
   autoWatch();
+  askReady();
   armPlan();
 }
-function startPlan(p, at, id, fresh) {
+/* ---------- "Ready to work?" ---------- */
+let readyShown = '', readyMissed = '', readyBusy = false;
+const pageOpened = Date.now();
+// Seconds since you last touched this computer (in a browser: this page)
+async function awaySeconds() {
+  if (api.idleSeconds) { const s = Number(await api.idleSeconds()); return Number.isFinite(s) ? s : Infinity; }
+  return document.hidden || !document.hasFocus() ? Infinity : (Date.now() - Math.max(lastInput, pageOpened)) / 1000;
+}
+function renderReady(d = duePlan()) {
+  const box = $('#ready'), was = box.hidden;
+  box.hidden = !d;
+  if (d) {
+    box.dataset.id = d.id;
+    $('#readyQ').textContent = t('readyQ');
+    $('#readySub').textContent = t('readySub')(hm(d.at), planCountText(d.p), d.p.label || '');
+    $('#readyGo').textContent = t('readyGo');
+    $('#readyNo').textContent = t('readyNo');
+  }
+  if (was !== box.hidden) fitTimer();
+}
+async function askReady() {
+  const d = duePlan();
+  renderReady(d);
+  if (readyShown && readyShown !== d?.id) { readyShown = ''; api.closeAlert(); } // answered here or on another device
+  if (!d || ANDROID || readyBusy) return; // the phone's host has its own silent notification
+  if (settings.readyTold === d.id && readyMissed !== d.id) return;
+  readyBusy = true;
+  try {
+    const away = await awaySeconds();
+    if (readyMissed === d.id) { if (away > 600) { readyMissed = ''; settings.readyTold = ''; } return; } // no reply: once more when you are back
+    if (away > 60) return; // nobody here: not a sound
+    await checkCloudBeforePlanPrompt(); // skipped on the phone a moment ago?
+    if (duePlan()?.id !== d.id) return;
+    settings.readyTold = readyShown = d.id;
+    persist();
+    api.showAlert({
+      offerId: d.id, next: 'work', title: t('readyQ'), body: t('readySub')(hm(d.at), planCountText(d.p), d.p.label || ''),
+      goLabel: t('readyGo'), noLabel: t('readyNo'), okLabel: t('readyLater'), setLabel: t('readySet'),
+      sound: settings.sound, repeatSec: 0, autoHide: 5 * 60000, theme: effectiveTheme(), lang: settings.lang,
+    });
+  } catch {} finally { readyBusy = false; }
+}
+function answerReady(id, choice) {
+  if (readyShown === id) readyShown = '';
+  if (choice === 'expire') { readyMissed = id; return; }
+  if (choice === 'settings') { api.focusWindow(); $('.tab[data-view="plan"]').click(); return; }
+  const d = duePlan();
+  if (!d || d.id !== id) return; // settled meanwhile
+  if (choice === 'start') startPlan(d);
+  if (choice === 'no') { changePlanDay(d.p, d.key, true); if (api.closeAsk) api.closeAsk(id); renderReady(); toast(t('readyOff')); }
+}
+function startPlan({ p, key, id }) {
   resumeDay();
   // the plan's task, or none yet: yesterday's text in the field is not a guess worth keeping (the app will ask)
   $('#label').value = p.label || '';
   if (p.label) commitLabel(true);
-  series = { id, start: at, count: planCount(p), work: planWork(p), brk: planBrk(p), ...longOf(), logged: 0, pausedAt: 0, label: p.label || '', auto: 1, ack: fresh && winVisible && Date.now() - lastInput < 120000 ? 1 : 0 };
+  series = { id, start: Date.now(), count: planCount(p), work: planWork(p), brk: planBrk(p), ...longOf(), logged: 0, pausedAt: 0, label: p.label || '', auto: 1, ack: 1 };
   seriesPos = '';
+  p.last = key;
+  if (p.date) delete settings.plans[p.id];
   api.closeAlert();
+  if (api.closeAsk) api.closeAsk(id);
   applySeries(true);
-  persist();
+  savePlans();
   render();
-  if (fresh && !series.ack && api.idleSeconds) {
-    Promise.resolve(api.idleSeconds()).then(sec => { if (Number(sec) < 120 && series && series.id === id && !series.ack) autoAck(); }).catch(() => {});
-  }
-  if (fresh) {
-    api.showAlert({
-      next: 'work', title: t('planGoTitle'), body: t('planGoBody')(planCountText(p), p.label || ''),
-      goLabel: '', okLabel: t('gotIt'), hideGo: true, sound: settings.sound, repeatSec: 15,
-      theme: effectiveTheme(), lang: settings.lang,
-    });
-  } else toast(t('planLate')(p.time));
+  renderPlans();
+  renderReady(null);
 }
-// A planned block passed while no device was on: count it only if you say so
-async function askMissed(list) {
-  planAsked = true;
-  await checkCloudBeforePlanPrompt();
-  for (const { p, at, id } of list) {
-    if (isSkippedRun(id)) continue;
-    const n = planCount(p);
-    const ok = await confirmModal(t('planMissedQ'), t('planMissedText')(p.time, planCountText(p), fmtDur(n * planWork(p) / 1000)), t('planMissedYes'),
-      { safe: true, cancel: t('planMissedNo'), planId: id });
-    if (isSkippedRun(id)) continue;
-    if (!ok) { recordPlanChoice(id, true); persistNow(); syncPush(); continue; }
-    for (let k = 0; k < n; k++) {
-      const start = seriesWorkStart({ start: at, work: planWork(p), brk: planBrk(p), ...longOf() }, k);
-      const one = { start, end: start + planWork(p), dur: Math.round(planWork(p) / 1000), label: p.label || '', full: true, series: id };
-      if (!sessions.some(x => sessionKey(x) === sessionKey(one))) sessions.push({ id: newId(), ...one });
-    }
-    sessions.sort((a, b) => a.start - b.start);
-    persistNow();
-    render();
-  }
-  planAsked = false;
+function bindReady() {
+  $('#readyGo').addEventListener('click', () => answerReady($('#ready').dataset.id, 'start'));
+  $('#readyNo').addEventListener('click', () => answerReady($('#ready').dataset.id, 'no'));
 }
-/* ---------- A run that started by itself: were you there? ----------
-   A planned start presses Start on its own, on whichever device is on. If nobody touched the app
-   around that time, the first touch afterwards asks whether you really worked; "no" takes back what
-   it logged and starts the run over from now (or leaves it, if it is already over). */
+// A run some older version pressed Start on by itself, with nobody confirming it: not a run for us
+const unattended = s => !!s && !!s.auto && !s.ack;
+/* ---------- Left from versions before 2.25: a run that had started by itself ----------
+   Its question ("were you there?") is still asked once; "no" takes back what it logged. */
 let autoAsking = false;
 function autoWatch() {
   const pd = settings.autoPend;
-  if (series && series.auto && !series.ack && !isSkippedRun(series.id) && (!pd || pd.id !== series.id)) {
-    // runs that started by themselves one after another with nobody there (three slept-through morning
-    // plans) wait for one question together: "no" takes back all of them, not only the last one
-    const earlier = pd && !isSkippedRun(pd.id) ? [...(pd.earlier || []), pd.id].filter(id => !isSkippedRun(id)) : [];
-    settings.autoPend = { id: series.id, start: series.start, ...(earlier.length ? { earlier, first: pd.first || pd.start } : {}) };
-    persist();
-  } else if (pd && ((series && series.id === pd.id && series.ack) || Date.now() - pd.start > 3 * 86400e3)) {
-    settings.autoPend = null; // answered on another device, or too old to ask about
-    if (api.closeAsk) api.closeAsk(pd.id);
-    persist();
-  }
-  // the phone asks in a notification: "are you working?" (the host waits a minute: an answer from the PC comes first)
-  const ask = settings.autoPend;
-  if (ask && api.askAuto && settings.autoAskedId !== ask.id && Date.now() - ask.start < 3 * 3600e3 && !isSkippedRun(ask.id)) {
-    settings.autoAskedId = ask.id;
-    persist();
-    api.askAuto({ id: ask.id, start: ask.first || ask.start, work: series && series.id === ask.id ? series.work : settings.work * 60000 });
-  }
+  if (!pd || Date.now() - pd.start <= 3 * 86400e3) return;
+  settings.autoPend = null; // too old to ask about
+  if (api.closeAsk) api.closeAsk(pd.id);
+  persist();
 }
 // "No": nothing of these runs counts, today's plan is off on every device, the timer stops (it never starts over)
 function cancelAutoRuns(ids) {
@@ -3301,7 +3421,14 @@ function autoAnswer(a) {
   if (!a || !a.id) return;
   const pd = settings.autoPend;
   if (a.yes) {
+    // started from the notification: take the run over, or log what it did while the page was closed
+    if (validSeries(a.series) && !series && !timer.running && !sessions.some(s => s.series === a.id)) {
+      series = { logged: 0, pausedAt: 0, ...a.series, ack: 1 };
+      seriesPos = '';
+      applySeries(true);
+    }
     if (series && series.id === a.id) series.ack = 1;
+    planTick(true);
     if (pd && pd.id === a.id) settings.autoPend = null;
     persist();
     render();
@@ -3349,17 +3476,27 @@ function armPlan() {
   planArmedSent = Date.now();
   if (idle && api.schedule) api.schedule(at ? Math.max(0, at - Date.now()) : 0);
 }
+// The phone's host asks by itself while the page is closed: the start due now and the ones of the coming week
 function hostPlan() {
   if (series || timer.running) return null;
-  const n = nextPlan();
-  if (!n) return null;
-  const p = n.p;
+  const now = Date.now(), due = duePlan(now), items = due ? [due] : [];
+  for (let d = 0; d < 8; d++) {
+    const key = dayKey(addDays(startOfDay(now), d));
+    for (const p of planList()) {
+      if (!planOccurs(p, key) || planHandled(p, key)) continue;
+      const at = planStart(p, key);
+      if (at > now) items.push({ p, key, at, id: planSeriesId(p, key), until: at + planBlock(p) });
+    }
+  }
+  if (!items.length) return null;
   return {
-    at: n.at, title: t('planGoTitle'), body: t('planGoBody')(planCountText(p), p.label || ''),
-    series: { id: planSeriesId(p, n.key), start: n.at, count: planCount(p), work: planWork(p), brk: planBrk(p), ...longOf(), logged: 0, pausedAt: 0, label: p.label || '', auto: 1, ack: 0 },
+    title: t('readyQ'), yes: t('readyGo'), no: t('readyNo'),
+    items: items.sort((a, b) => a.at - b.at).slice(0, 12).map(({ p, at, id, until }) => ({
+      id, at, until, body: t('readySub')(hm(at), planCountText(p), p.label || ''),
+      series: { id, start: at, count: planCount(p), work: planWork(p), brk: planBrk(p), ...longOf(), logged: 0, pausedAt: 0, label: p.label || '', auto: 1, ack: 1 },
+    })),
   };
 }
-
 /* ---------- The Plan tab ---------- */
 const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
 function daysText(p) {
@@ -3398,13 +3535,14 @@ function renderPlans() {
   if (!box) return;
   const list = planList();
   const n = nextPlan();
+  if (!CLASSIC) { planSheet(list, n); return; }
   const today = dayKey(Date.now());
   $('#planNext').innerHTML = n ? `${esc(t('planNextL'))} <b>${esc(planWhenText(n))}–${planEndAt(n.p, n.at) ? hm(planEndAt(n.p, n.at)) : '…'}</b>` : esc(t('planNone'));
   // a card: "07:21 —— 09:11", the days (and task) under it, and one quiet "skip today"
   setHTML(box, list.length ? list.map(p => {
     const st = planStart(p, today), end = planEndAt(p, st);
     const nx = p.on === false ? null : nextOf(p);
-    const skippedToday = p.on !== false && !p.date && planSkipped(p, today) && planOn(p, today) && planStart(p, today) > Date.now();
+    const skippedToday = p.on !== false && !p.date && planSkipped(p, today) && planOn(p, today) && (p.last || '') < today && planStart(p, today) + planBlock(p) > Date.now(); // can still be brought back
     // a one-off plan has nothing to skip: its key removes it
     const act = p.date ? `<button class="plan-skip plan-rm" data-act="skip">${esc(t('planRemove'))}</button>`
       : skippedToday ? `<button class="plan-skip" data-act="unskip">${esc(t('skippedToday'))}</button>`
@@ -3419,7 +3557,7 @@ function renderPlans() {
 }
 
 let peState = null; // the plan being edited
-function openPlanEdit(p) {
+function openPlanEdit(p, day = '') {
   const d = new Date(Date.now() + 3600000);
   peState = p ? JSON.parse(JSON.stringify(p)) : {
     id: newId(), time: `${pad(d.getHours())}:00`, days: [1, 2, 3, 4, 5], date: '', count: settings.seriesCount > 0 ? settings.seriesCount : 2,
@@ -3427,6 +3565,7 @@ function openPlanEdit(p) {
   };
   peState.isNew = !p;
   peState.mode = peState.date ? 'once' : (Array.isArray(peState.days) && peState.days.length === 7 ? 'daily' : 'days');
+  if (day) { peState.mode = 'once'; peState.date = day; if (day !== dayKey(Date.now())) peState.time = '09:00'; }
   if (!peState.date) peState.date = dayKey(addDays(startOfDay(), 1));
   if (!Array.isArray(peState.days) || !peState.days.length) peState.days = [1, 2, 3, 4, 5];
   $('#peProject').value = peState.label || '';
@@ -3510,14 +3649,15 @@ function clashStop(np, selfId) {
 }
 // The first time a start is set ahead: say plainly that the timer will start by itself
 function autoTell(at) {
-  if (settings.autoTold) return false;
-  settings.autoTold = 1;
+  if (settings.askTold) return false;
+  settings.askTold = 1;
   persist();
   confirmModal(t('autoTellQ')(planWhenText({ at })), t('autoTellText'), t('gotIt'), { noCancel: true, safe: true });
   return true;
 }
 function bindPlans() {
   $('#btnPlanAdd').addEventListener('click', () => openPlanEdit(null));
+  $('#planBox').addEventListener('click', e => { const d = e.target.closest('.pl-day'); if (d) openPlanEdit(null, d.dataset.day); });
   $('#planList').addEventListener('click', e => {
     const row = e.target.closest('.plan');
     if (!row) return;
@@ -3700,13 +3840,14 @@ function setThemeAnimated(val, e) {
 function celebrate(ms) {
   if (!winVisible) return;
   // phone: over the ring; PC in the simple mode: over the day bar, which then fills
-  const face = ANDROID ? $('#face') : $('#simpleDay');
+  const face = CLASSIC ? $('#face') : $('#simpleDay');
   const chip = document.createElement('span');
   chip.className = 'plus-chip';
   chip.textContent = '+' + fmtDur(Math.round(ms / 1000));
   face.appendChild(chip);
   setTimeout(() => chip.remove(), 1900);
   kick(face, 'done-pulse');
+  if (!CLASSIC) { MO.jolt(1.3); if (view === 'timer') MO.bloom($('#btnStart'), 420); }
 }
 // Text that changes softly: the old value fades out and the new one rises in
 function swapText(el, txt) {
@@ -3950,7 +4091,7 @@ const FIT_STEPS = ['test', 'meta', 'when', 'series', 'today', 't-md', 'brk', 'wo
 let fitLevel = -1;
 
 function fitTimer() {
-  if (ANDROID) return;
+  if (CLASSIC) return;
   const v = $('#view-timer');
   if (!v.classList.contains('active')) return;
   const main = $('main');
@@ -4029,7 +4170,7 @@ function bindAppOffers() {
   });
 }
 async function checkAppOffer() {
-  if (ANDROID || api.web || !api.appsNow || !appOfferEligible() || appOffer || appOfferChecking) return;
+  if (ANDROID || api.web || !api.appsNow || !appOfferEligible() || appOffer || appOfferChecking || readyShown) return;
   appOfferChecking = true;
   try {
     const n = await api.appsNow();
@@ -4054,6 +4195,7 @@ async function checkAppOffer() {
 function handleAppOffer(action) {
   if (typeof action !== 'string' || !action.startsWith('offer:')) return false;
   const [, id, choice] = action.split(':');
+  if (id.startsWith('plan-')) { answerReady(id, choice === 'dismiss' ? 'later' : choice); return true; }
   if (id === 'focus') { if (choice === 'settings') { api.focusWindow(); $('.tab[data-view="focus"]').click(); } return true; }
   if (!appOffer || appOffer.id !== id) return true;
   const { exe, name } = appOffer;
@@ -4079,22 +4221,19 @@ async function openOfferSettings(exe) {
   }, 400);
 }
 async function loadApps() {
-  // the phone does not track programs: it shows what the PC sent through sync
-  if (ANDROID || api.web) { appStats = appsRemote || []; renderApps(); return; }
-  appStats = withCloudIcons(await api.appsStats());
-  renderApps();
-  syncApps(appStats);
+  // a phone does not count programs: it shows what the computers sent through sync
+  await refreshPrograms();
+  syncApps();
 }
-
 // Period shown in the programs list: 1 = today, 7, 30, 90 days, 0 = all time (same codes as the card)
 const APP_RANGES = [1, 7, 30, 90, 0];
 const rangeLabel = r => t({ 1: 'adToday', 7: 'ad7', 30: 'ad30', 90: 'ad90', 0: 'adAll' }[r]);
-// Active seconds over the last r workdays (the host counts by calendar days, so they are re-cut here)
-function appActive(a, r) {
-  if (!r) return a.total?.active || 0;
+// Seconds over the last r workdays, active or open (the host counts by calendar days, so they are re-cut here)
+function appActive(a, r, open = openTime()) {
+  if (!r) return (open ? Math.max(a.total?.run || 0, a.total?.active || 0) : a.total?.active) || 0;
   const from = dayKey(addDays(workDay(), 1 - r));
   let sec = 0;
-  for (const [key, d] of appDays(a, from)) if (key >= from) sec += d.sec;
+  for (const [key, d] of appDays(a, from, open)) if (key >= from) sec += d.sec;
   return sec;
 }
 function renderApps() {
@@ -4111,21 +4250,45 @@ function renderApps() {
         <div class="app-name"><span>${esc(a.name)}</span>${a.running ? `<span class="dot" title="${esc(t('running'))}"></span>` : ''}</div>
       </div>
       <div class="app-total${act(a) >= 60 ? '' : ' none'}">${act(a) >= 60 ? fmtLong(act(a)) : '—'}</div>
-    </div>`).join('') : `<div class="empty-state">${t(ANDROID || api.web ? 'appsNoneA' : 'appsNone')}</div>`);
+    </div>`).join('') : `<div class="empty-state">${t(!account ? 'appsNoneOut' : ANDROID || api.web ? 'appsNoneA' : 'appsNone')}${account ? '' : `<div><button class="ghost" type="button" data-signin>${esc(t('signIn'))}</button></div>`}</div>`);
   if (adExe) renderAppDetail();
+  if (!CLASSIC) renderWave();
+  $('#appsNote').hidden = !list.length;
+  paintTimeNotes();
+}
+
+/* ---------- Active or open time: one quiet word with a menu, the same next to every number it changes ---------- */
+const timeWord = open => open ? waveWord('Открытое время', 'Open time') : waveWord('Активное время', 'Active time');
+const timeRule = open => open ? waveWord('Всё время, пока программа открыта, даже в фоне', 'All the time a program is open, even in the background')
+  : waveWord('Только пока вы работаете в окне программы', 'Only while you work in the program’s window');
+function paintTimeNotes() {
+  const open = openTime();
+  $$('.time-pick').forEach(b => { b.querySelector('span').textContent = timeWord(open); b.title = timeRule(open); });
+  // how to change it is said until it was changed once
+  const hint = settings.timeUsed ? '' : ' ' + (open ? waveWord('Можно переключить на активное.', 'You can switch to active time.') : waveWord('Можно переключить на всё открытое время.', 'You can switch to all open time.'));
+  $('#appsNote span:last-child').textContent = `${timeRule(open)}.${hint}`;
+}
+function pickTime(anchor) {
+  if (menuState) { closeMenu(); return; }
+  openMenu(anchor, [false, true].map(v => ({ value: v ? 'open' : 'active', label: timeWord(v), sub: timeRule(v), on: v === openTime() })), v => {
+    settings.appsTime = v;
+    settings.timeUsed = true;
+    persist();
+    renderApps();
+  });
 }
 
 /* ---------- Small quiet menu (period of the programs list) ---------- */
 let menuState = null;
 function openMenu(anchor, items, onPick) {
   const m = $('#menu');
-  m.innerHTML = items.map(i => `<button class="menu-i${i.on ? ' on' : ''}" data-v="${esc(String(i.value))}">${esc(i.label)}${i.on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button>`).join('');
+  m.innerHTML = items.map(i => `<button class="menu-i${i.on ? ' on' : ''}" data-v="${esc(String(i.value))}">${i.sub ? `<span>${esc(i.label)}<small>${esc(i.sub)}</small></span>` : esc(i.label)}${i.on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</button>`).join('');
   m.hidden = false;
   menuState = { onPick, anchor };
   anchor.classList.add('open');
   const r = anchor.getBoundingClientRect();
   const w = m.offsetWidth, h = m.offsetHeight;
-  const x = Math.min(Math.max(10, r.right - w), innerWidth - w - 10);
+  const x = Math.min(Math.max(10, r.left < innerWidth / 3 ? r.left : r.right - w), innerWidth - w - 10);
   let y = r.bottom + 6;
   if (y + h > innerHeight - 10) y = Math.max(10, r.top - h - 6);
   m.style.left = `${x}px`;
@@ -4146,7 +4309,10 @@ function bindMenu() {
     pick(b.dataset.v);
   });
   document.addEventListener('mousedown', e => { if (menuState && !e.target.closest('#menu') && !e.target.closest('.range-pick')) closeMenu(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  // over a card, Escape closes the menu first and the card with the next press
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuState) { e.stopImmediatePropagation(); closeMenu(); } }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('.time-pick'); if (b) pickTime(b); });
+  $('.ad-card').addEventListener('scroll', closeMenu, { passive: true });
   addEventListener('resize', closeMenu);
   $('main').addEventListener('scroll', closeMenu, { passive: true });
   $('#appsRange').addEventListener('click', e => {
@@ -4175,13 +4341,14 @@ function soundsLike(q, name) {
 }
 
 function renderCandidates() {
+  if (pickerBusy) return; // still looking: what you typed is used when the list comes
   const q = $('#appSearch').value.trim().toLowerCase();
-  const tracked = new Set(appStats.map(a => a.exe));
+  const here = trackedHere(), tracked = { has: exe => here.has(exe) };
   const russian = /[а-яё]/.test(q);
   const match = c => !q || c.name.toLowerCase().includes(q) || c.exe.includes(q) || russian && soundsLike(q, `${c.name} ${c.exe}`);
-  const running = appCands.filter(c => !tracked.has(c.exe) && match(c));
+  const running = appCands.filter(c => !tracked.has(family(c.exe, c.name).exe) && match(c));
   const runSet = new Set(running.map(c => c.exe));
-  const rest = appInstalled.filter(c => !tracked.has(c.exe) && !runSet.has(c.exe) && match(c));
+  const rest = appInstalled.filter(c => !tracked.has(family(c.exe, c.name).exe) && !runSet.has(c.exe) && match(c));
   pickItems = [];
   const block = (title, list) => {
     if (!list.length) return '';
@@ -4199,22 +4366,22 @@ async function openPicker() {
   $('#appPicker').hidden = false;
   $('#btnAddApp').style.display = 'none';
   $('#appSearch').value = '';
-  $('#appCandidates').innerHTML = '<div class="cand-loading"></div>';
+  pickerBusy = true;
+  pickerWait();
   setTimeout(() => $('#appSearch').focus(), 60);
   const [run, all] = await Promise.all([api.appsCandidates(), api.appsInstalled()]);
   appCands = run || [];
   appInstalled = all || [];
+  pickerBusy = false;
   renderCandidates();
+  pickerIcons();
   // the list sits at the very bottom of Stats and opens below the fold
   if (!$('#appPicker').hidden) $('#appPicker').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 async function addApp(c) {
   if (!c) return;
-  const list = await api.appsTrack(c);
-  if (list) appStats = withCloudIcons(list);
-  syncApps(appStats);
-  renderApps();
+  await addProgram(c);
   renderCandidates();
   toast(t('appsAdded')(c.name));
 }
@@ -4233,7 +4400,7 @@ function renderAutostart() { $('#autostartToggle').classList.toggle('on', autost
    after a click or a key press is a step that can be undone; changes that come on their own (a session
    logged by the timer, sync) only move the baseline, so undo never eats them. A step stores only
    what changed (settings keys, sessions by id, projects by name) and undo puts back just that. */
-const UNDO_SKIP = new Set(['u', 'uk', 'autoPend', 'autoTold', 'simpleStats', 'statsDays', 'hints', 'modeAsked', 'endlessDefault', 'endless3', 'appsRange', 'heatRange', 'chartMode']);
+const UNDO_SKIP = new Set(['look4', 'u', 'uk', 'waveUsed', 'autoPend', 'autoTold', 'askTold', 'readyTold', 'appsGone', 'simpleStats', 'statsDays', 'hints', 'modeAsked', 'endlessDefault', 'endless3', 'appsRange', 'appsTime', 'timeUsed', 'heatRange', 'chartMode']);
 let lastPush = 0, undoBase = null, undoStack = [], redoStack = [], undoBusy = false, lastInput = 0;
 function undoState() {
   const st = {}, ss = new Map(), pr = {};
@@ -4283,7 +4450,7 @@ function undoApply(d, side) {
   }
   for (const k of Object.keys(d.pr)) { const v = val(d.pr[k][side]); if (v === undefined) delete projects[k]; else projects[k] = v; }
   if (changed.includes('lang')) { applyI18n(); renderLabelMeta(); }
-  if (changed.includes('theme')) applyTheme();
+  if (['theme', 'accent', 'tint'].some(k => changed.includes(k))) applyTheme();
   if (changed.includes('simple')) applyMode();
   if (changed.includes('alwaysOnTop')) api.alwaysOnTop(settings.alwaysOnTop);
   if (changed.includes('zoom')) applyZoom();
@@ -4382,6 +4549,7 @@ function hideHint() {
 }
 /* ================= Settings changes ================= */
 function changeSetting(key, dir) {
+  if (key === 'zoom') { setZoom(settings.zoom + dir * ZOOM.step); return; }
   const lim = LIMITS[key];
   if (key === 'seriesCount') {
     // − / + on an endless run brings back the last count; a count never goes below one (∞ is its own switch)
@@ -4407,9 +4575,9 @@ function setEndless(on) {
 
 function setValue(key, val) {
   settings[key] = val;
-  if (key === 'lang') { applyI18n(); renderLabelMeta(); renderApps(); if (view === 'projects') renderProjects(); }
-  if (key === 'theme') applyTheme();
-  if (key === 'simple') applyMode();
+  if (key === 'lang') { applyI18n(); renderSync(); renderLabelMeta(); renderApps(); if (view === 'projects') renderProjects(); }
+  if (key === 'theme' || key === 'accent' || key === 'tint') applyTheme();
+  if (key === 'simple') { applyMode(); if (!CLASSIC) MO.page(view); }
   if (key === 'alwaysOnTop') api.alwaysOnTop(val);
   persist();
   render();
@@ -4417,7 +4585,7 @@ function setValue(key, val) {
 
 let animT = null;
 function animateView() {
-  if (ANDROID) return;
+  if (CLASSIC) return;
   const v = $(`#view-${view}`);
   $$('.view.anim').forEach(x => x.classList.remove('anim'));
   v.classList.add('anim');
@@ -4432,8 +4600,10 @@ function applyZoom() {
 function setZoom(z) {
   z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, z)) * 10) / 10;
   if (z === settings.zoom) return;
+  if (api.growWindow) api.growWindow(z / settings.zoom); // the window grows with the interface
   settings.zoom = z;
   applyZoom();
+  renderSteppers();
   toast(`${t('scale')} ${Math.round(z * 100)}%`);
   persist();
   if (view === 'stats') renderStats();
@@ -4688,6 +4858,7 @@ function fzDaysText(days) {
   if (d.length === 5 && !d.includes(0) && !d.includes(6)) return t('weekdays');
   return d.map(x => t('days')[x]).join(', ');
 }
+const FZ_SPROUT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 14C5.8 14 3.3 10.8 3.3 6.3c5.3 0 8 2.9 8 7.7z"/><path d="M12.7 11.3c0-4.8 2.7-7.5 8-7.5 0 4.7-2.7 7.5-8 7.5z"/><rect x="11" y="10" width="2" height="10.5" rx="1"/></svg>'; // computer
 function renderFocusHero() {
   const box = $('#fzHero');
   if (!box) return;
@@ -4713,7 +4884,7 @@ function renderFocusHero() {
       `<span class="fz-qL">${esc(t('fzNowFor'))}</span>` +
       [25, 60, 120].map(m => `<button class="fz-q" data-fz-for="${m}">${esc(m < 60 ? `${m} ${t('min')}` : `${m / 60} ${t('h')}`)}</button>`).join('');
   }
-  setHTML(box, `<span class="fz-badge">${st.active ? FZ_ICON.shieldOn : FZ_ICON.shield}</span>
+  setHTML(box, `<span class="fz-badge">${!CLASSIC ? FZ_SPROUT : st.active ? FZ_ICON.shieldOn : FZ_ICON.shield}</span>
     <div class="fz-title">${esc(title)}</div><div class="fz-sub">${esc(sub)}</div><div class="fz-acts">${acts}</div>`);
 }
 function renderFocusDevices() {
@@ -4887,6 +5058,8 @@ function bindFocus() {
 /* ================= Events ================= */
 function bind() {
   $$('.tab').forEach(b => b.addEventListener('click', () => {
+    const was = view;
+    if (!CLASSIC && b.dataset.view === 'settings' && was === 'settings' && !settings.simple) { $('.tab[data-view="timer"]').click(); return; } // the key at the top opens and closes
     view = b.dataset.view;
     $$('.tab').forEach(x => x.classList.toggle('active', x === b));
     $$('.view').forEach(v => v.classList.toggle('active', v.id === `view-${view}`));
@@ -4896,14 +5069,15 @@ function bind() {
     if (view === 'plan') renderPlans();
     if (view === 'focus') renderFocus();
     if (view === 'timer') fitTimer();
-    if (ANDROID) setPager(true);
+    if (CLASSIC) setPager(true);
     closeCalendar();
     renderTimer();
     $('main').scrollTop = 0;
+    if (!CLASSIC) { MO.page(view); if (was !== view) MO.enter(view, was); }
   }));
 
   $('#btnStart').addEventListener('click', toggle);
-  if (ANDROID) $('#btnStart').addEventListener('click', () => kick($('#btnStart'), 'press'));
+  if (CLASSIC) $('#btnStart').addEventListener('click', () => kick($('#btnStart'), 'press'));
   $('#btnReset').addEventListener('click', () => {
     if (series && !seriesPos.startsWith('wait')) { askEndSeries(); return; }
     if (series) reset(); else stopEarly();
@@ -5050,9 +5224,9 @@ function bind() {
   let fitT = null;
   window.addEventListener('resize', () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(() => { fitTimer(); fitTabs(); }); });
 
+  $('#appList').addEventListener('click', e => { if (e.target.closest('[data-signin]')) goSettingsAt('#syncBox'); });
   api.onAlertAction(action => {
     if (handleAppOffer(action)) return;
-    if (settings.autoPend && Date.now() - settings.autoPend.start < 10 * 60000) autoAck(); // answered the start alert: you were there
     if (alertIsTest) { alertIsTest = false; return; }
     if (action !== 'start') return;
     tick(); // a phase that ran out while the app slept is completed first
@@ -5084,8 +5258,12 @@ function bind() {
     api.onTimerState(s => { if (applyHostTimer(s)) { lastHostState = ''; render(); } });
     // System back: close what is open, then go back to the timer; false lets the app go to background
     window.__back = () => {
+      if (menuState) { closeMenu(); return true; }
       if (!$('#sheet').hidden) { closeSheet(null); return true; }
       if (tsOpen) { closeTimeSheet(); return true; }
+      if (tpState) { closeTimePicker(); return true; }
+      if (chipKey) { closeChip(); return true; }
+      if (sugOpen) { setSuggest(false); $('#label').blur(); return true; }
       if (taResolve) { closeTask(null); return true; }
       if (peState) { closePlanEdit(); return true; }
       if (planOpen) { closePlanPanel(); return true; }
@@ -5106,13 +5284,14 @@ function bind() {
         .then(ok => { if (ok) api.fixBackground(); });
       if ($('#modal').hidden) ask(); else setTimeout(ask, 4000);
     });
-    bindSwipe();
-    bindDials();
+    if (CLASSIC) { bindSwipe(); bindDials(); } else bindTabSwipe();
+    if (CLASSIC) {
     $('#btnReset').addEventListener('click', () => kick($('#btnReset'), 'spin'));
     $('#btnSkip').addEventListener('click', () => kick($('#btnSkip'), 'nudge'));
     $$('.seg[data-key="theme"] button').forEach(b => b.addEventListener('click', () => kick(b, 'swing')));
     $$('.tab').forEach(b => b.addEventListener('click', () => kick(b, 'pop')));
     $$('.toggle').forEach(b => b.addEventListener('click', () => kick(b, 'press')));
+    }
     $('#btnSound').addEventListener('click', pickSound);
     $('#sheetCancel').addEventListener('click', () => closeSheet(null));
     $('#sheet').addEventListener('click', e => {
@@ -5137,6 +5316,872 @@ function bind() {
   }, 15000);
 }
 
+/* ================= 4.0: motion on the computer =================
+   Everything that moves is a weight on a spring. One loop drives them all; it runs only while
+   something moves and stops completely when all is still, so it costs nothing at rest. */
+const PAGE_AT = { projects: 0, stats: 1, timer: 2, plan: 3, focus: 4, settings: 5 };
+const MO = CLASSIC ? null : (() => {
+  const moving = new Set(), after = new Set();
+  let beat = 0, beatAt = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const rnd = (a, b) => a + Math.random() * (b - a), f2 = n => n.toFixed(2);
+  const weight = (k, c, fn, x = 0, eps = .05) => ({ x, v: 0, t: x, k, c, fn, eps });
+  const flush = () => { after.forEach(f => f()); after.clear(); };
+  function pull(s, to, push = 0) {
+    s.t = to; s.v += push;
+    if (calm.matches || !winVisible) { s.x = to; s.v = 0; s.fn(to); flush(); return; }
+    moving.add(s);
+    if (!beat) { beatAt = performance.now(); beat = requestAnimationFrame(step); }
+  }
+  function step(now) {
+    const dt = Math.min(.04, Math.max(0, now - beatAt) / 1000); beatAt = now;
+    for (const s of moving) {
+      for (let r = dt; r > 0; r -= 1 / 240) { const h = Math.min(r, 1 / 240); s.v += (s.k * (s.t - s.x) - s.c * s.v) * h; s.x += s.v * h; }
+      if (Math.abs(s.v) < s.eps * 6 && Math.abs(s.t - s.x) < s.eps) { s.x = s.t; s.v = 0; moving.delete(s); }
+      s.fn(s.x);
+    }
+    flush();
+    beat = moving.size ? requestAnimationFrame(step) : 0;
+  }
+
+  /* ---- the start key: a fried egg. The white is a soft blob, the yolk slides in it a little later
+     and flows between a triangle, two bars and a square ---- */
+  const later = f => () => after.add(f);
+  const de = later(drawEgg), db = later(drawBar);
+  const E = { a: weight(480, 21, de, 0, .0006), b: weight(560, 22, de, 0, .0006), s: weight(520, 34, de, 1, .0006), x: weight(280, 23, de), y: weight(280, 23, de), m: weight(420, 35, de, 1, .0006), phi: 0 };
+  const SIGN = {
+    play: [[-10, -15, 2.5, -7.5, 2.5, 7.5, -10, 15], [2.5, -7.5, 15, 0, 15, 0, 2.5, 7.5]],
+    pause: [[-10.5, -13.5, -9, -13.5, -9, 13.5, -10.5, 13.5], [9, -13.5, 10.5, -13.5, 10.5, 13.5, 9, 13.5]],
+    stop: [[-10, -10, 0, -10, 0, 10, -10, 10], [0, -10, 10, -10, 10, 10, 0, 10]],
+  };
+  let sign = 'play', from = SIGN.play;
+  // One smooth outline at every moment: the outer corners never cross (the spring swings a little past the
+  // new sign, and crossed corners made a knob on the tip), and the inner ones always lie on the line between them.
+  const shape = () => {
+    const [l, r] = from.map((p, i) => p.map((v, j) => v + (SIGN[sign][i][j] - v) * E.m.x));
+    if (r[3] > r[5]) r[3] = r[5] = (r[3] + r[5]) / 2;
+    const w = r[2] - l[0] || 1, top = x => l[1] + (r[3] - l[1]) * (x - l[0]) / w, low = x => l[7] + (r[5] - l[7]) * (x - l[0]) / w;
+    l[3] = top(l[2]); r[1] = top(r[0]); l[5] = low(l[4]); r[7] = low(r[6]);
+    return [l, r];
+  };
+  function drawEgg() {
+    const w = $('#eggW');
+    if (!w) return;
+    const N = 20, P = [];
+    for (let i = 0; i < N; i++) { const q = i / N * 2 * Math.PI, r = 52 * E.s.x * (1 - E.a.x * Math.cos(2 * (q - E.phi)) + E.b.x * Math.cos(3 * (q - E.phi))); P.push([Math.cos(q) * r, Math.sin(q) * r]); }
+    let d = `M${f2(P[0][0])} ${f2(P[0][1])}`;
+    for (let i = 0; i < N; i++) { const a = P[(i + N - 1) % N], b = P[i], c = P[(i + 1) % N], e = P[(i + 2) % N]; d += `C${f2(b[0] + (c[0] - a[0]) / 6)} ${f2(b[1] + (c[1] - a[1]) / 6)} ${f2(c[0] - (e[0] - b[0]) / 6)} ${f2(c[1] - (e[1] - b[1]) / 6)} ${f2(c[0])} ${f2(c[1])}`; }
+    w.setAttribute('d', d + 'Z');
+    shape().forEach((p, i) => $(`#eggY${i}`).setAttribute('d', `M${f2(p[0])} ${f2(p[1])}L${f2(p[2])} ${f2(p[3])}L${f2(p[4])} ${f2(p[5])}L${f2(p[6])} ${f2(p[7])}Z`));
+    const deg = E.phi * 57.3;
+    $('#eggY').setAttribute('transform', `translate(${f2(E.x.x)} ${f2(E.y.x)}) rotate(${f2(deg)}) scale(${f2(E.s.x * (1 - E.a.x * .8))} ${f2(E.s.x * (1 + E.a.x * .8))}) rotate(${f2(-deg)})`);
+  }
+  function setSign(s) {
+    if (s === sign) return;
+    from = shape(); sign = s; E.m.x = 0; E.m.v = 0; pull(E.m, 1);
+  }
+  function jolt(k = 1) {
+    if (!E.a.x) E.phi = Math.PI / 2;
+    pull(E.a, 0, rnd(-.75, -.55) * k); pull(E.b, 0, rnd(.2, .35) * (Math.random() < .5 ? -k : k));
+    pull(E.y, E.y.t, rnd(-34, -24) * k); pull(E.x, E.x.t, rnd(-10, 10) * k);
+  }
+  function bindEgg() {
+    const key = $('#btnStart');
+    key.innerHTML = '<svg viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="egWhite" cx=".42" cy=".34" r=".72"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#f8f4ec"/></radialGradient><linearGradient id="egYolk" gradientUnits="userSpaceOnUse" x1="-10" y1="-20" x2="8" y2="22"><stop stop-color="#fbc65a"/><stop offset="1" stop-color="#f4ab33"/></linearGradient></defs><path id="eggW" fill="url(#egWhite)"/><g id="eggY" fill="url(#egYolk)" stroke="url(#egYolk)" stroke-width="10" stroke-linejoin="round"><path id="eggY0"/><path id="eggY1"/></g></svg>';
+    const at = e => { const r = key.getBoundingClientRect(); return [(e.clientX - r.left - r.width / 2) / r.width * 104, (e.clientY - r.top - r.height / 2) / r.height * 104]; };
+    key.addEventListener('pointermove', e => { const [x, y] = at(e), h = key.matches(':active') ? -.06 : .05; pull(E.x, x * h); pull(E.y, y * h); });
+    key.addEventListener('pointerenter', () => pull(E.s, 1.02));
+    key.addEventListener('pointerleave', () => { pull(E.x, 0); pull(E.y, 0); pull(E.s, 1); pull(E.a, 0); });
+    key.addEventListener('pointerdown', e => { const [x, y] = at(e); E.phi = Math.hypot(x, y) < 9 ? Math.PI / 2 : Math.atan2(y, x); pull(E.a, .03); pull(E.s, .965); pull(E.x, -x * .06); pull(E.y, -y * .06); });
+    addEventListener('pointerup', () => { if (E.a.t) pull(E.a, 0); if (E.s.t < 1) pull(E.s, key.matches(':hover') ? 1.02 : 1); });
+    key.addEventListener('click', () => { jolt(); splash(timer.running ? 34 : -24); });
+    drawEgg();
+  }
+
+  /* ---- progress of this session: liquid with a front that sloshes ---- */
+  const B = { x: weight(150, 24, db, 0, .4), s: weight(150, 11, db) };
+  function drawBar() {
+    const p = $('#progFill');
+    if (!p) return;
+    const x = Math.max(7, B.x.x - 6), a = Math.max(2, x + B.s.x), b = Math.max(2, x - B.s.x);
+    p.setAttribute('d', `M-2 -1H${f2(a)}C${f2(a + 8)} 2 ${f2(b + 8)} 10 ${f2(b)} 13H-2Z`);
+  }
+  const splash = v => pull(B.s, 0, v);
+  function fill(p) {
+    const w = p * 330, gap = w - B.x.t;
+    if (Math.abs(gap) < 2.5 && !moving.has(B.x)) { if (gap) { B.x.x = B.x.t = w; drawBar(); } }
+    else if (gap) { pull(B.x, w); if (Math.abs(gap) > 12) splash(Math.sign(gap) * 40); }
+  }
+
+  /* ---- the clock: every digit in its own cell, so nothing shakes while the seconds run ---- */
+  function measure() {
+    const el = $('#time'), cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d'), st = el.style;
+    c.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+    const w = d => c.measureText(d).width / 100;
+    st.setProperty('--dw', `${Math.max(...'0123456789'.split('').map(w)) - .028}em`);
+    st.setProperty('--cw', `${w(':')}em`);
+    for (const d of '0123456789') st.setProperty(`--d${d}`, `${w(d) - .012}em`);
+    const a = c.measureText(':'), z = c.measureText('0');
+    st.setProperty('--cy', `${-((z.actualBoundingBoxAscent - z.actualBoundingBoxDescent) - (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent)) / 200}em`);
+  }
+  let clockTxt = '';
+  function clock(txt, live) {
+    if (txt === clockTxt) return;
+    const el = $('#time'), same = clockTxt.length === txt.length;
+    clockTxt = txt;
+    if (!same) el.innerHTML = [...txt].map(c => `<span${c === ':' ? ' class="c"' : ''}></span>`).join('');
+    [...txt].forEach((c, i) => {
+      const e = el.children[i], was = e.textContent, big = i < txt.length - 3;
+      if (was === c) return;
+      e.textContent = c;
+      if (big) e.style.width = `var(--d${c})`;
+      if (was && same && (!live || big)) hop(e, c > was ? 1 : -1, i);
+    });
+  }
+  function hop(e, dir, i) {
+    const h = e._hop = e._hop || weight(460, 37, y => { e.style.translate = y ? `0 ${f2(y)}px` : ''; });
+    h.x = dir * 9; pull(h, 0);
+  }
+
+  /* ---- pages: lists slide in from their side, the timer rises from its key, settings drop from the top.
+     Every line is its own weight, the later ones a little lazier ---- */
+  const LISTS = '#projList, #planBox, #planList, .plan-scroll, .pl-week, #history, #statApps, #fzSites, #fzWhen';
+  const parts = v => {
+    const out = [], walk = el => [...el.children].forEach(c => { if (c.matches(LISTS)) walk(c); else if (!c.hidden && c.offsetParent && !c.matches('.ready')) out.push(c); });
+    walk(v);
+    const end = innerHeight + 40;
+    return out.map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.height && r.top < end).sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left).slice(0, 26).map(x => x[0]);
+  };
+  function enter(name, was) {
+    const v = $(`#view-${name}`), all = parts(v);
+    const way = name === 'timer' ? 'up' : name === 'settings' && !settings.simple ? 'down' : PAGE_AT[name] > PAGE_AT[was] ? 'right' : 'left';
+    all.forEach((e, i) => {
+      const w = e._in = e._in || weight(1, 1, () => {}), late = Math.min(10, way === 'up' ? all.length - 1 - i : i);
+      w.k = 460 / (1 + late * .08); w.c = 2 * Math.sqrt(w.k) * .9;
+      w.fn = x => { e.style.translate = !x ? '' : way === 'up' || way === 'down' ? `0 ${f2(x)}px` : `${f2(x)}px 0`; };
+      w.v = 0; w.x = way === 'up' ? 14 + late * 3 : way === 'down' ? -10 - late * 2 : (way === 'right' ? 1 : -1) * (16 + late * 3);
+      w.fn(w.x); pull(w, 0);
+    });
+    if (name === 'timer') splash(PAGE_AT[was] > 2 ? -30 : 30);
+  }
+
+  /* ---- icons: each answers in its own way when the liquid arrives. A real damped swing, slow and bouncy ---- */
+  function swing(el, ms, delay, origin, at) {
+    if (!el || calm.matches) return;
+    const n = 48;
+    el.style.transformBox = 'fill-box'; el.style.transformOrigin = origin;
+    el.animate(Array.from({ length: n + 1 }, (_, i) => ({ transform: at(i / n * ms / 1000, 1 - (i / n) ** 3) })), { duration: ms * .5, delay: delay * .5, easing: 'linear' });
+  }
+  const wave = (s, hz, fade) => Math.sin(2 * Math.PI * hz * s) * Math.exp(-fade * s);
+  function greet(tab, dir) {
+    const name = tab.dataset.view, svg = [...tab.querySelectorAll('svg')].find(x => x.getClientRects().length);
+    if (!svg) return;
+    if (name === 'projects') swing(svg, 1900, 0, '50% 92%', (s, z) => { const w = wave(s, 1.25, 1.9) * z * dir; return `translateX(${f2(w * 1.5)}px) skewX(${f2(-w * 10)}deg)`; });
+    if (name === 'stats') (dir > 0 ? [...svg.children] : [...svg.children].reverse()).forEach((e, i) => swing(e, 1800, i * 130, '50% 100%', (s, z) => `scaleY(${f2(1 - wave(s, 1.35, 1.8) * z * .3)})`));
+    if (name === 'timer') swing(svg, 2100, 0, '50% 12%', (s, z) => `rotate(${f2(wave(s, 1.3, 1.6) * z * dir * -15)}deg)`);
+    if (name === 'plan') swing(svg, 1800, 0, '50% 100%', (s, z) => {
+      // a ball: three lower and lower jumps, and a soft squash at every landing
+      const hops = [[0, .62, 5], [.62, .46, 2.4], [1.08, .34, 1]], j = hops.find(([a, l]) => s >= a && s < a + l);
+      if (!j) return `scale(${f2(1 + wave(s - 1.42, 1.6, 4) * .04 * z)}, 1)`;
+      const u = (s - j[0]) / j[1], y = 4 * u * (1 - u), q = (1 - y) ** 6 * j[2] / 5 * .09;
+      return `translateY(${f2(-y * j[2])}px) scale(${f2(1 + q)}, ${f2(1 - q + y * .05)})`;
+    });
+    if (name === 'focus') [...svg.children].forEach((e, i) => i < 2 && swing(e, 2300, i * 110, i ? '0% 100%' : '100% 100%', (s, z) => `rotate(${f2(wave(s, 1.05, 1.35) * z * (i ? -13 : 13))}deg)`));
+    if (name === 'settings') [...svg.querySelectorAll('circle')].forEach((e, i) => swing(e, 1900, i * 120, '50% 50%', (s, z) => `translateX(${f2(wave(s, 1.1, 1.7) * z * (i ? -3.5 : 3.5))}px)`));
+  }
+
+  /* ---- the liquid behind the chosen icon. Its two edges are separate springs: the front one is quicker,
+     so it stretches like a drop; "q" is how thin the middle is and swings past zero at the end ---- */
+  const L = { l: 0, r: 0, vl: 0, vr: 0, q: 0, vq: 0, tl: 0, tr: 0, dir: 0, on: false, raf: 0 };
+  function flow(tab) {
+    const svg = $('#liquid');
+    if (!svg) return;
+    svg.style.opacity = tab ? 1 : 0;
+    if (!tab) { L.on = false; return; }
+    const l = tab.offsetLeft, r = l + tab.offsetWidth;
+    if (L.on && l === L.tl && r === L.tr) return;
+    const same = L.btn === tab;
+    L.tl = l; L.tr = r; L.btn = tab;
+    if (!L.on || same || calm.matches) Object.assign(L, { l, r, vl: 0, vr: 0, q: L.on ? 0 : .4, vq: 0, dir: 0, on: true });
+    else L.dir = l + r > L.l + L.r ? 1 : -1;
+    L.hit = false; L.last = performance.now(); cancelAnimationFrame(L.raf); liquid(L.last);
+  }
+  function liquid(now) {
+    let s = Math.min(.05, Math.max(0, now - L.last) / 1000); L.last = now;
+    for (const h = 1 / 240; s > 0; s -= h) {
+      const fast = [420, 35], slow = [210, 25], [kl, cl] = L.dir > 0 ? slow : fast, [kr, cr] = L.dir > 0 ? fast : slow;
+      L.vl += (kl * (L.tl - L.l) - cl * L.vl) * h; L.l += L.vl * h; L.vr += (kr * (L.tr - L.r) - cr * L.vr) * h; L.r += L.vr * h;
+      const stretch = Math.max(0, (L.r - L.l) / (L.tr - L.tl) - 1);
+      L.vq += (420 * (1 - 1 / (1 + stretch * .6) - L.q) - 18 * L.vq) * h; L.q += L.vq * h;
+    }
+    if (!L.hit && L.dir && Math.abs(L.dir > 0 ? L.r - L.tr : L.tl - L.l) < 16) { L.hit = true; greet(L.btn, L.dir); }
+    const cy = 38, m = Math.min(1, Math.abs(L.q) * 2.4), w = L.r - L.l, H = 26, q = Math.max(0, L.q);
+    const lead = H * (1 - .3 * q), back = H * (1 - .78 * q), hl = L.dir > 0 ? back : lead, hr = L.dir > 0 ? lead : back, hm = Math.min(30, Math.max(7, H * (1 - 1.05 * L.q)));
+    const c = h => Math.min(w / 2, 17 + (h - 17) * m), a = c(hl), z = c(hr), x = (L.l + L.r) / 2, A = L.l + a, Z = L.r - z, p = (u, v) => `${f2(u)} ${f2(v)}`;
+    $('#blob').setAttribute('d', `M${p(A, cy - hl)}C${p((A + x) / 2, cy - hl)} ${p((A + x) / 2, cy - hm)} ${p(x, cy - hm)}C${p((x + Z) / 2, cy - hm)} ${p((x + Z) / 2, cy - hr)} ${p(Z, cy - hr)}`
+      + `C${p(Z + z * .56, cy - hr)} ${p(L.r, cy - hr + z * .44)} ${p(L.r, cy - hr + z)}V${f2(cy + hr - z)}C${p(L.r, cy + hr - z * .44)} ${p(Z + z * .56, cy + hr)} ${p(Z, cy + hr)}`
+      + `C${p((x + Z) / 2, cy + hr)} ${p((x + Z) / 2, cy + hm)} ${p(x, cy + hm)}C${p((A + x) / 2, cy + hm)} ${p((A + x) / 2, cy + hl)} ${p(A, cy + hl)}`
+      + `C${p(A - a * .56, cy + hl)} ${p(L.l, cy + hl - a * .44)} ${p(L.l, cy + hl - a)}V${f2(cy - hl + a)}C${p(L.l, cy - hl + a * .44)} ${p(A - a * .56, cy - hl)} ${p(A, cy - hl)}Z`);
+    const still = Math.abs(L.vl) + Math.abs(L.vr) + Math.abs(L.vq) * 20 < 1 && Math.abs(L.tl - L.l) + Math.abs(L.tr - L.r) < .3 && Math.abs(L.q) < .004;
+    if (!still) L.raf = requestAnimationFrame(liquid);
+  }
+  function bindNav() {
+    const bar = $('.tabs');
+    bar.insertAdjacentHTML('afterbegin', '<svg class="liquid" id="liquid" aria-hidden="true"><path id="blob"/></svg>');
+    $('.tab[data-view="timer"]').insertAdjacentHTML('beforeend', '<b class="nt" id="navTime"></b>');
+    addEventListener('resize', () => page(view));
+  }
+  // the bottom row follows the page: the liquid under a plain icon, the coloured key for the timer
+  function page(name) {
+    const bar = $('.tabs');
+    bar.classList.toggle('tm', name === 'timer');
+    const tab = $(`.tab[data-view="${name}"]`), fresh = !L.on && L.btn;
+    flow(name === 'settings' && !settings.simple ? null : tab);
+    if (fresh && L.on) greet(tab, 1); // back from the settings: no liquid travels, the icon still answers
+    if (name === 'settings' && !settings.simple) greet($('.tab[data-view="settings"]'), 1);
+  }
+
+  /* ---- something is finished: a warm light spreads behind it and fades ---- */
+  function bloom(el, size = 300) {
+    if (!el || calm.matches || !winVisible) return;
+    const r = el.getBoundingClientRect(), d = document.createElement('i');
+    d.className = 'bloom';
+    d.style.cssText = `left:${r.left + r.width / 2 - size / 2}px;top:${r.top + r.height / 2 - size / 2}px;width:${size}px;height:${size}px`;
+    document.body.append(d);
+    d.animate([{ transform: 'scale(.4)', opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'scale(1)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.25, .7, .3, 1)', fill: 'forwards' }).onfinish = () => d.remove();
+  }
+  // settings: how it looks comes first, the theme at the very top
+  function lookFirst() {
+    const page = $("#view-settings"), first = page.querySelector(".group-title"), head = page.querySelector("[data-i18n=gLook]"), rows = [];
+    for (let e = head.nextElementSibling; e && !e.matches(".group-title"); e = e.nextElementSibling) rows.push(e);
+    const order = ["theme", "accent", "tint", "zoom", "lang", "simple"], at = r => order.indexOf(r.querySelector("#accentRow") ? "accent" : r.querySelector("[data-key]").dataset.key);
+    first.before(head, ...rows.sort((a, b) => at(a) - at(b)));
+  }
+  function init() {
+    lookFirst(); bindNav(); bindEgg();
+    measure(); drawBar();
+    if (document.fonts) document.fonts.ready.then(measure);
+    document.fonts?.addEventListener?.('loadingdone', measure);
+  }
+  return { init, page, enter, clock, fill, splash, jolt, setSign, bloom, state: () => ({ moving: moving.size, beat }) };
+})();
+
+/* ---------- your colour (computer): one accent, everything else is worked out from it ---------- */
+const PALETTE = ['#f2b13e', '#4c86e0', '#3fa585', '#9d85dc', '#e27489', '#e58a50', '#8a8f98'];
+function applyAccent() {
+  if (CLASSIC) return;
+  const root = document.documentElement, c = /^#[0-9a-f]{6}$/i.test(settings.accent || '') ? settings.accent : PALETTE[0];
+  root.style.setProperty('--pick', c);
+  root.classList.toggle('tinted', !!settings.tint);
+  // the sign on a coloured key is white or dark, whichever is easier to read
+  const probe = document.createElement('i'), cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  probe.style.cssText = 'display:none;color:var(--accent)';
+  document.body.append(probe);
+  cx.fillStyle = getComputedStyle(probe).color; cx.fillRect(0, 0, 1, 1);
+  probe.remove();
+  const l = [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+  root.style.setProperty('--on', 1.05 / (l + .05) >= 3.4 ? '#fff' : '#17150f');
+  $$('#accentRow button').forEach(b => b.classList.toggle('on', b.dataset.c === c.toLowerCase()));
+  const any = $('#accentRow label');
+  if (any) { any.classList.toggle('on', !PALETTE.includes(c.toLowerCase())); any.querySelector('input').value = c; }
+}
+function bindAccent() {
+  if (CLASSIC) return;
+  const row = $('#accentRow');
+  row.innerHTML = PALETTE.map(c => `<button type="button" data-c="${c}" style="--s:${c}" aria-label="${c}"></button>`).join('') + `<label title="${esc(t('anyColour'))}"><input type="color" aria-label="${esc(t('anyColour'))}"></label>`;
+  row.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setValue('accent', b.dataset.c); });
+  row.querySelector('input').addEventListener('input', e => { settings.accent = e.target.value; applyAccent(); });
+  row.querySelector('input').addEventListener('change', e => setValue('accent', e.target.value));
+}
+
+/* ---------- Projects (computer): a calm list; a line opens like a sheet of paper ---------- */
+let projOpen = '';
+function projSheet(p) {
+  const dl = deadlineInfo(p.deadline), open = projOpen === p.key;
+  const act = (a, icon, text, cls = '') => `<button class="pbtn${cls}" data-act="${a}" title="${esc(text)}">${icon}<span>${esc(text)}</span></button>`;
+  const num = (l, v) => `<span class="pnum"><b>${v}</b><i>${esc(l)}</i></span>`;
+  return `<div class="proj${p.current ? ' current' : ''}${open ? ' open' : ''}" data-key="${esc(p.key)}">
+    <div class="proj-top">
+      <button class="pcheck" data-act="done" title="${esc(t('markDone'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></button>
+      <div class="proj-name"><span class="pn">${esc(p.name)}</span>${dl ? `<small class="dl-text ${dl.cls}">${esc(dl.text)}</small>` : ''}</div>
+      <div class="proj-total">${fmtDur(p.total)}</div>
+      <button class="popen" data-act="open" aria-expanded="${open}" aria-label="${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>
+    </div>
+    <div class="pmore"><div>
+      <div class="pnums">${num(t('pTodayL'), fmtDur(p.today))}${num(t('pWeekL7'), fmtDur(p.week))}${num(t('sessionsL'), p.count)}</div>
+      <div class="pacts">${act('work', ICONS.play, t('workOn'), ' main')}${act('addtime', ICONS.clockPlus, t('addTimeS'))}${act('deadline', ICONS.cal, dl ? t('deadlineL') : t('addDeadline').replace('+ ', ''))}${dl ? act('cleardl', ICONS.x, t('clearDeadline'), ' ic') : ''}${act('rename', ICONS.edit, t('rename'), ' ic')}</div>
+    </div></div>
+  </div>`;
+}
+
+/* ---------- Plan (computer): the next start in big, the week ahead, then the times themselves ---------- */
+const sleepyEgg = () => '<svg class="sleepy" viewBox="0 0 120 92" aria-hidden="true"><path class="w" d="M58 6C84 2 113 17 113 44C113 71 88 88 59 87C29 86 7 70 8 45C9 22 32 10 58 6Z"/><circle class="y" cx="60" cy="45" r="23"/><path class="f" d="M47 45q4.5 4 9 0M64 45q4.5 4 9 0M57 53q3 2.4 6 0"/><text x="88" y="24">z</text><text x="98" y="13">z</text></svg>';
+function planSheet(list, n) {
+  const today = dayKey(Date.now()), end = n && planEndAt(n.p, n.at);
+  const gapMin = n ? Math.max(1, Math.round((n.at - Date.now()) / 60000)) : 0;
+  const gap = gapMin >= 1440 ? '' : ` · ${t('inTime')(gapMin >= 60 ? `${Math.floor(gapMin / 60)} ${t('h')}${gapMin % 60 ? ` ${gapMin % 60} ${t('min')}` : ''}` : `${gapMin} ${t('min')}`)}`;
+  const day = n ? (startOfDay(n.at) === startOfDay() ? t('today') : startOfDay(n.at) === addDays(startOfDay(), 1) ? t('tomorrowL') : dayTitle(n.at)) : '';
+  setHTML($('#planNext'), n
+    ? `<div class="pl-cap">${esc(t('planNextL').replace(':', ''))}</div><div class="pl-big">${hm(n.at)}</div><div class="pl-sub">${esc(day.charAt(0).toUpperCase() + day.slice(1))}${esc(gap)}${n.p.label ? ` · ${esc(n.p.label)}` : ''}${end ? '' : ` · ${esc(t('endlessL'))}`}</div>`
+    : `<div class="pl-rest">${sleepyEgg()}<b>${esc(t('planNone'))}</b><span>${esc(t('planEmpty'))}</span></div>`);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const ts = addDays(startOfDay(), i), key = dayKey(ts), d = new Date(ts);
+    const on = list.filter(p => planOccurs(p, key) && !(i === 0 && p.last === key)).sort((a, b) => a.time.localeCompare(b.time));
+    return `<button type="button" class="pl-day${i ? '' : ' today'}${on.length ? ' has' : ''}" data-day="${key}" title="${esc(on.length ? on.map(p => p.time).join(', ') : t('planAdd').replace('+ ', ''))}"><i>${esc(t('daysMon')[(d.getDay() + 6) % 7])}</i><b>${d.getDate()}</b><span>${on.slice(0, 3).map(() => '<u></u>').join('')}</span></button>`;
+  }).join('');
+  if (!$('.pl-week')) $('#planNext').insertAdjacentHTML('afterend', '<div class="pl-week"></div>');
+  setHTML($('.pl-week'), week);
+  setHTML($('#planList'), list.map(p => {
+    const till = planEndAt(p, planStart(p, today)), nx = p.on === false ? null : nextOf(p);
+    const skipped = p.on !== false && !p.date && planSkipped(p, today) && planOn(p, today) && (p.last || '') < today && planStart(p, today) + planBlock(p) > Date.now();
+    const act = p.date ? `<button class="plan-skip plan-rm" data-act="skip">${esc(t('planRemove'))}</button>`
+      : skipped ? `<button class="plan-skip keep" data-act="unskip">${esc(t('skippedToday'))}</button>`
+      : nx ? `<button class="plan-skip" data-act="skip" data-k="${nx.key}">${esc(skipWord(nx.key))}</button>` : '';
+    return `<div class="plan${p.on === false ? ' off' : ''}" data-key="${esc(p.id)}">
+      <div class="pl-main"><span class="pl-time">${esc(p.time)}</span><span class="pl-till">${till ? `– ${hm(till)}` : '– ∞'}</span></div>
+      <div class="pl-info"><span>${esc(daysText(p))}</span>${p.label ? `<span>${esc(p.label)}</span>` : ''}</div>
+      <div class="plan-act">${act}</div>
+      <button class="toggle${p.on === false ? '' : ' on'}" data-act="onoff" title="${esc(t('planOnOff'))}"></button>
+    </div>`;
+  }).join(''));
+}
+
+/* ================= 4.3: graphs with hours zoom and move like a timeline in a video editor =================
+   Alt + wheel zooms at the cursor, Shift + wheel moves, and once zoomed in the plain wheel moves too; two fingers
+   do both on a phone. A thin bar shows which part is on screen and can be dragged.
+   o: { full() -> [from, to] in seconds, paint(), all() -> the words of the way back, start() when two fingers come down } */
+const ZOOM_LEAST = 900; // the closest look: a quarter of an hour
+let zoomOver = null, scrolledAt = -1e9;
+document.addEventListener('scroll', () => { scrolledAt = performance.now(); }, { capture: true, passive: true });
+// Alt alone would move the focus to the window's menu
+for (const n of ['keydown', 'keyup']) document.addEventListener(n, e => { if (e.key === 'Alt' && zoomOver) e.preventDefault(); });
+const zoomHint = () => ANDROID || document.documentElement.classList.contains('phone') ? waveWord('Двумя пальцами: масштаб и сдвиг', 'Two fingers: zoom and move')
+  : document.documentElement.classList.contains('mac') ? waveWord('⌥ + прокрутка: масштаб · ⇧ + прокрутка: сдвиг', '⌥ + scroll to zoom · ⇧ + scroll to move')
+    : waveWord('Alt + прокрутка: масштаб · Shift + прокрутка: сдвиг', 'Alt + scroll to zoom · Shift + scroll to move');
+const ZOOM_BAR = '<div class="zm-bar" aria-hidden="true"><i></i></div>', ZOOM_NOTE = '<div class="zm-note"><span></span><button type="button"></button></div>';
+function makeZoom(o) {
+  const z = { view: null }, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let name, goal = null, raf = 0, bar = null, note = null, wheelAt = -1e9, stuck = false;
+  const now = () => goal || o.full();
+  const step = () => {
+    raf = 0;
+    const g = now(), v = z.view || o.full(), d = [g[0] - v[0], g[1] - v[1]];
+    if (calm.matches || document.hidden || Math.max(Math.abs(d[0]), Math.abs(d[1])) < (g[1] - g[0]) * .004) z.view = goal;
+    else { z.view = [v[0] + d[0] * .42, v[1] + d[1] * .42]; raf = requestAnimationFrame(step); }
+    o.paint();
+  };
+  const go = (a, w) => {
+    const [f, t] = o.full();
+    w = Math.min(t - f, Math.max(Math.min(ZOOM_LEAST, t - f), w));
+    a = Math.min(t - w, Math.max(f, a));
+    goal = w > (t - f) * .985 ? null : [a, a + w];
+    if (document.hidden) { cancelAnimationFrame(raf); step(); } else raf ||= requestAnimationFrame(step);
+  };
+  const zoomAt = (share, k) => {
+    const [a, b] = now(), [f, t] = o.full(), w = Math.min(t - f, Math.max(Math.min(ZOOM_LEAST, t - f), (b - a) * k));
+    go(a + (b - a) * share - w * share, w);
+  };
+  z.whole = () => { const [f, t] = o.full(); go(f, t - f); };
+  // another day or program starts whole; the same one keeps its place when fresh numbers come
+  z.at = n => { if (n !== name) { name = n; goal = z.view = null; cancelAnimationFrame(raf); raf = 0; } };
+  z.within = ([f, t]) => { if (z.view && (z.view[0] < f - 1 || z.view[1] > t + 1)) { goal = z.view = null; } return z.view; };
+  z.tell = () => {
+    if (!bar) return;
+    const [f, t] = o.full(), v = z.view;
+    bar.classList.toggle('on', !!v);
+    if (v) { bar.firstElementChild.style.left = `${(v[0] - f) / (t - f) * 100}%`; bar.firstElementChild.style.width = `${(v[1] - v[0]) / (t - f) * 100}%`; }
+    const [text, back] = note.children, words = zoomHint(), all = o.all();
+    if (text.textContent !== words) text.textContent = words;
+    if (back.textContent !== all) back.textContent = all;
+    note.classList.toggle('on', !!v);
+  };
+  z.attach = (plot, noteEl) => {
+    bar = plot.querySelector('.zm-bar'); note = noteEl;
+    const share = x => { const r = plot.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
+    plot.addEventListener('pointerenter', () => { zoomOver = plot; });
+    plot.addEventListener('pointerleave', () => { if (zoomOver === plot) zoomOver = null; });
+    plot.addEventListener('wheel', e => {
+      if (e.ctrlKey) return; // the size of the whole interface
+      const t0 = performance.now(), fresh = t0 - wheelAt > 260, px = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1);
+      if (e.altKey) { e.preventDefault(); wheelAt = t0; stuck = false; zoomAt(share(e.clientX), 2 ** (Math.max(-300, Math.min(300, px)) / 260)); return; }
+      if (e.shiftKey) e.preventDefault();
+      if (!goal) return; // nothing to move: the page scrolls as usual
+      const [a, b] = goal, [f, t] = o.full(), edge = px > 0 ? b >= t - 1 : a <= f + 1;
+      if (!e.shiftKey) {
+        if (fresh) stuck = edge || t0 - scrolledAt < 200; // the page was already moving, or there is nowhere further to go
+        wheelAt = t0;
+        if (stuck) return;
+        e.preventDefault();
+      }
+      if (!edge) go(a + px / plot.clientWidth * (b - a) * .8, b - a);
+    }, { passive: false });
+    // two fingers: the hour under each stays under it
+    let pinch = null;
+    const two = e => { const [p, q] = [share(e.touches[0].clientX), share(e.touches[1].clientX)].sort((x, y) => x - y); return [p, Math.max(q, p + .04)]; };
+    plot.addEventListener('touchstart', e => {
+      if (e.touches.length !== 2) { pinch = null; return; }
+      e.preventDefault(); o.start?.();
+      const [a, b] = now(), [p, q] = two(e);
+      pinch = [a + (b - a) * p, a + (b - a) * q];
+    }, { passive: false });
+    plot.addEventListener('touchmove', e => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const [p, q] = two(e), w = (pinch[1] - pinch[0]) / (q - p);
+      go(pinch[0] - w * p, w);
+    }, { passive: false });
+    for (const n of ['touchend', 'touchcancel']) plot.addEventListener(n, () => { pinch = null; });
+    plot.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === '+' || e.key === '=') zoomAt(.5, .7); else if (e.key === '-') zoomAt(.5, 1 / .7); else if (e.key === '0') z.whole(); else return;
+      e.preventDefault();
+    });
+    let hold = null;
+    const drag = e => { const [f, t] = o.full(), [a, b] = now(); go(f + share(e.clientX) * (t - f) - hold * (b - a), b - a); };
+    bar.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      if (e.button !== 0 || !goal) return;
+      const [f, t] = o.full(), [a, b] = goal, at = (f + share(e.clientX) * (t - f) - a) / (b - a);
+      hold = at >= 0 && at <= 1 ? at : .5;
+      bar.setPointerCapture(e.pointerId);
+      drag(e);
+    });
+    bar.addEventListener('pointermove', e => { if (hold !== null) { e.stopPropagation(); drag(e); } });
+    for (const n of ['pointerup', 'pointercancel']) bar.addEventListener(n, e => { hold = null; e.stopPropagation(); });
+    bar.addEventListener('click', e => e.stopPropagation());
+    note.querySelector('button').addEventListener('click', z.whole);
+  };
+  return z;
+}
+// Hours under a graph: round times, never closer to each other than `most` marks allow
+const ZOOM_STEPS = [120, 300, 600, 900, 1800, 3600, 7200, 10800, 14400, 21600, 28800, 43200];
+const zoomStep = (span, most) => ZOOM_STEPS.find(s => span / s <= most) || 43200;
+const markShift = x => x > 94 ? ';transform:translateX(-100%)' : x < 5 ? ';transform:none' : '';
+
+/* ================= 4.0: the day as one soft line =================
+   Which program you were in, and when. The line swells where you were busy and takes the colour of
+   the program; the cursor names it. One shape and one gradient, drawn again only when the data changes. */
+const WAVE = { w: 408, h: 76, bins: 170 };
+let waveDay = '', waveDays = null, waveSrc = null, waveSrcDay = 0, waveOpen = false, waveKey = '';
+const waveWord = (ru, en) => settings.lang === 'en' ? en : ru;
+function waveData() {
+  const today = workDay(), open = openTime();
+  if (waveSrc === appStats && waveSrcDay === today && waveOpen === open) return waveDays;
+  waveSrc = appStats; waveSrcDay = today; waveOpen = open; waveDays = new Map();
+  const put = (a, list, to) => {
+    for (const [key, d] of list) {
+      if (!d.ranges.length) continue;
+      const day = waveDays.get(key) || { segs: [], open: open ? [] : null, rough: false };
+      for (const [x, y] of d.ranges) day[to].push([x, y, a.exe]);
+      if (to === 'open' || !open) day.rough ||= d.estimated;
+      waveDays.set(key, day);
+    }
+  };
+  for (const a of appStats) { put(a, appDays(a, '', false), 'segs'); if (open) put(a, appDays(a, '', true), 'open'); }
+  return waveDays;
+}
+/* Open time on the one line: many programs are open at once, so a moment belongs to the one you are in;
+   with none in front, to the last one you were in while it stays open, else to the one open longest that day. */
+function waveFill(active, open) {
+  const secs = new Map(), out = [];
+  for (const [a, b, e] of open) secs.set(e, (secs.get(e) || 0) + b - a);
+  let now = '', at = Math.min(...open.map(r => r[0]), ...active.map(r => r[0]));
+  const push = (a, b, e) => { const last = out.at(-1); if (last && last[2] === e && last[1] === a) last[1] = b; else out.push([a, b, e]); now = e; };
+  const fill = to => {
+    const cuts = [...new Set(open.flatMap(r => [r[0], r[1]]).filter(x => x > at && x < to))].sort((a, b) => a - b);
+    for (const end of [...cuts, to]) {
+      const on = open.filter(([a, b]) => a <= at && b >= end).map(r => r[2]);
+      if (on.length) push(at, end, on.includes(now) ? now : on.reduce((x, y) => secs.get(y) > secs.get(x) ? y : x));
+      at = end;
+    }
+  };
+  for (const [a, b, e] of [...active].sort((x, y) => x[0] - y[0])) {
+    if (a > at) fill(a);
+    if (b > at) { push(at, b, e); at = b; }
+  }
+  const end = Math.max(...open.map(r => r[1]));
+  if (end > at) fill(end);
+  return out;
+}
+// Six most used programs keep a colour of their own on every day; the rest share a grey
+function waveColors() {
+  const top = [...appStats].sort((a, b) => (b.total?.active || 0) - (a.total?.active || 0)).slice(0, PROJECT_COLORS);
+  top.sort((a, b) => (a.added || 0) - (b.added || 0) || a.exe.localeCompare(b.exe));
+  return new Map(top.map((a, i) => [a.exe, `var(--pc-${i})`]));
+}
+// view: [from, to] of the part to draw, null for the whole day
+function waveShape(day, zoom = null) {
+  // one thing at a time: a piece that starts under another one begins where that one ends
+  const segs = [];
+  let end = -1;
+  for (const [a, b, exe] of [...day.segs].sort((x, y) => x[0] - y[0])) {
+    const from = Math.max(a, end), to = day.rough ? from + b - a : b;
+    if (to > from) { segs.push([from, to, exe]); end = to; }
+  }
+  let from = Math.floor(segs[0][0] / 3600) * 3600, to = Math.ceil(end / 3600) * 3600;
+  if (to - from < 4 * 3600) to = from + 4 * 3600;
+  const full = [from, to], view = zoom?.within(full);
+  // a part is drawn with a little beyond its edges, so what goes on there does not look cut
+  const pad = view ? 20 : 0, n = WAVE.bins + 2 * pad, per = new Map();
+  if (view) { const s = (view[1] - view[0]) / WAVE.bins; from = view[0] - pad * s; to = view[1] + pad * s; }
+  const step = (to - from) / n;
+  for (const [a, b, exe] of segs) {
+    const row = per.get(exe) || per.set(exe, new Float32Array(n)).get(exe);
+    for (let i = Math.max(0, Math.floor((a - from) / step)); i < n && from + i * step < b; i++) row[i] += (Math.min(b, from + (i + 1) * step) - Math.max(a, from + i * step)) / step;
+  }
+  const K = [.06, .12, .2, .24, .2, .12, .06]; // a light blur: seconds of switching do not become spikes
+  const sum = new Float32Array(n), lead = new Array(n).fill(''), best = new Float32Array(n);
+  for (const [exe, row] of per) for (let i = 0; i < n; i++) {
+    let v = 0;
+    for (let k = -3; k <= 3; k++) v += (row[i + k] || 0) * K[k + 3];
+    sum[i] += v;
+    if (v > best[i]) { best[i] = v; lead[i] = exe; }
+  }
+  const runs = [];
+  for (let i = 0; i < n; i++) {
+    const exe = sum[i] > .04 ? lead[i] : '', last = runs.at(-1);
+    if (last && last.exe === exe) last.to = i + 1; else runs.push({ exe, from: i, to: i + 1 });
+  }
+  // every stretch is a pebble of its own: full in the middle, narrow where one program gives way to another
+  const ease = v => v * v * (3 - 2 * v), form = new Float32Array(n);
+  for (const r of runs) {
+    const len = r.to - r.from, edge = Math.max(2, Math.min(17, len / 2));
+    for (let i = r.from; i < r.to; i++) {
+      const p = (i - r.from + .5), near = ease(Math.min(1, Math.min(p, len - p) / edge)), round = 1 - .24 * Math.abs(2 * p / len - 1) ** 2;
+      form[i] = Math.min(1, sum[i]) * (.3 + .7 * near) * round * Math.min(1, .5 + len / 26);
+    }
+  }
+  let shape = form;
+  if (view) {
+    shape = form.slice(pad, n - pad); [from, to] = view;
+    for (const r of runs) { r.from = Math.max(0, r.from - pad); r.to = Math.min(WAVE.bins, r.to - pad); }
+    runs.splice(0, runs.length, ...runs.filter(r => r.to > r.from));
+  }
+  // the exact times of a run come from the records, not from the drawing
+  for (const r of runs) {
+    if (!r.exe) continue;
+    const a = from + r.from * step, b = from + r.to * step;
+    r.a = Infinity; r.b = 0; r.sec = 0;
+    for (const [x, y, exe] of segs) if (exe === r.exe && y > a && x < b) { const p = Math.max(x, a), q = Math.min(y, b); r.a = Math.min(r.a, p); r.b = Math.max(r.b, q); r.sec += q - p; }
+  }
+  return { segs, from, to, full, view, step, sum: shape, runs: runs.filter(r => !r.exe || r.sec >= 1), sec: segs.reduce((x, s) => x + s[1] - s[0], 0) };
+}
+function wavePath(sum) {
+  const n = sum.length, dx = WAVE.w / n, mid = WAVE.h / 2, half = mid - 2, up = [], down = [];
+  for (let i = 0; i < n; i++) {
+    const v = Math.min(1, sum[i]), y = v < .02 ? 0 : 2 + (half - 2) * v ** .8, x = ((i + .5) * dx).toFixed(1);
+    up.push([x, (mid - y).toFixed(1)]); down.push([x, (mid + y).toFixed(1)]);
+  }
+  const line = p => p.map(([x, y], i) => i + 1 < p.length ? `Q${x} ${y} ${((+x + +p[i + 1][0]) / 2).toFixed(1)} ${((+y + +p[i + 1][1]) / 2).toFixed(1)}` : `L${x} ${y}`).join('');
+  return `M0 ${mid}${line(up)}L${WAVE.w} ${mid}${line(down.reverse())}Z`;
+}
+function renderWave() {
+  const box = $('#dayWave');
+  if (!box) return;
+  const days = waveData(), today = dayKey(workDay());
+  box.hidden = !days.size;
+  if (box.hidden) return;
+  const list = [...new Set([...days.keys(), today])].filter(k => k <= today).sort();
+  if (!list.includes(waveDay) || !waveDay) waveDay = days.has(today) ? today : list.at(-2) || today;
+  const at = list.indexOf(waveDay), day = days.get(waveDay);
+  if (day?.open) { day.segs = waveFill(day.segs, day.open); day.open = null; }
+  const key = [innerWidth < 460, openTime(), waveDay, settings.lang, at, list.length, day ? day.segs.length + ':' + Math.round(activitySecondsOf(day.segs) / 60) : 0, appStats.length].join('|');
+  box._list = list;
+  if (key === waveKey) return;
+  waveKey = key;
+  if (!box.firstChild) buildWave(box);
+  box._z.at(waveDay);
+  box._day = day;
+  const st = day ? waveShape(day, box._z) : null, name = waveDay === today ? t('adToday') : dayLong(parseDay(waveDay));
+  const colors = waveColors(), apps = new Map(appStats.map(a => [a.exe, a]));
+  box.querySelector('.dw-prev').disabled = at <= 0;
+  box.querySelector('.dw-next').disabled = at >= list.length - 1;
+  paintWave(box, st, {
+    day: waveDay, ranges: day ? mergeActivity(day.segs.map(([a, b]) => [a, b])) : [],
+    rest: [name, st ? `${day.rough ? '≈ ' : ''}${fmtDur(st.sec)} ${openTime() ? waveWord('с программами', 'with apps open') : waveWord('в программах', 'in apps')}` : waveWord('Пока пусто', 'Nothing yet')],
+    empty: openTime() ? waveWord('Программы закрыты', 'Your apps were closed') : waveWord('Ничего из ваших программ', 'None of your apps'),
+    color: exe => colors.get(exe) || 'var(--pc-other)', own: exe => colors.has(exe),
+    name: exe => apps.get(exe)?.name || exe,
+    ico: exe => { const a = apps.get(exe); return a ? avatar(a.name, a.exe, a.icon) : ''; },
+  });
+}
+// The same line inside a program's card: one day in that program, in the colours of the projects
+function renderCardWave(chart, app, day, activity) {
+  let box = chart.firstElementChild;
+  if (!box || !box.classList.contains('daywave')) {
+    chart.innerHTML = '<div class="daywave in-card"></div>';
+    buildWave(box = chart.firstElementChild);
+    chart._activityKey = null;
+  }
+  chart._activityKey ??= (box._sel = null, box._key = '', 'wave');
+  const totals = segTotals([activity.segs]), colors = projectColors(totals), nameOf = projectNamer();
+  // the shape wants a word for every piece: "p" and the project, or "n" while no timer was running
+  const code = k => k === null ? 'n' : 'p' + k, back = c => c === 'n' ? null : c.slice(1);
+  const segs = activity.segs.map(([a, b, k]) => [a, b, code(k)]);
+  const key = [app.exe, day, openTime(), settings.lang, innerWidth < 460, segs.length, Math.round(activitySecondsOf(segs) / 60), [...totals].map(([k, v]) => k + Math.round(v / 60))].join('|');
+  if (box._key === key) return;
+  if (box._info?.day !== day) box._sel = null;
+  box._key = key;
+  box._z.at(app.exe + day);
+  box._day = segs.length ? { segs, rough: activity.estimated } : null;
+  const st = box._day ? waveShape(box._day, box._z) : null;
+  paintWave(box, st, {
+    day, ranges: activity.ranges,
+    rest: st ? [`${activity.estimated ? '≈ ' : ''}${activityClock(st.segs[0][0])}–${activityClock(Math.ceil(st.segs.at(-1)[1] / 60) * 60)}`, waveHint()]
+      : [openTime() ? waveWord('В этот день не открывали', 'Not opened this day') : t('activityNone'), activity.unknown ? t('activityUnknown') : ''],
+    empty: openTime() ? waveWord('программа закрыта', 'closed') : t('apIdle'), minutes: true,
+    color: c => `var(--${colors.get(back(c)) || 'pc-other'})`, own: c => colors.get(back(c)) !== 'pc-other',
+    name: c => nameOf(back(c)), ico: () => '',
+  });
+}
+const waveHint = () => waveWord('Выделите часть линии, чтобы добавить её в историю', 'Select a part of the line to add it to your history');
+
+function paintWave(box, st, info) {
+  box._w = st; box._info = info; box._rest = info.rest;
+  const plot = box.querySelector('.dw-plot'), { color, name } = info;
+  if (st) {
+    const pct = i => (i / WAVE.bins * 100), solid = st.runs.filter(r => r.exe), stops = [];
+    solid.forEach((r, i) => {
+      const prev = solid[i - 1], next = solid[i + 1], soft = (x, y) => x && y && y.from - x.to < 2 ? .5 : 0;
+      stops.push([pct(r.from) + soft(prev, r), r.exe], [pct(r.to) - soft(r, next), r.exe]);
+    });
+    box.querySelector('linearGradient').innerHTML = stops.map(([p, exe]) => `<stop offset="${p.toFixed(2)}%" style="stop-color:${color(exe)}"/>`).join('');
+    const d = wavePath(st.sum);
+    plot.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
+    const span = st.to - st.from, every = zoomStep(span, innerWidth < 460 ? 4 : 6), marks = [];
+    for (let s = st.view ? Math.ceil(st.from / every) * every : st.from; s <= st.to; s += every) { const x = (s - st.from) / span * 100; marks.push(`<span style="left:${x.toFixed(2)}%${markShift(x)}">${activityClock(s)}</span>`); }
+    box.querySelector('.dw-hours').innerHTML = marks.join('');
+    const secs = new Map();
+    for (const [a, b, exe] of st.segs) secs.set(exe, (secs.get(exe) || 0) + b - a);
+    if (!st.view || !box._seen) box._seen = new Set((st.view ? waveShape(box._day) : st).runs.map(r => r.exe)); // the legend is about the whole day at any zoom
+    const seen = box._seen, rows = [...secs].filter(([e]) => seen.has(e)).sort((a, b) => b[1] - a[1]), own = rows.filter(([e]) => info.own(e)), rest = rows.length - own.length;
+    box.querySelector('.dw-key').innerHTML = own.map(([e, s]) => `<span><i style="background:${color(e)}"></i><b>${esc(name(e))}</b>${info.minutes ? `<em>${fmtDur(s)}</em>` : ''}</span>`).join('') + (rest ? `<span><i style="background:var(--pc-other)"></i>${waveWord('Другие', 'Others')}</span>` : '');
+    plot.setAttribute('aria-label', `${box._rest.join(', ')}. ${rows.map(([e, s]) => `${name(e)} ${fmtDur(s)}`).join(', ')}`);
+  } else {
+    box._sel = null;
+    plot.querySelectorAll('path').forEach(p => p.setAttribute('d', ''));
+    box.querySelector('.dw-hours').innerHTML = box.querySelector('.dw-key').innerHTML = '';
+  }
+  box.classList.toggle('empty', !st);
+  if (st) box._z.tell();
+  paintPick(box);
+}
+function waveSay(box, title, sub) {
+  const h = box.querySelector('.dw-title'), s = box.querySelector('.dw-sub');
+  if (h.textContent !== title) h.textContent = title;
+  if (s.textContent !== sub) s.textContent = sub;
+}
+// The cursor at a share of the width (0..1); -1 puts the day itself back
+function waveAt(x, box = $('#dayWave')) {
+  const st = box._w, on = !!st && x >= 0;
+  box.classList.toggle('on', on);
+  let [title, sub] = box._rest;
+  if (on) {
+    x = Math.min(1, Math.max(0, x));
+    const plot = box.querySelector('.dw-plot'), i = Math.min(WAVE.bins - 1, Math.floor(x * WAVE.bins)), sec = st.from + x * (st.to - st.from);
+    const r = waveRun(st, i), px = x * plot.clientWidth, cur = box.querySelector('.dw-cur');
+    box.classList.toggle('hit', !!r);
+    cur.style.transform = `translateX(${px.toFixed(1)}px)`;
+    const clock = box.querySelector('.dw-time');
+    clock.textContent = activityClock(sec);
+    clock.style.transform = `translateX(${Math.min(plot.clientWidth - 22, Math.max(22, px)).toFixed(1)}px)`;
+    if (r) {
+      if (cur.dataset.exe !== r.exe) { cur.dataset.exe = r.exe; cur.firstElementChild.innerHTML = box._info.ico(r.exe); }
+      box.querySelector('.dw-lit').style.clipPath = `inset(0 ${(100 - r.to / WAVE.bins * 100).toFixed(2)}% 0 ${(r.from / WAVE.bins * 100).toFixed(2)}%)`;
+      title = box._info.name(r.exe);
+      sub = `${activityClock(r.a)}–${activityClock(r.b)} · ${activityDuration(Math.round(r.sec))}`;
+    } else { title = activityClock(sec); sub = box._info.empty; }
+  }
+  box._x = on ? x : -1;
+  waveSay(box, title, sub);
+}
+// a narrow piece is easier to catch: one step beside it still counts
+const waveRun = (st, i) => st.runs.find(q => q.exe && i >= q.from && i < q.to) || st.runs.find(q => q.exe && i >= q.from - 1 && i < q.to + 1);
+
+/* ---- a part of the line picked for the history ----
+   What is in the history already is left out by itself. Pieces with short pauses between them make one session. */
+const WAVE_PAUSE = 15 * 60000;
+function wavePieces(info, [from, to]) {
+  const out = [];
+  for (const [a, b] of activityUnlogged(info.day, info.ranges, from, to, sessions)) {
+    const last = out.at(-1);
+    if (last && a - last.end <= WAVE_PAUSE && !sessions.some(s => s.start < a && s.end > last.end)) { last.end = b; last.dur += b - a; }
+    else out.push({ start: a, end: b, dur: b - a });
+  }
+  return out.map(p => ({ ...p, dur: Math.round(p.dur / 1000) })).filter(p => p.dur > 0);
+}
+function paintPick(box) {
+  const st = box._w, sel = st && box._sel;
+  if (sel) { sel[0] = Math.max(st.full[0], sel[0]); sel[1] = Math.min(st.full[1], sel[1]); }
+  box.classList.toggle('picked', !!sel);
+  const mark = box.querySelector('.dw-sel'), tell = box.querySelector('.dw-hint'); // said until it was used once
+  tell.hidden = !st || !!sel || !!settings.waveUsed;
+  tell.textContent = waveHint();
+  mark.hidden = !sel;
+  if (!sel) { waveAt(box._still ? box._x : -1, box); return; } // zooming keeps the cursor where it is
+  box.classList.remove('on', 'hit');
+  const at = s => Math.min(100, Math.max(0, (s - st.from) / (st.to - st.from) * 100)), sec = wavePieces(box._info, sel).reduce((n, p) => n + p.dur, 0);
+  mark.hidden = sel[1] <= st.from || sel[0] >= st.to; // the picked part may be off the screen
+  mark.querySelectorAll('.dw-grip').forEach((g, i) => { g.hidden = sel[i] < st.from || sel[i] > st.to; });
+  mark.style.left = `${at(sel[0])}%`; mark.style.width = `${at(sel[1]) - at(sel[0])}%`;
+  box.querySelector('.dw-lit').style.clipPath = `inset(0 ${(100 - at(sel[1])).toFixed(2)}% 0 ${at(sel[0]).toFixed(2)}%)`;
+  const label = cleanName($('#label').value) || t('pvNone'), add = box.querySelector('.dw-add');
+  waveSay(box, `${activityClock(sel[0])}–${activityClock(sel[1])}`, sec ? `${activityDuration(sec)} · ${label}` : t('activityAlreadyLogged'));
+  add.textContent = innerWidth < 460 ? waveWord('Добавить', 'Add') : waveWord('Добавить в историю', 'Add to history');
+  add.hidden = !sec;
+  box.querySelector('.dw-drop').textContent = waveWord('Отмена', 'Cancel');
+}
+function addPick(box) {
+  const st = box._w, sel = box._sel;
+  if (!st || !sel) return;
+  const pieces = wavePieces(box._info, sel), label = cleanName($('#label').value), sec = pieces.reduce((n, p) => n + p.dur, 0);
+  if (!sec) return;
+  for (const p of pieces) sessions.push({ id: newId(), ...p, label, full: false, manual: true });
+  sessions.sort((a, b) => a.start - b.start);
+  box._sel = null;
+  settings.waveUsed = true;
+  persistNow();
+  render();
+  if (adExe) renderAppDetail(); // the stretch takes the colour of its project
+  if (view === 'stats') renderStats();
+  paintPick(box);
+  toast(t('adAdded')(activityDuration(sec)));
+}
+
+let waveIds = 0;
+function buildWave(box) {
+  const arrow = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const svg = cls => `<svg class="${cls}" viewBox="0 0 ${WAVE.w} ${WAVE.h}" preserveAspectRatio="none" aria-hidden="true">`, id = `dwGrad${++waveIds}`;
+  box.innerHTML = `<div class="dw-head"><div class="dw-text" aria-live="polite"><div class="dw-title"></div><div class="dw-sub"></div></div>
+      ${box.id === 'dayWave' ? '<button class="range-pick time-pick" type="button"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>' : ''}
+      <button class="dw-nav dw-prev" type="button" aria-label="←">${arrow('M14.5 6l-6 6 6 6')}</button><button class="dw-nav dw-next" type="button" aria-label="→">${arrow('M9.5 6l6 6-6 6')}</button></div>
+    <div class="dw-plot" tabindex="0" role="img"><i class="dw-thread"></i>
+      <div class="dw-sel" hidden><button class="dw-grip" type="button" data-e="0" aria-label="${esc(t('activityFrom'))}"></button><button class="dw-grip" type="button" data-e="1" aria-label="${esc(t('activityTo'))}"></button></div>
+      ${svg('dw-all')}<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="${WAVE.w}" y1="0" y2="0"></linearGradient></defs><path fill="url(#${id})"/></svg>
+      ${svg('dw-lit')}<path fill="url(#${id})"/></svg>
+      <div class="dw-cur"><span class="dw-ico"></span></div>${ZOOM_BAR}</div>
+    <div class="dw-axis" aria-hidden="true"><div class="dw-hours"></div><span class="dw-time"></span></div>
+    <div class="dw-foot"><div class="dw-key"></div><div class="dw-act"><button class="dw-add" type="button"></button><button class="dw-drop" type="button"></button></div></div><div class="dw-hint" hidden></div>${ZOOM_NOTE}`;
+  const plot = box.querySelector('.dw-plot'), card = box.closest('#adDayChart');
+  let drag = null;
+  const share = e => { const r = plot.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+  const secOf = x => { const st = box._w; return Math.round((st.from + x * (st.to - st.from)) / 60) * 60; };
+  const pick = (a, b) => { box._sel = [Math.min(a, b), Math.max(a, b)]; paintPick(box); };
+  const drop = () => { box._sel = null; paintPick(box); };
+  const pickRun = x => {
+    const r = box._w && waveRun(box._w, Math.min(WAVE.bins - 1, Math.floor(x * WAVE.bins)));
+    if (r) pick(Math.floor(r.a / 60) * 60, Math.ceil(r.b / 60) * 60);
+    return !!r;
+  };
+  box._z = makeZoom({
+    full: () => box._w?.full || [0, 86400], all: () => waveWord('Весь день', 'Whole day'),
+    paint: () => { if (!box._day) return; box._still = true; paintWave(box, waveShape(box._day, box._z), box._info); box._still = false; },
+    start: () => { if (drag) { drag = null; if (card) card._busy = false; box._sel = null; } },
+  });
+  box._z.attach(plot, box.querySelector('.zm-note'));
+  plot.addEventListener('dblclick', () => { if (box._z.view) { drop(); box._z.whole(); } });
+  plot.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || drag || !box._w) return;
+    const g = e.target.closest('.dw-grip');
+    drag = { id: e.pointerId, x: e.clientX, from: g ? box._sel[1 - g.dataset.e] : secOf(share(e)), moved: !!g };
+    if (card) card._busy = true;
+    plot.setPointerCapture(e.pointerId);
+  });
+  plot.addEventListener('pointermove', e => {
+    if (drag) {
+      if (!drag.moved && Math.abs(e.clientX - drag.x) < 4) return;
+      drag.moved = true;
+      const at = secOf(share(e));
+      if (at !== drag.from) pick(drag.from, at);
+    } else if (!box._sel) waveAt(share(e), box);
+  });
+  const end = e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const { moved } = drag;
+    drag = null;
+    if (card) card._busy = false;
+    if (e.type !== 'pointerup' || moved) return;
+    // a plain click takes the whole piece under it; a click elsewhere lets the selection go
+    if (box._sel) drop(); else pickRun(share(e));
+  };
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) plot.addEventListener(n, end);
+  plot.addEventListener('pointerleave', () => { if (!drag && !box._sel) waveAt(-1, box); });
+  plot.addEventListener('blur', () => { if (!drag && !box._sel) waveAt(-1, box); });
+  box.addEventListener('keydown', e => {
+    const to = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, st = box._w, g = e.target.closest('.dw-grip');
+    if (e.key === 'Escape') { if (box._sel) { e.stopPropagation(); drop(); } else waveAt(-1, box); return; }
+    if (!st) return;
+    if (g && to) {
+      e.preventDefault();
+      const s = [...box._sel], i = +g.dataset.e, v = s[i] + to * (e.shiftKey ? 300 : 60);
+      if (i ? v > s[0] && v <= st.full[1] : v < s[1] && v >= st.full[0]) { s[i] = v; pick(...s); }
+      return;
+    }
+    if (e.target !== plot || box._sel) return;
+    if (e.key === 'Enter' && box._x >= 0) { pickRun(box._x); return; }
+    if (!to) return;
+    e.preventDefault();
+    const mid = r => (r.from + r.to) / 2 / WAVE.bins, solid = st.runs.filter(r => r.exe), x = box._x ?? -1;
+    const next = to > 0 ? solid.find(r => mid(r) > x + .001) : x < 0 ? solid.at(-1) : solid.findLast(r => mid(r) < x - .001);
+    if (next) waveAt(mid(next), box);
+  });
+  box.querySelector('.dw-add').addEventListener('click', () => addPick(box));
+  box.querySelector('.dw-drop').addEventListener('click', drop);
+  box.querySelectorAll('.dw-nav').forEach(b => b.addEventListener('click', () => {
+    const l = box._list, i = l.indexOf(waveDay) + (b.classList.contains('dw-next') ? 1 : -1);
+    if (!l[i]) return;
+    waveDay = l[i];
+    box._sel = null;
+    renderWave();
+    plot.animate?.([{ opacity: .2, transform: `translateX(${b.classList.contains('dw-next') ? 10 : -10}px)` }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }));
+}
+
+/* ---- adding a program: the list first, the icons after it, a word while it looks ---- */
+let pickerBusy = false;
+function pickerWait() {
+  $('#appCandidates').innerHTML = `<div class="cand-wait" role="status"><i class="spin"></i><span>${waveWord('Ищу программы на компьютере…', 'Looking for programs on this PC…')}</span></div>`
+    + '<div class="cand-ghost" aria-hidden="true"><i></i><b></b></div>'.repeat(4);
+}
+async function pickerIcons() {
+  if (!api.appsIcons) return;
+  const need = [...appCands, ...appInstalled].filter(c => !c.icon && c.path);
+  for (let i = 0; i < need.length && !$('#appPicker').hidden; i += 16) {
+    const part = need.slice(i, i + 16), icons = await api.appsIcons(part.map(c => c.path)) || {};
+    for (const c of part) if (icons[c.path]) c.icon = icons[c.path];
+    // only the pictures change: the rows stay where they are
+    $$('#appCandidates .cand').forEach(row => {
+      const c = pickItems[row.dataset.i], ico = row.querySelector('.app-ico');
+      if (c?.icon && ico && !ico.classList.contains('has-img')) ico.outerHTML = avatar(c.name, c.exe, c.icon);
+    });
+  }
+}
+
+/* The hours the period chart shows on the computer: only those you work in, so the page is not half empty */
+function closeWindow(list) {
+  let a = Infinity, b = -Infinity;
+  for (const segs of list) for (const [x, y] of segs) { a = Math.min(a, x); b = Math.max(b, y); }
+  if (a > b) { a = 9 * 3600; b = 18 * 3600; }
+  let from = Math.floor(a / 3600), to = Math.ceil(b / 3600);
+  while (to - from < 8) { to++; if (to - from < 8) from--; }
+  from *= 3600; to *= 3600;
+  return { from, to, at: sec => (sec - from) / (to - from) * 100 };
+}
+// a few hours above it, no lines; never closer to each other than the words need
+function axisStep(chart, win, quiet) {
+  const w = (chart.clientWidth || 388) - (quiet ? 68 : 142), hours = (win.to - win.from) / 3600;
+  return ZOOM_STEPS.find(s => w / hours * s / 3600 >= 62) || 43200;
+}
+function quietAxis(win, quiet, step, n) {
+  if (!n) return '';
+  return `<div class="ap-axis${quiet ? ' quiet' : ''}" aria-hidden="true"><div>${Array.from({ length: Math.max(0, Math.floor(win.to / step) - Math.ceil(win.from / step) + 1) }, (_, i) => (Math.ceil(win.from / step) + i) * step).map(s => [s, win.at(s)]).map(([s, x]) =>
+    `<span style="left:${x.toFixed(2)}%${markShift(x)}">${activityClock(s)}</span>`).join('')}</div></div>`;
+}
+// many rows: a date only where a new week (or month) begins
+function newSpan(r, before, monthly) {
+  const of = x => { const d = new Date(x.day0); return monthly ? d.getMonth() : addDays(x.day0, -((d.getDay() + 6) % 7)); };
+  return !before || of(r) !== of(before);
+}
 /* ================= Boot ================= */
 // The last run ended unexpectedly (the host saw its "running" mark still there): say so, and what was kept
 function showCrashNote(c, bootLogged) {
@@ -5178,7 +6223,8 @@ function showCrashNote(c, bootLogged) {
   if (ANDROID) applyHostTimer(data.timer);
   let bootLogged = 0; // a session that ran out while the app was closed, logged just now
   const savedSeries = ANDROID && data.timer && data.timer.series ? data.timer.series : (data.current && data.current.series);
-  if (validSeries(savedSeries)) { series = { logged: 0, pausedAt: 0, ...savedSeries }; applySeries(true); }
+  if (unattended(savedSeries)) setPhase('work');
+  else if (validSeries(savedSeries)) { series = { logged: 0, pausedAt: 0, ...savedSeries }; applySeries(true); }
   else if (!ANDROID && data.current && data.current.timer) {
     applyHostTimer(data.current.timer); // the timer kept going while the app was closed
     if (timer.running && Date.now() > timer.endAt + 120000) {
@@ -5201,20 +6247,40 @@ function showCrashNote(c, bootLogged) {
   bindChips();
   bindUndo();
   bindAuto();
+  bindReady();
   undoBase = undoState();
   setTimeout(() => hintCount('boot'), 9000);
   initInfo();
+  if (!CLASSIC) { bindAccent(); applyAccent(); MO.init(); const sa = api.showAlert; api.showAlert = d => sa({ ...d, accent: settings.accent }); }
   syncInit(data);
   render();
+  if (!CLASSIC) {
+    MO.page(view);
+    // 4.0 needs a little more room: a small window from before grows once
+    if (!settings.look4) { settings.look4 = 1; const k = Math.max(500 / innerWidth, 700 / innerHeight); if (k > 1.02 && api.growWindow) api.growWindow(k); persist(); }
+  }
   renderAutostart();
   updateDatalist();
   renderLabelMeta();
   setInterval(tick, 250);
-  if (ANDROID) { renderProjects(); renderStats(); setPager(false); } // neighbour pages are visible while swiping
-  setTimeout(() => { const sp = $('#splash'); if (sp) sp.remove(); }, 1600); // the launch animation is pure CSS
-  planTick(true); // a planned start that came while the app was closed begins from its planned time
+  if (CLASSIC) { renderProjects(); renderStats(); setPager(false); } // neighbour pages are visible while swiping
+  openEgg();
+  planTick(true);
   renderPlans();
   maybeAskMode();
   if (data.crash) setTimeout(() => showCrashNote(data.crash, bootLogged), 400);
   if (api.ready) { tick(); api.ready(); }
 })();
+
+/* The phone's opening: the egg is drawn by CSS from the first frame; when its dial has gone round, it moves
+   onto the start key, wherever that is on this screen, and the key takes over */
+function openEgg() {
+  const sp = $('#splash'); if (!sp) return;
+  if (!ANDROID) { sp.remove(); return; }
+  setTimeout(() => {
+    const key = $('#btnStart').getBoundingClientRect(), pic = sp.querySelector('svg'), from = pic.getBoundingClientRect();
+    if (key.width) pic.style.transform = `translate(${key.left + key.width / 2 - from.left - from.width / 2}px, ${key.top + key.height / 2 - from.top - from.height / 2}px) scale(${key.width * 136 / 108 / (from.width * 136 / 160)})`;
+    sp.classList.add('go');
+    setTimeout(() => sp.remove(), 480);
+  }, Math.max(0, 840 - performance.now()));
+}

@@ -154,12 +154,11 @@ func extractIcon(path string) string {
 	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(out.Bytes())
 }
 
-// withIcons returns a copy of the list with icons filled in.
-func withIcons(list []appInfo) []appInfo {
-	out := make([]appInfo, len(list))
-	for i, a := range list {
-		a.Icon = appIcon(a.Path)
-		out[i] = a
+// iconsOf returns the icons of these programs by path; the page asks for a few at a time.
+func iconsOf(paths []string) map[string]string {
+	out := make(map[string]string, len(paths))
+	for _, p := range paths {
+		out[p] = appIcon(p)
 	}
 	return out
 }

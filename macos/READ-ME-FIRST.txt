@@ -1,0 +1,13 @@
+Yaytsa Timer 4.3.0 for Mac
+
+1. Double-click the ZIP to unpack it.
+2. Open Terminal (Cmd+Space, type Terminal, press Enter).
+3. Type:   bash
+   then a space, drag the file install.sh from the unpacked folder into the Terminal window, press Enter.
+4. Wait about a minute. The timer opens by itself.
+
+Your data stays. The old app and data are copied to
+~/Library/Application Support/YaytsaTimer backup <date>
+If anything fails, the old version stays, and Terminal shows why: send me that text.
+
+To see the programs from your PC: sign in to the same account (Settings, Sync), then open Stats.

@@ -354,6 +354,9 @@ type dayTimes struct {
 
 type activityDay struct {
 	Day           string    `json:"day"`
+	Run           float64   `json:"run,omitempty"`
+	Open          [][2]int  `json:"open,omitempty"`      // when it was open, local seconds
+	OpenRough     bool      `json:"openRough,omitempty"` // known by the hour only
 	Active        float64   `json:"active"`
 	Activity      [][2]int  `json:"activity,omitempty"`
 	ActivitySince *int      `json:"activitySince,omitempty"`
@@ -361,8 +364,36 @@ type activityDay struct {
 	SlotsActive   []float64 `json:"slotsActive,omitempty"`
 }
 
+// openRanges turns "seconds open in every 10 minutes (or hour)" into ranges: full pieces join, a part of a
+// piece leans towards its neighbour. The page and the Mac do the same (openRanges in web/programs.js).
+func openRanges(t *appTimes) (out [][2]int, rough bool) {
+	v, step := t.MRun, 600
+	if len(v) != 144 {
+		v, step = t.HRun, 3600
+	}
+	for i := range v {
+		n, at := int(v[i]+0.5), i*step
+		if n <= 0 {
+			continue
+		}
+		if v[i] >= float64(step)*0.98 {
+			n = step
+		}
+		if n < step && (i == 0 || v[i-1] < 0.5) && i+1 < len(v) && v[i+1] >= 0.5 {
+			at += step - n
+		}
+		if k := len(out); k > 0 && out[k-1][1] == at {
+			out[k-1][1] = at + n
+		} else {
+			out = append(out, [2]int{at, at + n})
+		}
+	}
+	return out, step == 3600 && len(out) > 0
+}
+
 func activitySnapshot(day string, t *appTimes) activityDay {
-	d := activityDay{Day: day, Active: t.Active, Activity: append([][2]int(nil), t.Activity...), ActivitySince: t.ActivitySince}
+	open, rough := openRanges(t)
+	d := activityDay{Day: day, Run: t.Run, Open: open, OpenRough: rough, Active: t.Active, Activity: append([][2]int(nil), t.Activity...), ActivitySince: t.ActivitySince}
 	if t.Active > 0 && (t.ActivitySince == nil || *t.ActivitySince > 0) {
 		// Keep the finer legacy bins when present. They predate exact intervals.
 		if len(t.MAct) == 144 {

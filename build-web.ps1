@@ -27,7 +27,7 @@ $html = $html.Replace('<link rel="stylesheet" href="style.css">', "<link rel=`"s
 $html = $html.Replace('<script src="sync.js"></script>', '<script src="webapi.js"></script><script src="sync.js"></script>')
 WriteText "$Out\index.html" $html
 
-foreach ($f in 'style.css', 'app.js', 'sync.js') { Copy-Item "web\$f" "$Out\$f" -Force }
+foreach ($f in 'style.css', 'app.js', 'programs.js', 'sync.js') { Copy-Item "web\$f" "$Out\$f" -Force }
 WriteText "$Out\webapi.js" ((ReadText 'web\webapi.js').Replace('__VERSION__', $version))
 WriteText "$Out\sw.js" ((ReadText 'web\pwa\sw.js').Replace('__VERSION__', $version))
 Copy-Item 'web\pwa\auth.html', 'web\pwa\manifest.webmanifest' $Out -Force

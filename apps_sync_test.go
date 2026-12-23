@@ -76,3 +76,21 @@ func TestMergeCloudAppsRemoved(t *testing.T) {
 		t.Fatal("an older removal won over a newer addition")
 	}
 }
+
+// Open time travels with the account: ranges out of the 10-minute counts and back again.
+func TestOpenTimeRoundTrip(t *testing.T) {
+	d := &appTimes{Run: 1900, Active: 60, MRun: make([]float64, 144)}
+	d.MRun[60], d.MRun[61], d.MRun[62], d.MRun[70] = 200, 598, 500, 600
+	h := activitySnapshot("2026-12-01", d)
+	want := [][2]int{{36400, 37700}, {42000, 42600}}
+	if h.OpenRough || h.Run != 1900 || len(h.Open) != 2 || h.Open[0] != want[0] || h.Open[1] != want[1] {
+		t.Fatalf("%+v", h)
+	}
+	got := cloudDays(cloudApp{ActivityHistory: []activityDay{h}})["2026-12-01"]
+	if got.Run != 1900 || got.Active != 60 || got.MRun[60] != 200 || got.MRun[61] != 600 || got.MRun[62] != 500 || got.HRun[10] != 1300 {
+		t.Fatalf("%+v", got)
+	}
+	if o, rough := openRanges(&appTimes{HRun: append(make([]float64, 23), 1800)}); !rough || len(o) != 1 || o[0] != [2]int{82800, 84600} {
+		t.Fatal(o, rough)
+	}
+}
