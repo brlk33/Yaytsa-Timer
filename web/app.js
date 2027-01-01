@@ -1607,7 +1607,7 @@ function projRow(p) {
     <div class="proj-top">
       <button class="pcheck" data-act="done" title="${esc(t('markDone'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></button>
       <div class="proj-name"><span class="pn">${esc(p.name)}</span>${p.current ? `<span class="tag mini">${esc(t('current'))}</span>` : ''}</div>
-      <div class="proj-acts">${acts}</div>
+      ${projectStatsButton()}<div class="proj-acts">${acts}</div>
       <div class="proj-total" title="${esc(t('pTotal'))}">${fmtDur(p.total)}</div>
     </div>
     <div class="proj-stats">${stats}${chip}</div>
@@ -1635,9 +1635,68 @@ function renderArchive() {
     return `<div class="arch-item" data-key="${esc(p.key)}">
       <span class="arch-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></span>
       <span class="hs-main"><span class="hs-title pn">${esc(p.name)}</span><span class="hs-sub">${fmtDur(p.total)}${at ? ` · ${t('doneOn')(fmtDate(dayKey(at)))}` : ''}</span></span>
-      <span class="arch-acts">${btn('unhide', ICONS.show, t('restore'))}${btn('delete', ICONS.trash, t('delete'), ' danger')}</span>
+      ${projectStatsButton()}<span class="arch-acts">${btn('unhide', ICONS.show, t('restore'))}${btn('delete', ICONS.trash, t('delete'), ' danger')}</span>
     </div>`;
   }).join('') : `<div class="empty-state">${t('archEmpty')}</div>`);
+}
+function desktopPress(e) {
+  if (e.defaultPrevented || e.button !== 0 || !e.isTrusted || e.isPrimary===false) return;
+  const el = e.target, title = el.closest('#titlebar');
+  if (!title && !el.closest('main, .tabs')) return;
+  if (el.closest('button,input,textarea,select,option,a,label,summary,[contenteditable],[draggable=true],[role=button],[role=tab],[role=slider],[data-act],.modal,.proj,.app,.set,.seg,.chip,.label-wrap,.tchip,.chart,.ap-plot,.dw-plot,.lc-plot,.activity-plot,.zm-bar,.zm-note,.wheel,.hist-scroll,.fz-chip,canvas,svg,[data-hit]')) {
+    const edge=el.closest('[data-hit]');
+    if (edge && title && !api.mac) api.ncdrag(Number(edge.dataset.hit));
+    return;
+  }
+  const x=e.clientX,y=e.clientY;
+  if (!title) {
+    if (Math.min(x,y,innerWidth-x,innerHeight-y)<6) return;
+    // Overlay scrollbars may report the underlying child as the target.
+    for(let p=el;p && p!==document.body;p=p.parentElement){
+      const r=p.getBoundingClientRect();
+      if ((p.scrollHeight>p.clientHeight && x>=r.right-16) || (p.scrollWidth>p.clientWidth && y>=r.bottom-16)) return;
+      const style=getComputedStyle(p);
+      if (style.userSelect==='text' || /pointer|resize|grab|crosshair|text/.test(style.cursor)) return;
+      if (p.matches('main')) break;
+    }
+    // Exclude actual glyphs, including text inside otherwise empty flex rows.
+    const range=document.createRange();
+    for(const n of el.childNodes)if(n.nodeType===3 && n.textContent.trim()){
+      range.selectNodeContents(n);
+      if([...range.getClientRects()].some(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom))return;
+    }
+  }
+  api.ncdrag(2,e);
+}
+
+function ambiguousProject(key) {
+  // Older imports can contain distinct metadata keys with the same display name.
+  return Object.entries(projects).some(([id,p])=>id!==key && projKey(p?.name)===key);
+}
+function projectRecords(key) {
+  if(ambiguousProject(key))return [];
+  // The sync schema identifies a project by its normalized label.
+  return sessions.filter(s=>key && projKey(s.label)===key).sort((a,b)=>b.start-a.start);
+}
+function projectStatsButton(){
+  return ANDROID ? '' : '<button class="ghost project-report" data-act="report">'+esc(t('tabStats'))+'</button>';
+}
+function recordedDuration(seconds){
+  const n=Math.round(seconds);
+  return n%60 ? fmtDur(n-n%60)+' '+n%60+(settings.lang==='ru'?' с':' s') : fmtDur(n);
+}
+function projectReport(key,name){
+  if(ambiguousProject(key))return toast(settings.lang==='ru'?'Неоднозначное имя проекта в истории. Сессии не объединены.':'Ambiguous project name in history. Sessions were not combined.');
+  const rows=projectRecords(key), dlg=document.createElement('dialog');
+  dlg.className='project-history modal-card hist-card';
+  dlg.innerHTML='<div class="ad-head"><h3>'+esc(name)+'</h3><button class="when-x" aria-label="'+esc(t('cancel'))+'">×</button></div>'+
+    '<strong>'+recordedDuration(rows.reduce((total,s)=>total+s.dur,0))+' · '+esc(t('pSessions')(rows.length))+'</strong>'+
+    '<div class="hist-scroll">'+(rows.map(s=>'<div class="report-line"><time>'+esc(new Date(s.start).toLocaleDateString(settings.lang))+' · '+hm(s.start)+'</time><b>'+recordedDuration(s.dur)+'</b></div>').join('') || esc(settings.lang==='ru'?'Пока нет записанных сессий':'No recorded sessions yet'))+'</div>';
+  document.body.append(dlg);
+  dlg.querySelector('button').onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+  dlg.addEventListener('keydown',e=>e.stopPropagation());
+  dlg.showModal();
 }
 function bindArchive() {
   $('#btnArchive').addEventListener('click', () => { renderArchive(); $('#archive').hidden = false; });
@@ -1647,6 +1706,7 @@ function bindArchive() {
     if (!b) return;
     const row = b.closest('.arch-item');
     const key = row.dataset.key, name = row.querySelector('.pn').textContent;
+    if (b.dataset.act === 'report') return projectReport(key,name);
     if (b.dataset.act === 'unhide') { const m = meta(key, name); m.hidden = false; delete m.doneAt; }
     else if (b.dataset.act === 'delete') {
       $('#archive').hidden = true;
@@ -1664,6 +1724,15 @@ function renameProject(key, name) {
   name = cleanName(name);
   const nk = projKey(name);
   if (!nk) return;
+  if (!ANDROID && (ambiguousProject(key) || ambiguousProject(nk))) {
+    toast(settings.lang==='ru'?'Неоднозначное имя проекта в истории':'Ambiguous project name in history');
+    return;
+  }
+  if (!ANDROID && nk!==key && (Object.hasOwn(projects,nk) || projectRecords(nk).length)) {
+    toast(settings.lang==='ru'?'Проект с таким именем уже есть':'A project with this name already exists');
+    return;
+  }
+  if (!ANDROID && series && projKey(series.label)===key) series.label=name;
   sessions.forEach(s => { if (projKey(s.label) === key) s.label = name; });
   const old = projects[key];
   if (old) {
@@ -1727,6 +1796,7 @@ async function onProjectClick(e) {
   const key = row.dataset.key;
   const name = row.querySelector('.pn') ? row.querySelector('.pn').textContent : key;
   switch (btn.dataset.act) {
+    case 'report': return projectReport(key,name);
     case 'done': {
       // the tick draws itself, the card folds away, and the project lands in the archive
       if (row.classList.contains('checking')) return;
@@ -3205,6 +3275,17 @@ function changePlanDay(p, key, skip) {
   render();
   armPlan();
 }
+// Keep the dated acknowledgement even if the remote timer is stopped before
+// the next settings snapshot. Do not turn undo-skip (skip:false) into a start.
+function rememberStartedPlan(run) {
+  if (!run?.ack) return;
+  const match = /^plan-([\w-]+)-(\d{4}-\d{2}-\d{2})$/.exec(run.id || '');
+  const p = match && settings.plans?.[match[1]];
+  if (!p || p.id !== match[1] || (p.last || '') >= match[2]) return;
+  p.last = match[2];
+  settleReady(run.id);
+  savePlans();
+}
 function reconcilePlanChoices() {
   if (modalPlanId && isSkippedRun(modalPlanId)) closeModal(false);
   const pending = settings.autoPend;
@@ -3312,7 +3393,12 @@ function planTick(force) {
   armPlan();
 }
 /* ---------- "Ready to work?" ---------- */
-let readyShown = '', readyMissed = '', readyBusy = false;
+let readyShown = '', readyMissed = '', readyBusy = false, readyRetryAt = 0;
+function settleReady(id) {
+  if (readyShown === id) { readyShown = ''; api.closeAlert(); }
+  if (readyMissed === id) readyMissed = '';
+  if (api.closeAsk) api.closeAsk(id);
+}
 const pageOpened = Date.now();
 // Seconds since you last touched this computer (in a browser: this page)
 async function awaySeconds() {
@@ -3334,33 +3420,36 @@ function renderReady(d = duePlan()) {
 async function askReady() {
   const d = duePlan();
   renderReady(d);
-  if (readyShown && readyShown !== d?.id) { readyShown = ''; api.closeAlert(); } // answered here or on another device
-  if (!d || ANDROID || readyBusy) return; // the phone's host has its own silent notification
+  if (readyShown && readyShown !== d?.id) settleReady(readyShown); // answered here or on another device
+  if (!d || ANDROID || readyBusy || Date.now() < readyRetryAt) return; // the phone's host has its own silent notification
   if (settings.readyTold === d.id && readyMissed !== d.id) return;
   readyBusy = true;
   try {
     const away = await awaySeconds();
     if (readyMissed === d.id) { if (away > 600) { readyMissed = ''; settings.readyTold = ''; } return; } // no reply: once more when you are back
     if (away > 60) return; // nobody here: not a sound
-    await checkCloudBeforePlanPrompt(); // skipped on the phone a moment ago?
+    const verified = await checkCloudBeforePlanPrompt(d.id);
+    if (!verified) { readyRetryAt = Date.now() + 15000; return; }
+    if (duePlan()?.id !== d.id || (await awaySeconds()) > 60) return;
     if (duePlan()?.id !== d.id) return;
     settings.readyTold = readyShown = d.id;
     persist();
     api.showAlert({
       offerId: d.id, next: 'work', title: t('readyQ'), body: t('readySub')(hm(d.at), planCountText(d.p), d.p.label || ''),
       goLabel: t('readyGo'), noLabel: t('readyNo'), okLabel: t('readyLater'), setLabel: t('readySet'),
-      sound: settings.sound, repeatSec: 0, autoHide: 5 * 60000, theme: effectiveTheme(), lang: settings.lang,
+      sound: settings.sound && Date.now() - d.at < 60000, repeatSec: 0, autoHide: Math.min(d.until - Date.now(), 5 * 60000), theme: effectiveTheme(), lang: settings.lang,
     });
   } catch {} finally { readyBusy = false; }
 }
 function answerReady(id, choice) {
-  if (readyShown === id) readyShown = '';
+  if (choice === 'no' || choice === 'start') settleReady(id);
+  else if (readyShown === id) readyShown = '';
   if (choice === 'expire') { readyMissed = id; return; }
   if (choice === 'settings') { api.focusWindow(); $('.tab[data-view="plan"]').click(); return; }
   const d = duePlan();
   if (!d || d.id !== id) return; // settled meanwhile
   if (choice === 'start') startPlan(d);
-  if (choice === 'no') { changePlanDay(d.p, d.key, true); if (api.closeAsk) api.closeAsk(id); renderReady(); toast(t('readyOff')); }
+  if (choice === 'no') { changePlanDay(d.p, d.key, true); renderReady(); toast(t('readyOff')); }
 }
 function startPlan({ p, key, id }) {
   resumeDay();
@@ -3375,6 +3464,8 @@ function startPlan({ p, key, id }) {
   if (api.closeAsk) api.closeAsk(id);
   applySeries(true);
   savePlans();
+  persistNow();
+  syncPush();
   render();
   renderPlans();
   renderReady(null);
@@ -3420,7 +3511,9 @@ function cancelAutoRuns(ids) {
 function autoAnswer(a) {
   if (!a || !a.id) return;
   const pd = settings.autoPend;
+  settleReady(a.id);
   if (a.yes) {
+    rememberStartedPlan(a.series);
     // started from the notification: take the run over, or log what it did while the page was closed
     if (validSeries(a.series) && !series && !timer.running && !sessions.some(s => s.series === a.id)) {
       series = { logged: 0, pausedAt: 0, ...a.series, ack: 1 };
@@ -3449,7 +3542,7 @@ async function autoPresent() {
   if (!pd || autoAsking || isSkippedRun(pd.id) || (account && !syncLoaded && Date.now() < waitForPlanSyncUntil)) return;
   if (Date.now() - pd.start < 5 * 60000 && !pd.earlier) { autoAck(); return; } // here when it started
   autoAsking = true;
-  await checkCloudBeforePlanPrompt();
+  if (!await checkCloudBeforePlanPrompt(pd.id, true)) { autoAsking = false; return; }
   if (isSkippedRun(pd.id) || settings.autoPend?.id !== pd.id) { autoAsking = false; return; }
   const running = series && series.id === pd.id;
   const ok = await confirmModal(t('autoQ')(hm(pd.first || pd.start)), t(running ? 'autoText' : 'autoTextDone'), t('autoYes'),
@@ -3490,7 +3583,7 @@ function hostPlan() {
   }
   if (!items.length) return null;
   return {
-    title: t('readyQ'), yes: t('readyGo'), no: t('readyNo'),
+    title: t('readyQ'), yes: settings.lang === 'ru' ? 'Да, начать' : 'Yes, start', no: settings.lang === 'ru' ? 'Нет, не сегодня' : 'Not today',
     items: items.sort((a, b) => a.at - b.at).slice(0, 12).map(({ p, at, id, until }) => ({
       id, at, until, body: t('readySub')(hm(at), planCountText(p), p.label || ''),
       series: { id, start: at, count: planCount(p), work: planWork(p), brk: planBrk(p), ...longOf(), logged: 0, pausedAt: 0, label: p.label || '', auto: 1, ack: 1 },
@@ -4769,6 +4862,7 @@ function focusTick(force) {
   if (changed) $('.tab[data-view="focus"]')?.classList.toggle('on', !!st.active);
   if (!api.focusBlock) return;
   const req = { on: !!st.active, keep: f.strict === 'lock', domains: f.d || [], titles: f.k || [], exes: f.x || [] };
+  if(api.mac && st.active && Number.isFinite(st.until))req.until=st.until;
   const g = JSON.stringify(req);
   if (g === focusSent && !force) return;
   focusSent = g;
@@ -4869,7 +4963,7 @@ function renderFocusHero() {
   let title, sub, acts = '';
   if (focusEmpty(f)) { title = t('fzOffTitle'); sub = t('fzPick'); }
   else if (st.active) {
-    title = t('fzOnTitle');
+    title = api.mac ? (settings.lang==='ru'?'Период фокуса':'Focus period') : t('fzOnTitle');
     sub = `${list} · ${focusUntilText(st)}`;
     if (st.locked || f.strict === 'lock') acts = `<span class="fz-note">${FZ_ICON.lock}${esc(t('fzLockedNote'))}</span>`;
     else {
@@ -4893,7 +4987,7 @@ function renderFocusDevices() {
   const row = (ico, name, desc, right) => `<div class="set fz-dev"><span class="set-ico">${FZ_ICON[ico]}</span><div class="set-text"><div class="set-name">${esc(name)}</div><div class="set-desc">${esc(desc)}</div></div>${right}</div>`;
   const ok = `<span class="fz-ok">${FZ_ICON.check}</span>`;
   let html = '';
-  if (api.focusBlock) {
+  if(api.mac){macFocusPanel();html+=row('pc','Mac',settings.lang==='ru'?'Статус и разрешения вверху страницы':'See status and permissions above','')} else if (api.focusBlock) {
     const can = !focusPc || focusPc.writable;
     html += row('pc', t('fzPcName'), t(can ? 'fzPcOk' : 'fzPcAsk'), can ? ok : `<button class="ghost" id="fzGrant">${esc(t('fzAllow'))}</button>`);
   } else if (ANDROID) {
@@ -5039,7 +5133,7 @@ function bindFocus() {
     if (strict && !strict.disabled) saveFocus({ ...f, strict: strict.dataset.val });
   });
   bindFocusFind();
-  if (api.onFocusPerm) api.onFocusPerm(ok => { if (focusPc) focusPc.writable = !!ok; focusSent = ''; focusTick(true); renderFocusDevices(); toast(t(ok ? 'fzPermOk' : 'fzPermNo')); });
+  if (api.onFocusPerm) api.onFocusPerm(ok => { if (focusPc) focusPc.writable = !!ok; focusSent = ''; focusTick(true); renderFocusDevices(); if(!api.mac)toast(t(ok ? 'fzPermOk' : 'fzPermNo')); });
   if (api.onFocusHit) api.onFocusHit(focusHit);
   if (ANDROID && api.focusStatus) {
     // "on but not running" only counts if it holds a moment later (the system may still be binding it)
@@ -5183,7 +5277,7 @@ function bind() {
     else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); setZoom(1); }
   });
   window.addEventListener('wheel', e => {
-    if (!e.ctrlKey) return;
+    if (!e.ctrlKey || (api.mac && e.defaultPrevented)) return;
     e.preventDefault();
     setZoom(settings.zoom + (e.deltaY < 0 ? ZOOM.step : -ZOOM.step));
   }, { passive: false });
@@ -5191,12 +5285,7 @@ function bind() {
   api.onPhaseDue(() => tick());
   api.onWindowVisible(v => { winVisible = v; if (v) { render(); fitTimer(); } });
 
-  // Title bar: drag, double-click to maximize, top edge resizes, own window buttons
-  $('#titlebar').addEventListener('mousedown', e => {
-    if (e.button !== 0 || e.target.closest('.win-btn')) return;
-    const edge = e.target.closest('[data-hit]');
-    api.ncdrag(edge ? Number(edge.dataset.hit) : 2);
-  });
+  if (!ANDROID && !api.web) document.addEventListener(api.mac?'pointerdown':'mousedown', desktopPress);
   $('#titlebar').addEventListener('dblclick', e => { if (!e.target.closest('.win-btn')) api.winMax(); });
   $('#winMin').addEventListener('click', () => api.winMin());
   $('#winMax').addEventListener('click', () => api.winMax());
@@ -5603,9 +5692,9 @@ function projSheet(p) {
   return `<div class="proj${p.current ? ' current' : ''}${open ? ' open' : ''}" data-key="${esc(p.key)}">
     <div class="proj-top">
       <button class="pcheck" data-act="done" title="${esc(t('markDone'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg></button>
-      <div class="proj-name"><span class="pn">${esc(p.name)}</span>${dl ? `<small class="dl-text ${dl.cls}">${esc(dl.text)}</small>` : ''}</div>
+      <div class="proj-name"><span class="project-caption"><span class="pn" title="${esc(p.name)}">${esc(p.name)}</span>${p.current ? '<i class="current-dot" aria-hidden="true"></i>' : ''}</span>${dl ? `<small class="dl-text ${dl.cls}">${esc(dl.text)}</small>` : ''}</div>
       <div class="proj-total">${fmtDur(p.total)}</div>
-      <button class="popen" data-act="open" aria-expanded="${open}" aria-label="${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>
+      ${projectStatsButton()}<button class="popen" data-act="open" aria-expanded="${open}" aria-label="${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>
     </div>
     <div class="pmore"><div>
       <div class="pnums">${num(t('pTodayL'), fmtDur(p.today))}${num(t('pWeekL7'), fmtDur(p.week))}${num(t('sessionsL'), p.count)}</div>
@@ -5647,21 +5736,16 @@ function planSheet(list, n) {
 }
 
 /* ================= 4.3: graphs with hours zoom and move like a timeline in a video editor =================
-   Alt + wheel zooms at the cursor, Shift + wheel moves, and once zoomed in the plain wheel moves too; two fingers
+   Vertical scroll zooms at the cursor and horizontal scroll pans after zooming; two fingers
    do both on a phone. A thin bar shows which part is on screen and can be dragged.
    o: { full() -> [from, to] in seconds, paint(), all() -> the words of the way back, start() when two fingers come down } */
 const ZOOM_LEAST = 900; // the closest look: a quarter of an hour
-let zoomOver = null, scrolledAt = -1e9;
-document.addEventListener('scroll', () => { scrolledAt = performance.now(); }, { capture: true, passive: true });
-// Alt alone would move the focus to the window's menu
-for (const n of ['keydown', 'keyup']) document.addEventListener(n, e => { if (e.key === 'Alt' && zoomOver) e.preventDefault(); });
 const zoomHint = () => ANDROID || document.documentElement.classList.contains('phone') ? waveWord('Двумя пальцами: масштаб и сдвиг', 'Two fingers: zoom and move')
-  : document.documentElement.classList.contains('mac') ? waveWord('⌥ + прокрутка: масштаб · ⇧ + прокрутка: сдвиг', '⌥ + scroll to zoom · ⇧ + scroll to move')
-    : waveWord('Alt + прокрутка: масштаб · Shift + прокрутка: сдвиг', 'Alt + scroll to zoom · Shift + scroll to move');
+  : waveWord('Прокрутка вверх и вниз — масштаб, влево и вправо — сдвиг после увеличения', 'Scroll vertically to zoom, horizontally to pan after zooming');
 const ZOOM_BAR = '<div class="zm-bar" aria-hidden="true"><i></i></div>', ZOOM_NOTE = '<div class="zm-note"><span></span><button type="button"></button></div>';
 function makeZoom(o) {
   const z = { view: null }, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let name, goal = null, raf = 0, bar = null, note = null, wheelAt = -1e9, stuck = false;
+  let name, goal = null, raf = 0, bar = null, note = null;
   const now = () => goal || o.full();
   const step = () => {
     raf = 0;
@@ -5698,22 +5782,42 @@ function makeZoom(o) {
   z.attach = (plot, noteEl) => {
     bar = plot.querySelector('.zm-bar'); note = noteEl;
     const share = x => { const r = plot.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
-    plot.addEventListener('pointerenter', () => { zoomOver = plot; });
-    plot.addEventListener('pointerleave', () => { if (zoomOver === plot) zoomOver = null; });
-    plot.addEventListener('wheel', e => {
-      if (e.ctrlKey) return; // the size of the whole interface
-      const t0 = performance.now(), fresh = t0 - wheelAt > 260, px = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1);
-      if (e.altKey) { e.preventDefault(); wheelAt = t0; stuck = false; zoomAt(share(e.clientX), 2 ** (Math.max(-300, Math.min(300, px)) / 260)); return; }
-      if (e.shiftKey) e.preventDefault();
-      if (!goal) return; // nothing to move: the page scrolls as usual
-      const [a, b] = goal, [f, t] = o.full(), edge = px > 0 ? b >= t - 1 : a <= f + 1;
-      if (!e.shiftKey) {
-        if (fresh) stuck = edge || t0 - scrolledAt < 200; // the page was already moving, or there is nowhere further to go
-        wheelAt = t0;
-        if (stuck) return;
+    // WKWebView sends a cumulative scale for a trackpad pinch. Some devices
+    // instead send Ctrl+wheel. Consume only gestures that started on the plot.
+    let gestureScale = 0;
+    if (api.mac) {
+      plot.addEventListener('gesturestart', e => {
         e.preventDefault();
+        gestureScale = 1;
+      }, { passive: false });
+      plot.addEventListener('gesturechange', e => {
+        e.preventDefault();
+        if (!gestureScale || !(e.scale > 0)) return;
+        zoomAt(share(e.clientX), gestureScale / e.scale);
+        gestureScale = e.scale;
+      }, { passive: false });
+      plot.addEventListener('gestureend', e => {
+        e.preventDefault();
+        gestureScale = 0;
+      }, { passive: false });
+    }
+    plot.addEventListener('wheel', e => {
+      if (e.ctrlKey && !api.mac) return;
+      if (gestureScale && e.ctrlKey) { e.preventDefault(); return; }
+      const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      const px = (horizontal ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1);
+      if (!px) return;
+      if (e.altKey || e.ctrlKey || (!horizontal && !e.shiftKey)) {
+        // At the widest view, scrolling out can continue down the page.
+        if (!goal && px > 0 && !e.altKey && !e.ctrlKey) return;
+        e.preventDefault();
+        zoomAt(share(e.clientX), 2 ** (Math.max(-300, Math.min(300, px)) / 260));
+        return;
       }
-      if (!edge) go(a + px / plot.clientWidth * (b - a) * .8, b - a);
+      if (!goal || !plot.clientWidth) return;
+      e.preventDefault();
+      const [a,b] = goal;
+      go(a + px / plot.clientWidth * (b - a) * .8, b - a);
     }, { passive: false });
     // two fingers: the hour under each stays under it
     let pinch = null;

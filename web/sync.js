@@ -404,7 +404,8 @@ function applySettings(v) {
   const ru = Number(v.u) || 0;
   const ruk = v.uk && typeof v.uk === 'object' ? v.uk : {};
   cloudPlans = v.plans && typeof v.plans === 'object' ? v.plans : {};
-  const choices = mergePlanChoices(planChoices(settings.plans), planChoices(cloudPlans));
+  const previousPlans = settings.plans || {};
+  const choices = mergePlanChoices(planChoices(previousPlans), planChoices(cloudPlans));
   settings.uk = settings.uk || {};
   syncSent.sv = syncSent.sv || {};
   let changed = false, langChanged = false, behind = false;
@@ -418,6 +419,15 @@ function applySettings(v) {
       syncSent.sv[k] = sig(v[k]);
     } else if (sig(settings[k]) === sig(v[k])) syncSent.sv[k] = sig(v[k]);
     else behind = true; // ours is newer: it goes up with the next push
+  }
+  // A day's acknowledgement survives an unrelated edit with a newer settings clock.
+  for (const plan of Object.values(settings.plans || {})) {
+    if (!plan?.id) continue;
+    for (const other of [previousPlans[plan.id], cloudPlans[plan.id]]) {
+      if (other?.id !== plan.id || !/^\d{4}-\d{2}-\d{2}$/.test(other.last || '')) continue;
+      if (other.last > (plan.last || '')) { plan.last = other.last; changed = true; }
+    }
+    if (plan.last && plan.last > (cloudPlans[plan.id]?.last || '')) behind = true;
   }
   if (Object.keys(choices).length) {
     const merged = { v: 1, ...settings.plans, choices };
@@ -648,9 +658,32 @@ async function pollSettings() {
     afterRemote();
   } catch {}
 }
-function checkCloudBeforePlanPrompt() {
-  if (!account || !syncLoaded) return Promise.resolve();
-  return Promise.race([pollSettings(), new Promise(resolve => setTimeout(resolve, 2500))]);
+async function checkCloudBeforePlanPrompt(id, legacy = false) {
+  const user = account;
+  if (!user) return true;
+  if (!syncLoaded) return false;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4500);
+  try {
+    const tok = await idToken();
+    const read = async path => {
+      const r = await fetch(`${SYNC.db}/timer/${user.uid}/${path}.json?auth=${encodeURIComponent(tok)}`,
+        { cache: 'no-store', signal: controller.signal });
+      if (!r.ok) throw Error('plan check');
+      return r.json();
+    };
+    const [value, active] = await Promise.all([read('set'), read('t')]);
+    if (account !== user || controller.signal.aborted || !value) return false;
+    applySettings(value);
+    const same = active?.series?.id === id && !!active.series.ack;
+    if (same) rememberStartedPlan(active.series);
+    afterRemote();
+    if (legacy) return !same;
+    const due = duePlan();
+    if (same || due?.id !== id || !value.plans?.[due.p.id]) return false;
+    return !(active?.running && (active.series || active.endAt > Date.now()) && !unattended(active.series));
+  } catch { return false; }
+  finally { clearTimeout(timeout); }
 }
 function applyRemoteTimer(v) {
   if (!v || typeof v !== 'object' || (Number(v.u) || 0) <= tU) return;
@@ -669,6 +702,7 @@ function applyRemoteTimer(v) {
     renderLabelMeta();
   }
   if (validSeries(v.series)) {
+    rememberStartedPlan(v.series);
     const same = series && ((series.id && series.id === v.series.id) || (series.start === v.series.start && series.count === v.series.count));
     series = { ...v.series, label: v.series.label || (typeof v.label === 'string' ? v.label : ''), logged: same ? series.logged : 0 };
     seriesPos = '';

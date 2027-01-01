@@ -1,5 +1,5 @@
 const agent=unwrap($.NSHomeDirectory())+'/Library/LaunchAgents/ru.yaytsa.timer.plist'
-function rpc(cmd,a,b){
+function rpc(cmd,a,b,c){
  switch(cmd){
  case 'load':return Object.assign({},data,{crash})
  case 'save':Object.assign(data,a);save('data.json',data);return true
@@ -26,7 +26,7 @@ function rpc(cmd,a,b){
  case 'winMin':main.miniaturize($());break
  case 'winMax':main.zoom($());emit('maximized',main.zoomed);break
  case 'winClose':closeWindow();break
- case 'ncdrag':if(a===2&&Number(app.currentEvent.type)===1)main.performWindowDragWithEvent(app.currentEvent);break
+ case 'ncdrag':if(a===2)moveMain(b,c);break
  case 'openDataFolder':ws.openURL($.NSURL.fileURLWithPath(dir));break
  case 'openUrl':if(/^https:\/\//.test(a))ws.openURL($.NSURL.URLWithString(a));break
  case 'importCsv':{let p=$.NSOpenPanel.openPanel;p.allowedFileTypes=['csv'];return Number(p.runModal)===1?read(unwrap(p.URL.path)):null}
@@ -48,7 +48,8 @@ function rpc(cmd,a,b){
  case 'appsLocal':return {device:stats.device}
  case 'appsStats':return report()
  case 'appsNow':return idleTime()<300&&streak.exe===front()?streak:{streak:0}
- case 'focus':block=a;return {writable:!!data.macFocus}
+ case 'focus':return configureFocus(a)
+ case 'macTargets':data.macDesktop=!!a;data.macWeb=!!b;save('data.json',data);emit('focus-perm',!!data.macFocus);break
  case 'focusGrant':data.macFocus=true;save('data.json',data);emit('focus-perm',true);break
  case 'macCheckUpdate':updCheck(true);break
  case 'installUpdate':updStart();break

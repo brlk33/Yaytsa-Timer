@@ -2949,7 +2949,15 @@ html:not(.android) .proj.open, html:not(.android) .proj.open:hover { margin: 12p
 html:not(.android) .proj-top { min-height: 60px; gap: 15px; }
 html:not(.android) .proj-name { display: block; font-size: 17px; font-weight: 600; color: var(--text-strong); } html:not(.android) .proj-name small { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 400; color: var(--text-2); }
 html:not(.android) .proj-name small.soon { color: var(--warn); } html:not(.android) .proj-name small.over { color: var(--danger); }
-html:not(.android) .proj.current .pn::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 9px; border-radius: 50%; background: var(--accent); vertical-align: 2px; }
+html:not(.android) .project-caption { display:flex; align-items:center; gap:9px; min-width:0; }
+.project-caption .pn { min-width:0; }
+.current-dot { flex:0 0 8px; height:8px; border-radius:50%; background:var(--accent); }
+html:not(.android) .proj-name small { overflow-wrap:anywhere; }
+html:not(.android) .proj-top, html:not(.android) .arch-item { flex-wrap:wrap; row-gap:6px; padding-block:6px; }
+html:not(.android) .proj-name, html:not(.android) .arch-item .hs-main { flex:1 1 110px; min-width:0; }
+html:not(.android) .proj-top .popen { margin-left:0; flex:none; }
+html:not(.android) .proj-top .project-report { padding:6px 8px; font-size:13px; }
+html:not(.android) .proj-top:has(.project-caption) { column-gap:9px; }
 html:not(.android) .proj-total { font-size: 16px; font-weight: 500; color: var(--text-2); }
 html:not(.android) .pcheck { width: 26px; height: 26px; border-width: 2px; border-color: var(--fill-2); transition: transform 0.39s var(--bounce), border-color .2s; } html:not(.android) .pcheck:hover { border-color: var(--accent); color: var(--accent); }
 html:not(.android) .proj.checking .pcheck { background: var(--accent); color: var(--on); }
@@ -3276,3 +3284,20 @@ html .zoomed .ap-body .ap-plot .ap-strips { overflow: hidden !important; border-
 .dw-foot { margin-top: 8px; } .dw-act { margin-top: 13px; }
 .ap-body + .zm-note { margin: 16px 0 14px; }
 .ad-main .time-pick { margin-left: -8px; } .ad-main { column-gap: 14px; }
+
+/* Desktop project history */
+.project-report { flex:none; font-size:12px; padding:6px 8px; color:var(--accent); }
+dialog.project-history { margin:auto; color:var(--text); width:min(480px,94vw); }
+.project-history::backdrop { background:rgb(0 0 0 / 38%); }
+.project-history .ad-head h3 { min-width:0; overflow-wrap:anywhere }
+.report-line { display:flex; justify-content:space-between; gap:8px; font-size:14px; padding:12px 0; border-bottom:1px solid var(--border); }
+.mac-focus-status { padding:12px; line-height:1.45; color:var(--text-2); font-size:13px; background:var(--hover); border-radius:12px; }
+.mac-focus-status label { display:block; margin:6px 0 }
+.mac-focus-status button { margin-top:8px }
+@media(max-width:460px) {
+ html.native .proj-top,html.native .arch-item { gap:6px;flex-wrap:wrap }
+ html.native .proj-name,html.native .arch-item .hs-main { min-width:80px }
+}
+html:not(.android) .pnums { flex-wrap:wrap; gap:10px 24px; }
+html:not(.android) .pnum, html:not(.android) .pbtn { max-width:100%; overflow-wrap:anywhere; }
+html:not(.android) .pbtn { min-height:38px; height:auto; }

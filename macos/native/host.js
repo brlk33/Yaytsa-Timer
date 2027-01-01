@@ -41,6 +41,7 @@ ObjC.registerSubclass({name:'EggHandler',protocols:['NSWindowDelegate'],methods:
  })}},
  'windowShouldClose:':{types:['bool',['id']],implementation:function(){closeWindow();return false}},
  'ending:':{types:['void',['id']],implementation:function(){guard(cleanup)}},
+ 'windowDidMove:':{types:['void',['id']],implementation:function(){if(test&&main)write(dir+'/position',json(main.frame.origin))}},
  'poll:':{types:['void',['id']],implementation:function(){guard(tick)}},
  'pressed:':{types:['void',['id']],implementation:function(i){guard(()=>{if(Number(i.tag)===0)reveal();else if(Number(i.tag)===3)exitApp();else emit('tray-action',Number(i.tag)===1?'toggle':'test')})}},
 }})
@@ -53,9 +54,10 @@ function makeWindow(page){
  else{
  win.delegate=receiver;win.titleVisibility=1;win.titlebarAppearsTransparent=true
  win.collectionBehavior=128
- win.minSize=$.NSMakeSize(340,320);win.center;win.setFrameAutosaveName('YaytsaMain')
+ win.minSize=$.NSMakeSize(340,320);win.center;if(!test)win.setFrameAutosaveName("YaytsaMain")
  }
  let cfg=$.WKWebViewConfiguration.alloc.init
+ if(test)cfg.websiteDataStore=$.WKWebsiteDataStore.nonPersistentDataStore
  cfg.mediaTypesRequiringUserActionForPlayback=0
  let ctl=cfg.userContentController
  ctl.addScriptMessageHandlerName(receiver,'host')
@@ -94,6 +96,22 @@ function tick(){
  updTick(now)
 }
 function run(){guard(boot)}
+// The original NSLeftMouseDown may no longer be current when WebKit posts.
+// Anchor the AppKit frame once, then use absolute deltas to avoid accumulated drift.
+let origin=null
+function moveMain(dx,dy){
+ if(main.inLiveResize||main.miniaturized||!main.visible||(Number(main.styleMask)&16384))return
+ if(dx===null){
+   origin=main.frame.origin
+   const ev=app.currentEvent
+   if(!ev.isNil()&&Number(ev.type)===1&&Number(ev.windowNumber)===Number(main.windowNumber)&&Number($.NSEvent.pressedMouseButtons)&1){
+     origin=null
+     main.performWindowDragWithEvent(ev)
+   }
+ }else if(origin&&Number.isFinite(dx)&&Number.isFinite(dy)){
+   main.setFrameOrigin($.NSMakePoint(Math.round(origin.x+dx),Math.round(origin.y-dy)))
+ }
+}
 function boot(){
  // Use the system-rendered icon, including the same margins as Finder.
  if(!test)app.applicationIconImage=ws.iconForFile($.NSBundle.mainBundle.bundlePath)
@@ -108,10 +126,11 @@ function boot(){
  dark=isDark()
  setupMenu()
  main=makeWindow('index')
+
  if(!unwrap($.NSProcessInfo.processInfo.arguments).some(x=>unwrap(x)==='--hidden'))reveal()
  clock=$.NSTimer.scheduledTimerWithTimeIntervalTargetSelectorUserInfoRepeats(1,receiver,'poll:',$(),true)
- if(test)runTest()
+ if(test && typeof runTest==="function")runTest()
 }
 function reopen(){reveal()}
 function idle(){return 60}
-function cleanup(){flushStats();fm.removeItemAtPathError(dir+'/running.json',null);if(auth&&auth.running)auth.terminate}
+function cleanup(){stopWorkers();flushStats();fm.removeItemAtPathError(dir+'/running.json',null);if(auth&&auth.running)auth.terminate}

@@ -52,3 +52,31 @@ $('#macCheckUpdate').addEventListener('click',()=>api.macCheckUpdate())
 api.onMacUpdate(state=>{macUpdateView=state;renderMacUpdate()})
 new MutationObserver(renderMacUpdate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
 renderMacUpdate()
+
+I18N.ru.fzOffSub=()=>'Выберите режим работы и проверьте разрешения ниже'
+I18N.en.fzOffSub=()=>'Choose when to focus and check permissions below'
+// Device-specific permissions are never synchronized as part of a focus preset.
+function macFocusPanel(){
+ const m=focusPc||{},f=focusCfg(),ru=settings.lang==='ru',translate=(r,e)=>ru?r:e
+ const box=$('#macFocusPanel')
+ if(!box)return
+ const lines=[]
+ if(!m.writable)lines.push(translate('Блокировка на этом Mac выключена. Разрешите завершать выбранные приложения и закрывать вкладки.','Blocking is off on this Mac. Allow quitting selected apps and closing tabs.'))
+ else if(!focusNow.active)lines.push(translate('Сейчас ограничений нет. Для проверки нажмите «25 мин».','No restrictions now. Choose 25 min to test.'))
+ const apps=[f.sites?.telegram&&m.desktop!==false&&'Telegram',f.sites?.discord&&'Discord'].filter(Boolean)
+ if(apps.length)lines.push(translate('Приложения Mac: ','Mac apps: ')+apps.join(', ')+'.')
+ if(!apps.length&&!m.sites&&!focusEmpty(f))lines.push(translate('Нет выбранных целей для Mac. Включите приложение или сайт.','No Mac targets selected. Enable an app or site.'))
+ if(m.failed?.length)lines.push(translate('Приложение осталось открытым. Подтвердите выход в нём: ','App still open. Confirm quitting in ')+m.failed.join(', '))
+ lines.push(translate('Из приложений поддерживаются только Telegram и Discord. Instagram и другие сайты — только вкладки Safari, Chrome, Brave и Edge. Для Firefox и установленных веб-приложений блокировки нет. Откройте сайт в поддерживаемом браузере.','Only Telegram and Discord are supported as native apps. Instagram and other sites are supported in Safari, Chrome, Brave and Edge tabs only. Firefox and installed web apps are not blocked. Open the site in a supported browser.'))
+ if(m.writable&&focusNow.active&&m.sites){
+   const states=Object.entries(m.browsers||{})
+   if(!states.length)lines.push(translate('Нет проверенных вкладок. Откройте поддерживаемый браузер.','No tabs checked. Open a supported browser.'))
+   for(const [name,status] of states)lines.push(name+' — '+(status==='ok'?translate('вкладки проверены','tabs checked'):status==='error'||status==='timeout'?translate('проверка не удалась. Перезапустите браузер и нажмите «Повторить проверку».','check failed. Restart the browser and click Retry checks.'):status==='checking'?translate('ожидаю разрешения macOS','waiting for macOS permission'):translate('вкладки не защищены. Системные настройки → Конфиденциальность и безопасность → Автоматизация → Яйцетаймер. Разрешите этот браузер и повторите проверку.','tabs not protected. System Settings → Privacy & Security → Automation → Яйцетаймер. Enable this browser and retry.')))
+ }
+ const toggle=(id,name,on)=>'<label><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'> '+name+'</label>'
+ setHTML(box,lines.map(s=>'<div>'+esc(s)+'</div>').join('')+(f.sites?.telegram?toggle('macDesktop','Telegram Desktop',m.desktop!==false)+toggle('macWeb','Telegram Web',m.web!==false):'')+
+ '<button class="ghost" id="fzGrant">'+(m.writable?translate('Повторить проверку','Retry checks'):t('fzAllow'))+'</button>')
+}
+$('#fzHero').insertAdjacentHTML('afterend','<div class="mac-focus-status" id="macFocusPanel"></div>')
+$('#macFocusPanel').addEventListener('change',()=>api.macTargets($('#macDesktop').checked,$('#macWeb').checked))
+api.onMacFocus(m=>{focusPc=m;macFocusPanel()})

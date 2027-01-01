@@ -14,6 +14,8 @@ only the caption strip is removed from the non-client area (WM_NCCALCSIZE).
 */
 
 var (
+	pDragSend               = user32.NewProc("SendMessageW")
+	pDragKey                = user32.NewProc("GetAsyncKeyState")
 	pReleaseCapture         = user32.NewProc("ReleaseCapture")
 	pIsZoomed               = user32.NewProc("IsZoomed")
 	pGetSystemMetricsForDpi = user32.NewProc("GetSystemMetricsForDpi")
@@ -70,11 +72,23 @@ func refreshFrame(h uintptr) {
 // startNcDrag hands a mouse press on the page's title bar (or top edge) to Windows,
 // which then runs its own move/resize loop.
 func startNcDrag(hit int) {
-	if hit <= 0 {
-		hit = htCaption
+	if hit != htCaption && (hit < 10 || hit > 17) {
+		return
 	}
+	// The callback has already been dispatched off the WebView2 stack.
+	// Do not enqueue another press after release. WM_NCLBUTTONDOWN needs screen coordinates.
+	key := uintptr(1)
+	if swapped, _, _ := pGetSystemMetrics.Call(23); swapped != 0 { // SM_SWAPBUTTON
+		key = 2
+	}
+	down, _, _ := pDragKey.Call(key)
+	if down&0x8000 == 0 {
+		return
+	}
+	pt := cursorPos()
+	packed := uintptr(uint16(pt.X)) | uintptr(uint16(pt.Y))<<16
 	pReleaseCapture.Call()
-	pPostMessageW.Call(mainHwnd, wmNcLButtonDown, uintptr(hit), 0)
+	pDragSend.Call(mainHwnd, wmNcLButtonDown, uintptr(hit), packed)
 }
 
 func toggleMaximize() {

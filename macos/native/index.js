@@ -21,6 +21,7 @@
   };
   window.focusApi = {
     mac: true,
+    macTargets:(desktop,web)=>post('macTargets',desktop,web),onMacFocus:on('mac-focus'),
     load: () => call('load'),
     save: p => call('save', p),
     saveSync: p => post('save', p),
@@ -28,7 +29,24 @@
     progress: (v, paused) => post('progress', Number(v), !!paused),
     schedule: ms => post('schedule', Math.max(0, Math.round(ms || 0))),
     onPhaseDue: on('phase-due'),
-    ncdrag: hit => post('ncdrag', hit || 2),
+    ncdrag(hit,press) {
+      const el=press.target
+      const move=e=>{
+        if(e.pointerId!==press.pointerId)return
+        const dx=e.screenX-press.screenX,dy=e.screenY-press.screenY
+        if(dx||dy||e.type==='pointermove')post('ncdrag',hit,dx,dy)
+      }
+      function stop(e){
+        if(e.type==='pointerup')move(e)
+        el.removeEventListener('pointermove',move)
+        for(const name of end)el.removeEventListener(name,stop)
+      }
+      const end=['pointerup','pointercancel','lostpointercapture']
+      el.setPointerCapture(press.pointerId)
+      el.addEventListener('pointermove',move)
+      for(const name of end)el.addEventListener(name,stop)
+      post('ncdrag',hit,null,null)
+    },
     winMin: () => post('winMin'),
     winMax: () => post('winMax'),
     winClose: () => post('winClose'),

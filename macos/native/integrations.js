@@ -14,28 +14,73 @@ function checkAuth(){
  let v=JSON.parse(raw)
  if(v.state===loginState&&v.rt){emit('auth-result',v);reveal()}
 }
-const browsers={'com.apple.safari':'Safari','com.google.chrome':'Google Chrome','com.brave.browser':'Brave Browser','com.microsoft.edgemac':'Microsoft Edge','com.vivaldi.vivaldi':'Vivaldi','company.thebrowser.browser':'Arc','ru.yandex.desktop.yandex':'Yandex'}
-let checked=0,worker,output,blockedAt=0
+// Only known bundle IDs can be asked to quit. Never infer a native app from a domain.
+const nativeTargets={
+ 'com.tdesktop.telegram':'telegram.exe','org.telegram.desktop':'telegram.exe',
+ 'ru.keepcoder.telegram':'telegram.exe','com.hnc.discord':'discord.exe'
+}
+const browsers={'com.apple.safari':'Safari','com.google.chrome':'Chrome','com.brave.browser':'Brave','com.microsoft.edgemac':'Edge'}
+const workers=new Map(), pendingApps=new Map()
+let browserState={}, lastState='', lastScan=0
+function focusReport(){
+ return {writable:!!data.macFocus,desktop:data.macDesktop!==false,web:data.macWeb!==false,
+   sites:block.domains?.length||0,browsers:browserState,
+   failed:Array.from(pendingApps).filter(([,at])=>Date.now()-at>=3000).map(([exe])=>exe.replace('.exe',''))}
+}
+function stopWorkers(){
+ for(const job of workers.values())if(job.task.running)job.task.terminate
+ workers.clear();browserState={};pendingApps.clear();lastScan=0;lastState=''
+}
+function configureFocus(req){
+ stopWorkers()
+ block={on:!!req.on,until:req.until||0,domains:(req.domains||[]).filter(d=>data.macWeb!==false||!/(^|\.)telegram\.org$/i.test(d)),
+ exes:(req.exes||[]).filter(x=>x!=='telegram.exe'||data.macDesktop!==false)}
+ if(block.on)enforce(Date.now())
+ return focusReport()
+}
 function enforce(now){
- if(!data.macFocus)return
- if(worker&&!worker.running){
- let hit=unwrap($.NSString.alloc.initWithDataEncoding(output.fileHandleForReading.readDataToEndOfFile,4)).trim()
- worker=null
- if(hit&&block.domains.includes(hit))emit('focus-hit',hit)
+ if(!block.on||!data.macFocus||test)return
+ if(block.until&&now>=block.until){block.on=false;stopWorkers();return}
+ const open=new Map(),present=new Set()
+ for(const r of running()){
+   const id=(unwrap(r.bundleIdentifier)||'').toLowerCase(),exe=nativeTargets[id]
+   if(exe&&block.exes.includes(exe)){
+     present.add(exe)
+     if(!pendingApps.has(exe))pendingApps.set(exe,now)
+     if(!r.terminate)pendingApps.set(exe,0)
+   }
+   if(browsers[id]&&block.domains.length)open.set(id,r)
  }
- if(now-checked>=2800&&block.exes.length){
- checked=now
- for(let r of running()){
- let name=unwrap(r.bundleURL.lastPathComponent).toLowerCase().replace(/\.app$/,'.exe')
- if(block.exes.includes(name)&&['telegram.exe','discord.exe','ayugram.exe','64gram.exe','materialgram.exe','kotatogram.exe','telegramdesktop.exe'].includes(name)){
- if(r.terminate)emit('focus-hit',name)
+ for(const exe of pendingApps.keys()){
+   if(!present.has(exe)){
+     pendingApps.delete(exe);emit('focus-hit',exe)
+   }
  }
- }}
- let browser=browsers[(unwrap(ws.frontmostApplication.bundleIdentifier)||'').toLowerCase()]
- if(!worker&&browser&&block.domains.length&&now-blockedAt>1800){
- blockedAt=now
- worker=$.NSTask.alloc.init;worker.launchPath='/usr/bin/osascript'
- worker.arguments=['-l','JavaScript',root+'/mac/tabs.js',browser,json(block.domains)]
- output=$.NSPipe.pipe;worker.standardOutput=output;worker.launch
+ for(const [id,job] of workers){
+   if(job.task.running){
+     if(!open.has(id)||now-job.at>30000){job.task.terminate;browserState[browsers[id]]='timeout'}
+     continue
+   }
+   workers.delete(id)
+   let result={}
+   try{result=JSON.parse(unwrap($.NSString.alloc.initWithDataEncoding(job.pipe.fileHandleForReading.readDataToEndOfFile,4)))}catch(e){}
+   browserState[browsers[id]]=result.state||'error'
+   if(result.hit&&block.domains.includes(result.hit))emit('focus-hit',result.hit)
  }
+ for(const id of Object.keys(browsers))if(!open.has(id))delete browserState[browsers[id]]
+ if(now-lastScan>=1800){
+   lastScan=now
+   for(const id of open.keys()){
+     if(workers.has(id)||['denied','timeout','error'].includes(browserState[browsers[id]]))continue
+     const task=$.NSTask.alloc.init,pipe=$.NSPipe.pipe
+     task.launchPath='/usr/bin/osascript'
+     task.arguments=['-l','JavaScript',root+'/mac/tabs.js',id,json(block.domains)]
+     task.standardOutput=pipe
+     try{task.launch}catch(e){browserState[browsers[id]]='error';continue}
+     workers.set(id,{task,pipe,at:now})
+     if(!browserState[browsers[id]])browserState[browsers[id]]='checking'
+   }
+ }
+ const status=focusReport()
+ if(json(status)!==lastState){lastState=json(status);emit('mac-focus',status)}
 }
