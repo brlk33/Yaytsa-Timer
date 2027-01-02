@@ -5736,12 +5736,13 @@ function planSheet(list, n) {
 }
 
 /* ================= 4.3: graphs with hours zoom and move like a timeline in a video editor =================
-   Vertical scroll zooms at the cursor and horizontal scroll pans after zooming; two fingers
+   Alt+scroll zooms at the cursor and Shift+scroll pans after zooming; two fingers
    do both on a phone. A thin bar shows which part is on screen and can be dragged.
    o: { full() -> [from, to] in seconds, paint(), all() -> the words of the way back, start() when two fingers come down } */
 const ZOOM_LEAST = 900; // the closest look: a quarter of an hour
 const zoomHint = () => ANDROID || document.documentElement.classList.contains('phone') ? waveWord('Двумя пальцами: масштаб и сдвиг', 'Two fingers: zoom and move')
-  : waveWord('Прокрутка вверх и вниз — масштаб, влево и вправо — сдвиг после увеличения', 'Scroll vertically to zoom, horizontally to pan after zooming');
+  : api.mac ? waveWord('⌥ + прокрутка — масштаб · Shift + прокрутка — сдвиг после увеличения', 'Option + scroll to zoom · Shift + scroll to pan after zooming')
+  : waveWord('Alt + прокрутка — масштаб · Shift + прокрутка — сдвиг после увеличения', 'Alt + scroll to zoom · Shift + scroll to pan after zooming');
 const ZOOM_BAR = '<div class="zm-bar" aria-hidden="true"><i></i></div>', ZOOM_NOTE = '<div class="zm-note"><span></span><button type="button"></button></div>';
 function makeZoom(o) {
   const z = { view: null }, calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -5788,10 +5789,11 @@ function makeZoom(o) {
     if (api.mac) {
       plot.addEventListener('gesturestart', e => {
         e.preventDefault();
-        gestureScale = 1;
+        gestureScale = e.altKey ? 1 : 0;
       }, { passive: false });
       plot.addEventListener('gesturechange', e => {
         e.preventDefault();
+        if (!e.altKey) gestureScale = 0;
         if (!gestureScale || !(e.scale > 0)) return;
         zoomAt(share(e.clientX), gestureScale / e.scale);
         gestureScale = e.scale;
@@ -5802,14 +5804,17 @@ function makeZoom(o) {
       }, { passive: false });
     }
     plot.addEventListener('wheel', e => {
+      if (!e.altKey && !e.shiftKey) {
+        // A Mac pinch may arrive as Ctrl+wheel. Keep the global page zoom out of it.
+        if (api.mac && e.ctrlKey) e.preventDefault();
+        return;
+      }
       if (e.ctrlKey && !api.mac) return;
       if (gestureScale && e.ctrlKey) { e.preventDefault(); return; }
       const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
       const px = (horizontal ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1);
       if (!px) return;
-      if (e.altKey || e.ctrlKey || (!horizontal && !e.shiftKey)) {
-        // At the widest view, scrolling out can continue down the page.
-        if (!goal && px > 0 && !e.altKey && !e.ctrlKey) return;
+      if (e.altKey) {
         e.preventDefault();
         zoomAt(share(e.clientX), 2 ** (Math.max(-300, Math.min(300, px)) / 260));
         return;
@@ -5823,7 +5828,7 @@ function makeZoom(o) {
     let pinch = null;
     const two = e => { const [p, q] = [share(e.touches[0].clientX), share(e.touches[1].clientX)].sort((x, y) => x - y); return [p, Math.max(q, p + .04)]; };
     plot.addEventListener('touchstart', e => {
-      if (e.touches.length !== 2) { pinch = null; return; }
+      if (e.touches.length !== 2 || (!ANDROID && !api.web && !e.altKey)) { pinch = null; return; }
       e.preventDefault(); o.start?.();
       const [a, b] = now(), [p, q] = two(e);
       pinch = [a + (b - a) * p, a + (b - a) * q];

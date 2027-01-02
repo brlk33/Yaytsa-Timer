@@ -38,7 +38,7 @@ function runTest(){
         const z=makeZoom({full:()=>[0,86400],paint(){}})
         z.attach(box,box.querySelector('.zm-note'))
         const wheel=(x,y,mods={})=>!box.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaX:x,deltaY:y,clientX:120,cancelable:true,...mods}))
-        checks[kind]=!wheel(0,120,{shiftKey:true})&&!wheel(0,120)&&wheel(0,-260)&&wheel(0,100)&&wheel(0,100,{shiftKey:true})&&wheel(-100,0)
+        checks[kind]=!wheel(0,120,{shiftKey:true})&&!wheel(0,120)&&!wheel(0,-260)&&wheel(0,-260,{altKey:true})&&!wheel(0,100)&&!wheel(-100,0)&&wheel(0,100,{shiftKey:true})&&wheel(-100,0,{shiftKey:true})
         checks['ctrl'+kind]=wheel(0,-100,{ctrlKey:true})&&settings.zoom===originalZoom
         box.remove()
       }

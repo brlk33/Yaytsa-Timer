@@ -4,7 +4,7 @@ const src=fs.readFileSync('web/app.js','utf8')
 const part=(from,to)=>src.slice(src.indexOf(from),src.indexOf(to,src.indexOf(from)))
 const handlers={}, bar={addEventListener(){},classList:{toggle(){}}}
 const plot={querySelector:()=>bar,clientWidth:800,getBoundingClientRect:()=>({width:400,left:0}),addEventListener:(k,v)=>handlers[k]=v}
-const ctx={api:{mac:false},performance:{now:()=>501},document:{hidden:true},matchMedia:()=>({matches:true}),cancelAnimationFrame(){},scrolledAt:500,ZOOM_LEAST:900}
+const ctx={ANDROID:false,api:{mac:false},performance:{now:()=>501},document:{hidden:true},matchMedia:()=>({matches:true}),cancelAnimationFrame(){},scrolledAt:500,ZOOM_LEAST:900}
 vm.runInNewContext(part('function makeZoom','// Hours under a graph'),ctx)
 for(const range of [[0,86400],[2500,41000]]){
  ctx.performance.now=()=>501
@@ -21,19 +21,20 @@ for(const range of [[0,86400],[2500,41000]]){
  assert(wheel(0,-260,{altKey:true}))
  let mid=zoom.view[0]
  ctx.performance.now=()=>901;ctx.scrolledAt=900
- assert(wheel(0,120))
- assert(zoom.view[0]<mid)
- assert(wheel(0,-120))
+ for(const [x,y] of [[0,120],[0,-120],[120,0],[-120,0],[4,-33]]){
+   assert(!wheel(x,y))
+   assert.equal(zoom.view[0],mid)
+ }
  assert(Math.abs(zoom.view[0]-mid)<.001)
  for(let mode of [0,1,2]){
    assert(wheel(0,1,{shiftKey:true,deltaMode:mode}))
    assert(zoom.view[0]>mid)
-   assert(wheel(-1,0,{deltaMode:mode}))
+   assert(wheel(-1,0,{shiftKey:true,deltaMode:mode}))
    assert(Math.abs(zoom.view[0]-mid)<.001)
  }
- for(let i=0;i<20;i++)wheel(-120,0)
+ for(let i=0;i<20;i++)wheel(-120,0,{shiftKey:true})
  assert.equal(zoom.view[0],range[0])
- wheel(80,0);assert(zoom.view[0]>range[0])
+ wheel(80,0,{shiftKey:true});assert(zoom.view[0]>range[0])
  for(let i=0;i<20;i++)wheel(0,120,{shiftKey:true})
  assert.equal(zoom.view[1],range[1])
  wheel(0,-80,{shiftKey:true});assert(zoom.view[1]<range[1])
@@ -123,10 +124,13 @@ function macGesture(type,opts={}){
 }
 macGesture('gesturestart')
 macGesture('gesturechange',{scale:2})
+macGesture('gestureend')
+macGesture('wheel',{deltaX:0,deltaY:-260,ctrlKey:true})
+assert.equal(mac.view,null)
+macGesture('gesturestart',{altKey:true})
+macGesture('gesturechange',{scale:2,altKey:true})
 assert.equal(mac.view[0],21600)
 macGesture('gesturechange',{scale:4})
-assert.equal(mac.view[0],32400)
-macGesture('gestureend')
-macGesture('wheel',{deltaX:0,deltaY:260,ctrlKey:true})
 assert.equal(mac.view[0],21600)
-console.log('PASS Mac plot pinch and Ctrl+wheel')
+macGesture('gestureend')
+console.log('PASS Mac pinch requires Option, Ctrl+wheel leaves scale unchanged')

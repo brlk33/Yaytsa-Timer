@@ -1,8 +1,8 @@
-version: 4.3.2
+version: 4.3.3
 files:
   - url: YaytsaTimer-Setup.exe
-    sha512: 8/Xwsa70iVbD4JE4vMZLc562lvk5vBmA1glKpaI7auY4mDOJG20LkGUsoyOPBz30OQY7F7xKHU3bKa2WXAS0IA==
-    size: 3308998
+    sha512: NY/9CA3zXR9hD1bKG/+vSvF+vPYWzhGOStHBNKWGTjAmxSm13zfgGGKK6f34KyAWOrYdybiiVzF9KCGNBNXRtQ==
+    size: 3309118
 path: YaytsaTimer-Setup.exe
-sha512: 8/Xwsa70iVbD4JE4vMZLc562lvk5vBmA1glKpaI7auY4mDOJG20LkGUsoyOPBz30OQY7F7xKHU3bKa2WXAS0IA==
-releaseDate: '2027-01-01T10:36:48.000Z'
+sha512: NY/9CA3zXR9hD1bKG/+vSvF+vPYWzhGOStHBNKWGTjAmxSm13zfgGGKK6f34KyAWOrYdybiiVzF9KCGNBNXRtQ==
+releaseDate: '2027-01-02T06:37:11.000Z'
